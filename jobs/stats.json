@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "open": 195,
   "total": 198,
   "new30": 20,
@@ -29,131 +29,13 @@
       "n": 198
     }
   ],
-  "industries": [
-    {
-      "name": "半導體",
-      "n": 35
-    },
-    {
-      "name": "餐飲業",
-      "n": 35
-    },
-    {
-      "name": "製造業",
-      "n": 32
-    },
-    {
-      "name": "銷售業",
-      "n": 20
-    },
-    {
-      "name": "軟體與網路相關",
-      "n": 9
-    },
-    {
-      "name": "技職",
-      "n": 8
-    },
-    {
-      "name": "營造業",
-      "n": 7
-    },
-    {
-      "name": "服務業",
-      "n": 7
-    },
-    {
-      "name": "科技業",
-      "n": 6
-    },
-    {
-      "name": "旅館業",
-      "n": 5
-    },
-    {
-      "name": "連鎖補習班",
-      "n": 4
-    },
-    {
-      "name": "運輸設備租賃業",
-      "n": 4
-    },
-    {
-      "name": "半導體業",
-      "n": 4
-    },
-    {
-      "name": "工程相關",
-      "n": 3
-    },
-    {
-      "name": "進出口報關",
-      "n": 3
-    },
-    {
-      "name": "其他醫療與保健服務業",
-      "n": 3
-    },
-    {
-      "name": "電腦及其週邊設備製造業",
-      "n": 3
-    },
-    {
-      "name": "建物裝修及裝潢業",
-      "n": 3
-    },
-    {
-      "name": "建築工程",
-      "n": 2
-    },
-    {
-      "name": "系統整合",
-      "n": 1
-    },
-    {
-      "name": "零售業",
-      "n": 1
-    },
-    {
-      "name": "其他行業",
-      "n": 1
-    },
-    {
-      "name": "美業",
-      "n": 1
-    },
-    {
-      "name": "食品製造與加工業",
-      "n": 1
-    }
-  ],
+  "industries": [],
   "regions": [
     {
       "name": "新竹縣",
       "n": 39,
       "url": "https://job365hire.com.tw/job365map/jobs/area/hsinchu-county.html",
-      "industries": [
-        {
-          "name": "半導體",
-          "n": 17
-        },
-        {
-          "name": "製造業",
-          "n": 7
-        },
-        {
-          "name": "餐飲業",
-          "n": 6
-        },
-        {
-          "name": "科技業",
-          "n": 4
-        },
-        {
-          "name": "營造業",
-          "n": 1
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "精品美容銷售顧問 竹北大遠百",
@@ -176,28 +58,7 @@
       "name": "桃園市",
       "n": 38,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taoyuan.html",
-      "industries": [
-        {
-          "name": "製造業",
-          "n": 14
-        },
-        {
-          "name": "餐飲業",
-          "n": 3
-        },
-        {
-          "name": "銷售業",
-          "n": 3
-        },
-        {
-          "name": "進出口報關",
-          "n": 3
-        },
-        {
-          "name": "其他醫療與保健服務業",
-          "n": 3
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "進出口行政專員",
@@ -220,28 +81,7 @@
       "name": "新竹市",
       "n": 32,
       "url": "https://job365hire.com.tw/job365map/jobs/area/hsinchu-city.html",
-      "industries": [
-        {
-          "name": "半導體",
-          "n": 14
-        },
-        {
-          "name": "製造業",
-          "n": 5
-        },
-        {
-          "name": "連鎖補習班",
-          "n": 3
-        },
-        {
-          "name": "工程相關",
-          "n": 2
-        },
-        {
-          "name": "銷售業",
-          "n": 2
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "高級美容保養銷售顧問 新竹大遠百",
@@ -264,28 +104,7 @@
       "name": "台北市",
       "n": 32,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taipei.html",
-      "industries": [
-        {
-          "name": "餐飲業",
-          "n": 14
-        },
-        {
-          "name": "軟體與網路相關",
-          "n": 7
-        },
-        {
-          "name": "旅館業",
-          "n": 5
-        },
-        {
-          "name": "銷售業",
-          "n": 3
-        },
-        {
-          "name": "電腦及其週邊設備製造業",
-          "n": 3
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "事故處理文書助理",
@@ -308,28 +127,7 @@
       "name": "新北市",
       "n": 16,
       "url": "https://job365hire.com.tw/job365map/jobs/area/new-taipei.html",
-      "industries": [
-        {
-          "name": "銷售業",
-          "n": 5
-        },
-        {
-          "name": "餐飲業",
-          "n": 4
-        },
-        {
-          "name": "製造業",
-          "n": 2
-        },
-        {
-          "name": "軟體與網路相關",
-          "n": 2
-        },
-        {
-          "name": "零售業",
-          "n": 1
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "送貨司機 (3.5噸)",
@@ -352,28 +150,7 @@
       "name": "台中市",
       "n": 15,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taichung.html",
-      "industries": [
-        {
-          "name": "製造業",
-          "n": 3
-        },
-        {
-          "name": "建物裝修及裝潢業",
-          "n": 3
-        },
-        {
-          "name": "銷售業",
-          "n": 2
-        },
-        {
-          "name": "半導體",
-          "n": 2
-        },
-        {
-          "name": "技職",
-          "n": 2
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "日班 生產作業員 便服ok",
@@ -396,20 +173,7 @@
       "name": "苗栗縣",
       "n": 9,
       "url": "https://job365hire.com.tw/job365map/jobs/area/miaoli.html",
-      "industries": [
-        {
-          "name": "服務業",
-          "n": 6
-        },
-        {
-          "name": "營造業",
-          "n": 2
-        },
-        {
-          "name": "製造業",
-          "n": 1
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "便利商店長/儲備幹部 苗栗區",
@@ -432,24 +196,7 @@
       "name": "台南市",
       "n": 6,
       "url": "https://job365hire.com.tw/job365map/jobs/area/tainan.html",
-      "industries": [
-        {
-          "name": "餐飲業",
-          "n": 3
-        },
-        {
-          "name": "銷售業",
-          "n": 1
-        },
-        {
-          "name": "營造業",
-          "n": 1
-        },
-        {
-          "name": "半導體業",
-          "n": 1
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "Chiller 設備工程師",
@@ -472,20 +219,7 @@
       "name": "高雄市",
       "n": 6,
       "url": "https://job365hire.com.tw/job365map/jobs/area/kaohsiung.html",
-      "industries": [
-        {
-          "name": "銷售業",
-          "n": 2
-        },
-        {
-          "name": "技職",
-          "n": 2
-        },
-        {
-          "name": "餐飲業",
-          "n": 2
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "日式鐵板燒 廚師",
@@ -508,16 +242,7 @@
       "name": "嘉義市",
       "n": 2,
       "url": "",
-      "industries": [
-        {
-          "name": "銷售業",
-          "n": 1
-        },
-        {
-          "name": "餐飲業",
-          "n": 1
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "內外場人員",
@@ -535,12 +260,7 @@
       "name": "彰化縣",
       "n": 2,
       "url": "",
-      "industries": [
-        {
-          "name": "營造業",
-          "n": 2
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "現場工程師",
@@ -558,12 +278,7 @@
       "name": "屏東縣",
       "n": 1,
       "url": "",
-      "industries": [
-        {
-          "name": "餐飲業",
-          "n": 1
-        }
-      ],
+      "industries": [],
       "latest": [
         {
           "title": "日式鐵板燒 廚師",
