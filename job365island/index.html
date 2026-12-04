@@ -779,12 +779,22 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
 .arcade-directions button{min-height:44px;padding:0 9px;border:1px solid #cfdae7;border-radius:8px;background:#fff;color:#204c75;font:inherit;font-size:.84rem}
 .message-card{display:grid;gap:4px;align-content:center;text-align:center;min-height:110px;background:#edf4fc;border-radius:12px;padding:12px;touch-action:pan-y;user-select:none}
 .message-card small{color:#53677d}
+
+.header-actions{display:flex;flex:none;align-items:center;gap:7px}
+#island-audio{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;color:#fff;border:1px solid #ffffff66;border-radius:50%;background:#ffffff14}
+#island-audio svg{width:20px;height:20px}
+#island-audio[aria-pressed=false] .audio-playing,#island-audio[aria-pressed=true] .audio-muted{display:none}
+#island-audio:hover,#island-audio[aria-pressed=true]{background:#ffffff32}
+#island-audio:focus-visible{outline:2px solid white;outline-offset:2px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><img class="logo" src="data:image/png;base64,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" width="44" height="44" alt="JOB365 logo"><div class="brand-copy"><strong>JOB365 職缺島</strong><small>日玖國際旗下團隊</small></div></div>
+  <div class="header-actions">
+    <button type="button" id="island-audio" aria-label="島上背景音樂" aria-pressed="false" title="開啟背景音樂"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="audio-muted" d="m16 10 4 4m0-4-4 4"/><path class="audio-playing" d="M16 9a4 4 0 0 1 0 6m3-8a7 7 0 0 1 0 10"/></svg></button>
   <a class="hd-cta" href="https://lin.ee/oX4esly" aria-label="LINE 問專業顧問">LINE <span class="cl">問專業顧問</span><span class="cs">諮詢</span></a>
+  </div>
 </header>
 <main>
   <div class="stage" id="stage">
@@ -2684,6 +2694,74 @@ const placeBag=()=>{const tr=document.querySelector('.hud.tr'),b=document.getEle
 const siteHeader=document.querySelector('body > header');
 const sizeSiteHeader=()=>document.documentElement.style.setProperty('--site-header-height',`${siteHeader.getBoundingClientRect().height}px`);
 sizeSiteHeader();new ResizeObserver(sizeSiteHeader).observe(siteHeader);
+function wireIslandAudio(){
+ const button=document.getElementById('island-audio');
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio){button.style.display='none';return;}
+ const dialogs=['arcade-menu','arcade-play','island-break'].map(id=>document.getElementById(id));
+ const notes=[[48,52,55,59],[45,48,52,55],[50,53,57,60],[43,47,50,53]];
+ const melody=[[76,79,74],[72,76,79],[77,76,72],[74,71,67]];
+ const beat=.63,stepLength=beat/2;
+ let audio,master,waves,timer=0,next=0,step=0,enabled=false;
+ const syncVolume=()=>{
+  if(!master)return;
+  const quiet=dialogs.some(dialog=>dialog?.open);
+  const level=!enabled||document.hidden?0:quiet?.24:.64;
+  master.gain.setTargetAtTime(level,audio.currentTime,.11);
+ };
+ const tone=(pitch,time,length,volume,wave='sine')=>{
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type=wave;osc.frequency.value=440*2**((pitch-69)/12);
+  gain.gain.setValueAtTime(.0001,time);
+  gain.gain.exponentialRampToValueAtTime(volume,time+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,time+length);
+  osc.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+length+.02);
+ };
+ const schedule=()=>{
+  if(!enabled||audio.state!=='running')return;
+  if(next<audio.currentTime)next=audio.currentTime+.03;
+  while(next<audio.currentTime+.18){
+   const chord=notes[Math.floor(step/8)%4],offset=step%8;
+   if(offset===0||offset===4)tone(chord[0]-(offset===0?12:5),next,.65,.025,'triangle');
+   if(offset===1||offset===5)chord.slice(1).forEach((pitch,i)=>tone(pitch+12,next+i*.018,.56,.009,'sine'));
+   if(offset===2||offset===4||offset===7)tone(melody[Math.floor(step/8)%4][[2,4,7].indexOf(offset)],next,.44,.016,'sine');
+   next+=stepLength;step=(step+1)%32;
+  }
+ };
+ const setup=()=>{
+  audio=new Audio();
+  master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
+  const waveLength=audio.sampleRate*3,buffer=audio.createBuffer(1,waveLength,audio.sampleRate),samples=buffer.getChannelData(0);
+  let noise=0;
+  for(let i=0;i<samples.length;i++){
+   noise=.92*noise+.08*(Math.random()*2-1);
+   samples[i]=noise*(.42+.28*Math.sin(i/samples.length*Math.PI*2))*Math.min(1,i/900,(samples.length-1-i)/900);
+  }
+  waves=audio.createBufferSource();waves.buffer=buffer;waves.loop=true;
+  const volume=audio.createGain();volume.gain.value=.029;
+  waves.connect(volume);volume.connect(master);waves.start();
+ };
+ const update=()=>{
+  button.setAttribute('aria-pressed',String(enabled));
+  button.title=enabled?'關閉背景音樂':'開啟背景音樂';
+  syncVolume();
+ };
+ button.onclick=async()=>{
+  if(enabled){enabled=false;clearInterval(timer);timer=0;update();return;}
+  enabled=true;update();
+  try{
+   if(!audio)setup();
+   await audio.resume();
+   if(!enabled)return;
+   next=audio.currentTime+.04;syncVolume();schedule();
+   if(!timer)timer=setInterval(schedule,100);
+  }catch{enabled=false;clearInterval(timer);timer=0;update();}
+ };
+ const observer=new MutationObserver(syncVolume);
+ dialogs.forEach(dialog=>{if(dialog)observer.observe(dialog,{attributes:true,attributeFilter:['open']})});
+ document.addEventListener('visibilitychange',syncVolume);
+}
+wireIslandAudio();
 initScene();renderStart();refreshJobCounts();loadLive();wireHud();gdWire();
 }
 </script>
