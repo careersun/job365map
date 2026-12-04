@@ -20,12 +20,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 button{font:inherit;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(var(--edge),calc((100% - 1320px)/2 + var(--edge)));background:var(--blue);color:#fff}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--edge);background:var(--blue);color:#fff}
 .brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:18px;letter-spacing:.02em}
 .logo{width:44px;height:44px;flex:none;border-radius:11px;box-shadow:0 0 0 2px #fff}
 .brand small{display:block;font-weight:400;font-size:13px;opacity:.85}
 .hd-cta{display:inline-flex;align-items:center;min-height:44px;background:#fff;color:var(--blue);border-radius:999px;padding:0 16px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);max-width:1320px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);width:100%;margin:0}
 .stage{position:sticky;top:0;align-self:start;height:100svh;max-height:900px;min-height:560px;overflow:hidden;background:linear-gradient(180deg,#e4f2fb 0%,#f6fbfe 100%);touch-action:none}
 .scene{position:absolute;inset:0;will-change:transform}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
@@ -673,7 +673,7 @@ dialog.intro .row{justify-content:center}
 
 /* The desktop work area fits below the actual site header, including browser zoom. */
 @media(min-width:901px){
- main{height:max(360px,calc(100svh - var(--site-header-height,76px)));grid-template-rows:minmax(0,1fr)}
+ main{height:max(360px,calc(100svh - var(--site-header-height,76px)));grid-template-columns:minmax(0,1fr) clamp(360px,41.667vw,680px);grid-template-rows:minmax(0,1fr)}
  main>.stage{position:relative;top:auto;height:100%;min-height:0;max-height:none}
  main>.panel{min-height:0;min-width:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
  main>.panel>*{flex-shrink:0}
