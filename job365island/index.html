@@ -706,6 +706,21 @@ dialog.intro .row{justify-content:center}
 .game-actions{display:flex;gap:8px;flex-wrap:wrap}
 .game-actions .btn{min-height:44px;padding-inline:13px}
 @media(prefers-reduced-motion:reduce){.game-board button:active{transform:none}}
+
+.game-board button{position:relative;isolation:isolate;overflow:hidden;min-height:78px;background:linear-gradient(#fcfdfe,#e3ebf3)}
+.game-board button.game-target{background:linear-gradient(#fff6e8,#f2dac7)}
+.game-crate{position:absolute;z-index:2;bottom:8px;left:50%;width:39px;height:25px;transform:translateX(-50%);border:1px solid #a87548;border-radius:3px;background:linear-gradient(90deg,#c89562 50%,#bd8652 50%);box-shadow:0 4px 4px #2d2a2438}
+.game-crate::before{content:"";position:absolute;inset:0 42% 0 42%;background:#e2b985}
+.game-board .game-boss{position:absolute;bottom:12px;left:50%;width:58px;height:59px;transform:translateX(-50%);filter:drop-shadow(0 2px 2px #392e2850);animation:game-pop .16s ease-out}
+.game-board .game-hit .game-boss{animation:game-duck .38s ease-in both}
+.game-board .game-hit .game-crate{animation:game-shake .38s ease-out}
+.game-board .game-hit::after{content:"";position:absolute;z-index:3;top:10px;left:calc(50% + 5px);width:12px;height:42px;border-radius:5px;background:linear-gradient(90deg,#303d52,#586a82 50%,#263243);box-shadow:0 2px 4px #38271f55;transform-origin:50% 85%;animation:game-swing .38s ease-in-out both}
+.game-board .game-hit::before{content:"";position:absolute;z-index:4;top:7px;left:calc(50% - 8px);width:38px;height:19px;border-radius:6px;background:linear-gradient(#ffb288,#da623e);box-shadow:inset 0 2px #ffceab,0 2px 4px #55302370;transform-origin:60% 180%;animation:game-swing .38s ease-in-out both}
+@keyframes game-pop{from{transform:translate(-50%,22px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes game-swing{0%{transform:translate(16px,-17px) rotate(58deg);opacity:0}20%{opacity:1}48%{transform:translate(-8px,3px) rotate(-34deg);opacity:1}72%{transform:translate(0,-5px) rotate(12deg);opacity:1}100%{transform:translate(7px,-13px) rotate(30deg);opacity:0}}
+@keyframes game-duck{0%,42%{transform:translate(-50%,0)}58%{transform:translate(-50%,8px) scaleY(.82)}100%{transform:translate(-50%,36px);opacity:0}}
+@keyframes game-shake{0%,43%,100%{transform:translateX(-50%)}54%{transform:translateX(-57%) rotate(-6deg)}67%{transform:translateX(-43%) rotate(5deg)}80%{transform:translateX(-52%) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.game-board .game-boss{animation:none}}
 </style>
 </head>
 <body>
@@ -737,15 +752,15 @@ dialog.intro .row{justify-content:center}
  <h2 id="break-title">老闆又來了</h2>
  <p class="game-intro">老闆從哪個紙箱探頭，就點哪一格。</p>
  <div class="game-board" role="group" aria-label="九個紙箱">
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
-  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
+  <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
  </div>
  <p class="break-note" role="status"></p>
  <div class="game-actions"><form method="dialog"><button class="btn ghost">回到職缺島</button></form><button class="btn ghost" id="game-replay" type="button" hidden>再玩一次</button></div>
@@ -2225,13 +2240,17 @@ function openIslandBreak(){
  const lines=['這個很快吧？','下班前給我就好。','我只改一個小地方。','我們開個五分鐘的會。','對了，還有一件事。'];
  const message=dialog.querySelector('.break-note'), replay=dialog.querySelector('#game-replay');
  const cells=[...dialog.querySelectorAll('.game-board button')];
- let hits=0,target=Math.floor(Math.random()*cells.length);
+ const boss=figSvg(CONS[6].o,{bust:1,w:58,h:59,cls:'game-boss'});
+ let hits=0,target=Math.floor(Math.random()*cells.length),impactTimer=0;
+ dialog.onclose=()=>clearTimeout(impactTimer);
  const draw=()=>{
   const done=hits===lines.length;
   cells.forEach((cell,i)=>{
    const active=!done&&i===target;
+   cell.classList.remove('game-hit');
    cell.classList.toggle('game-target',active);
-   cell.firstElementChild.textContent=active?'👔':'📦';
+   cell.querySelector('.game-boss')?.remove();
+   if(active)cell.insertAdjacentHTML('afterbegin',boss);
    cell.setAttribute('aria-label',active?`第 ${i+1} 格，老闆在這裡`:`第 ${i+1} 格，紙箱`);
    if(done)cell.setAttribute('aria-disabled','true');else cell.removeAttribute('aria-disabled');
   });
@@ -2239,12 +2258,20 @@ function openIslandBreak(){
   message.textContent=done?'老闆把電腦關掉了：「今天辛苦了，先下班。」':lines[hits];
  };
  cells.forEach((cell,i)=>cell.onclick=event=>{
-  if(hits===lines.length)return;
+  if(hits===lines.length||impactTimer)return;
   if(i!==target){message.textContent='只有紙箱。'+lines[hits];return;}
-  hits++;
-  target=(target+1+Math.floor(Math.random()*(cells.length-1)))%cells.length;
-  draw();
-  if(event.detail===0)(hits===lines.length?replay:cells[target]).focus();
+  const finish=()=>{
+   impactTimer=0;
+   cell.classList.remove('game-hit');
+   hits++;
+   target=(target+1+Math.floor(Math.random()*(cells.length-1)))%cells.length;
+   draw();
+   if(event.detail===0)(hits===lines.length?replay:cells[target]).focus();
+  };
+  if(RDM()){finish();return;}
+  cell.classList.add('game-hit');
+  message.textContent='砰！';
+  impactTimer=setTimeout(finish,380);
  });
  replay.onclick=()=>{hits=0;draw();cells[target].focus()};
  draw();
