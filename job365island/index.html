@@ -2132,7 +2132,7 @@ function renderStart(){
  step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
  P.innerHTML=`<div class="island-home"><div class="home-intro"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職，或點地圖上的建築看職類。</p><p class="home-context"><span>找工作、問顧問都免費</span><button class="lnk" id="ab" type="button">認識我們</button></p></div><div class="home-regions"><p class="home-count">共 <strong>${JOBS.length.toLocaleString('zh-TW')}</strong> 個招募中職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0} 個職缺</small></button>`).join('')}</div></div><div class="home-extras"><p class="home-quiz"><span>還不確定想做哪一行？</span><button class="lnk" id="qz2" type="button">做 30 秒職場性格快測</button></p><button class="home-game" id="home-break" type="button"><span class="home-game-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8a4 4 0 0 1 3.9 3.2l.8 3.8a2.2 2.2 0 0 1-3.7 2l-2-2.1H9L7 17a2.2 2.2 0 0 1-3.7-2l.8-3.8A4 4 0 0 1 8 8Z"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></span><span class="home-game-copy"><b>島上小遊戲</b><small>開渡輪、接便當，休息一下</small></span><span class="home-game-arrow" aria-hidden="true">›</span></button><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
- P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;P.querySelector('#home-break').onclick=openIslandBreak;
+ P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;P.querySelector('#home-break').onclick=openArcade;
 }
 /* 介紹小視窗：只在按「認識我們」時打開（v19 起打開頁面不再自動跳出）；服務流程放在日玖國際那一頁 */
 function resultsMapButton(){
@@ -2501,7 +2501,7 @@ function renderReveal(R,rk){
  });
  P.querySelector('#skipr').onclick=P.querySelector('#allr').onclick=go;
  P.querySelector('#reveal-adjust').onclick=()=>{step=ans.reg?1:0;W.rv=null;renderQ()};
- P.querySelector('#reveal-break').onclick=openIslandBreak;
+ P.querySelector('#reveal-break').onclick=openArcade;
  toPanel();
 }
 function backBtn(){return`<button class="back" id="bk">← ${step>=Q.length?'回到配對結果':NAV.some(e=>e.k==='region:'+ans.reg)?'回到地區職缺':'回到開頭'}</button>`}
