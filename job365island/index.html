@@ -492,6 +492,15 @@ dialog.intro .row{justify-content:center}
  .stage:has(.map-controls:not([hidden])) .hint{display:none}
  .stage.gdv .gd{bottom:22px}
 }
+
+.job-facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:7px 0 2px;color:var(--mute);font-size:.9rem}
+.job-facts .pay{flex-basis:100%;font-size:1rem}
+.job-facts span:empty{display:none}
+.job .copy-job{padding:0;line-height:inherit;text-align:left}
+.job .copy-status:not(:empty){display:block;margin-top:5px;color:var(--mute)}
+.zone-filters{margin:8px 0 0;color:var(--blue2);font-size:.9rem;font-weight:700}
+.region-zones button:disabled{opacity:.48;cursor:default}
+@media(pointer:coarse){.job .copy-job,.job details a{display:inline-flex;align-items:center;min-height:44px}}
 </style>
 </head>
 <body>
@@ -1747,9 +1756,16 @@ function score(j){
  if(have.includes('none')&&!j.need.some(n=>!n.soft)){s+=6;why.push('不用相關經驗也能應徵')}
  return{s:Math.max(1,Math.min(99,Math.round(s))),why:[...new Set(why)],warn:[...new Set(warn)]};
 }
-function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="meta">${esc(j.ind)}・${esc(j.city)}・職缺編號 ${esc(j.id)}</div><div class="meta"><span class="pay">${esc(j.salary)}</span>　${esc(j.hours)}　${esc(j.rest)}</div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 16px">${/^J\d+$/.test(j.id)?`<a href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener">看完整職缺內容</a>`:''}<a href="https://lin.ee/oX4esly">用 LINE 問這個職缺（報編號 ${esc(j.id)}）</a></div></details></article>`}
+function jobHours(hours){
+ const match=hours.match(/^(\d{1,2}):(\d{2})\s*[-–~～]\s*(\d{1,2}):(\d{2})$/);
+ if(!match)return hours;
+ const [,h1,m1,h2,m2]=match;
+ return Number(h2)*60+Number(m2)<Number(h1)*60+Number(m1)
+  ? `${h1}:${m1}–隔日 ${h2}:${m2}` : hours;
+}
+function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 16px">${/^J\d+$/.test(j.id)?`<a href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener">看完整職缺內容</a>`:''}<button type="button" class="lnk copy-job" data-job="${esc(k)}">複製詢問內容</button><a href="https://lin.ee/oX4esly">LINE 問這個職缺</a></div><small class="copy-status" role="status"></small></details></article>`}
 function renderStart(){
- step=-1;ans={};setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
+ step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
  P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;
@@ -1764,9 +1780,19 @@ function wireResultsMap(){
    document.querySelector('main').scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
  };
 }
+function matchesBrowse(job, filters) {
+ return (!filters.shift || job.sh === filters.shift) &&
+        (!filters.pay || (job.pay && !job.pay.h && job.pay.v >= Number(filters.pay))) &&
+        (!filters.rest || job.rest === filters.rest);
+}
+function activeBrowse() {
+ const state=W.regionBrowse;
+ return step<0 && W.flt?.src==='ans' && state?.region===ans.reg ? state : null;
+}
 function openRegion(region, filters = {}) {
  step = -1;
  if (ans.reg !== region) ans = {reg: region};
+ W.regionBrowse={region,filters};
  markZones(null);
  clearOn();
  if (!W.live && !NAVR) overview();
@@ -1783,9 +1809,16 @@ function openRegion(region, filters = {}) {
  const controls = [...P.querySelectorAll('.region-filters select')];
  const apply = () => {
    for (const control of controls) filters[control.name] = control.value;
-   const matches = jobs.filter(j => (!filters.shift || j.sh === filters.shift) &&
-     (!filters.pay || (j.pay && !j.pay.h && j.pay.v >= Number(filters.pay))) &&
-     (!filters.rest || j.rest === filters.rest));
+   const matches = jobs.filter(j=>matchesBrowse(j,filters));
+   const counts=new Map();
+   for(const job of matches)counts.set(job.zone,(counts.get(job.zone)||0)+1);
+   P.querySelectorAll('[data-zone]').forEach(button=>{
+    const zone=ZONES.find(z=>z.id===button.dataset.zone);
+    const count=counts.get(zone.id)||0;
+    button.textContent=`${zone.name} · ${count}`;
+    button.disabled=count===0;
+   });
+   paint();
    P.querySelector('#region-clear').hidden = controls.every(control=>!control.value);
    P.querySelector('#region-count').textContent = `顯示 ${matches.length} / ${jobs.length} 個職缺`;
    P.querySelector('#region-jobs').innerHTML = matches.length ? matches.map(j => card(j,null)).join('') : '<p class="empty">目前沒有符合這些篩選條件的職缺。試試調整班別、月薪或休假。</p>';
@@ -1799,7 +1832,15 @@ function openRegion(region, filters = {}) {
    renderQ();
  };
  apply();
- toPanel();
+ const groups=P.querySelector('.region-zones');
+ if(groups){
+  groups.open=!!filters.zonesOpen;
+  groups.addEventListener('toggle',()=>{filters.zonesOpen=groups.open});
+ }
+ if(NAVR && filters.returnScroll!=null){
+  const top=filters.returnScroll;
+  requestAnimationFrame(()=>{if(P.querySelector('.region-results')&&activeBrowse()?.filters===filters)scrollTo(0,top)});
+ }else toPanel();
 }
 function openIntro(){const d=document.getElementById('intro');if(!d)return;
  d.innerHTML=`<button class="ix" type="button" aria-label="關閉">×</button><span class="kick"><i></i><span class="kb">JOB365中基層獵才・</span>日玖國際旗下團隊</span><h2 id="introH"><span class="nw">依你的需求，</span><span class="nw">推薦合適的正職</span></h2><p class="lead">日玖國際1991年成立。專業顧問會先問你的通勤、班別和期望薪資，再從合作企業的職缺裡挑出適合你的。</p><div class="facts big"><div><b>30<i>+</i></b><span>年人資經驗</span></div><div><b>3000<i>+</i></b><span>次求職諮詢</span></div><div><b>300<i>+</i></b><span>家合作企業</span></div><div><b>${JOBS.length}</b><span>個招募中職缺</span></div></div><div class="row"><button class="btn" id="igo" type="button">開始選地區</button></div>`;
@@ -1839,8 +1880,25 @@ const narrowed=()=>Object.keys(ans).some(k=>!['reg','home','go'].includes(k));
 function vis(list){const f=W.flt;return f&&list?list.filter(x=>f.regs.includes(x.j.reg)):list}
 /* list＝配對結果（橘色）；地區篩選 W.flt 另外算（藍色），兩個可以同時存在 */
 function markZones(list,keepG){syncFlt();W.res=!!list;W.list=list?vis(list):null;if(!keepG)W.glow=null;paint()}
-function paint(){const list=W.list,g=W.glow,f=W.flt,any=!!(list||g),inF=j=>f.regs.includes(j.reg);
- ZONES.forEach(o=>{const c=list?list.filter(x=>x.j.zone==o.id).length:0,hit=list?!!c:!!(g&&g.includes(o.id)),rg=!!f&&!hit&&JOBS.some(j=>j.zone==o.id&&inF(j));if(W.ok){const u=W.rings[o.id].userData;u.hit=hit;u.reg=rg;u.beamReg=rg&&!any;const l=W.lbl[o.id];l.classList.toggle('hit',hit);l.classList.toggle('reg',rg);l.classList.toggle('dim',any?!hit:!!f&&!rg);l.querySelector('b').textContent=list?c:JOBS.filter(j=>j.zone==o.id&&(!f||inF(j))).length}});
+function paint(){
+ const list=W.list,g=W.glow,f=W.flt,any=!!(list||g),inF=j=>!f||f.regs.includes(j.reg);
+ const browse=P.firstElementChild?.matches('.region-results,.zone-results')?activeBrowse():null;
+ const visible=JOBS.filter(j=>inF(j)&&(!browse||matchesBrowse(j,browse.filters)));
+ const counts=new Map();
+ for(const job of visible)counts.set(job.zone,(counts.get(job.zone)||0)+1);
+ ZONES.forEach(o=>{
+  const count=list?list.filter(x=>x.j.zone===o.id).length:counts.get(o.id)||0;
+  const hit=list?count>0:!!(g&&g.includes(o.id));
+  const regional=!!f&&!hit&&(counts.get(o.id)||0)>0;
+  if(!W.ok)return;
+  const ring=W.rings[o.id].userData,label=W.lbl[o.id];
+  ring.hit=hit;ring.reg=regional;ring.beamReg=regional&&!any;
+  label.classList.toggle('hit',hit);
+  label.classList.toggle('reg',regional);
+  label.classList.toggle('dim',any?!hit:!!f&&!regional);
+  label.querySelector('b').textContent=count;
+  label.setAttribute('aria-label',`${o.name}，${count} 個職缺`);
+ });
  W.hasList=any;setHint();updIsles();updPill();
 }
 function showPass(){const p=document.getElementById('pass');if(p)p.classList.remove('wait')}
@@ -1879,12 +1937,18 @@ function renderReveal(R,rk){const top=R.slice(0,3);
 function backBtn(){return`<button class="back" id="bk">← ${step>=Q.length?'回到配對結果':NAV.some(e=>e.k==='region:'+ans.reg)?'回到地區職缺':'回到開頭'}</button>`}
 function wireBack(){P.querySelector('#bk').onclick=()=>{clearOn();step>=Q.length?navTo('result',renderResult):NAV.some(e=>e.k==='region:'+ans.reg)?navTo('region:'+ans.reg,()=>NAV[NAV.length-1].r()):navTo('start',renderStart)}}
 function openZone(id,soft){
- const o=ZONES.find(z=>z.id==id);if(!o)return;W.pz=id;if(!soft&&!W.live){stamp(id);walk(id);setOn(id);focusOn(o.x,2,o.z,30,true)}
- const inF=j=>!isleNow()||isleNow().regs.includes(j.reg),done=step>=Q.length,all=done?results().filter(x=>x.j.zone==id&&inF(x.j)):JOBS.filter(j=>j.zone==id&&inF(j)).map(j=>({j,r:null}));
+ const o=ZONES.find(z=>z.id==id);if(!o)return;
+ const browse=activeBrowse();
+ if(browse&&!W.live&&!NAVR&&P.querySelector('.region-results'))browse.filters.returnScroll=scrollY;
+ W.pz=id;if(!soft&&!W.live){stamp(id);walk(id);setOn(id);focusOn(o.x,2,o.z,30,true)}
+ const inF=j=>!isleNow()||isleNow().regs.includes(j.reg),done=step>=Q.length,all=done?results().filter(x=>x.j.zone==id&&inF(x.j)):JOBS.filter(j=>j.zone==id&&inF(j)&&(!browse||matchesBrowse(j,browse.filters))).map(j=>({j,r:null}));
+ const shiftNames={day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'};
+ const filters=browse?.filters;
+ const labels=filters?[shiftNames[filters.shift],filters.pay?`月薪 NT${Number(filters.pay).toLocaleString('en-US')} 以上`:'',filters.rest].filter(Boolean):[];
  const nn=all.filter(x=>nightJob(x.j)).length;if(W.night&&nn)all.sort((a,b)=>nightJob(b.j)-nightJob(a.j));
  const ntx=W.night?(nn?`晚上會亮燈，是因為這裡有${nn}個夜班職缺，已經排在最前面。`:'這一區沒有夜班職缺，所以晚上沒有亮燈。'):'';
- P.innerHTML=`<section class="zone-results"><span class="region-kicker">${isleNow()?esc(isleNow().sub):"全島職缺"}</span><h2>${o.name}</h2><p class="lead" style="margin:0">${o.desc}。${done?`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個符合你的條件。`:`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個職缺。`}${ntx}</p><div class="zone-tools">${backBtn()}${resultsMapButton()}</div><div class="list">${all.length?all.map(x=>card(x.j,x.r)).join(''):'<p class="empty">這一區目前沒有符合你條件的職缺，可以去其他亮起來的區看看。</p>'}</div>${done?'':'<div class="row"><button class="btn" id="go">想知道哪些最適合我？開始配對</button></div>'}<details class="zone-life"><summary>認識顧問與園區日常</summary>${consBlock(id)}${picks(all)}<div class="lab">這區的小日常</div><div class="bub" style="margin-top:0"><span id="say">${esc(DAY[id][0])}</span><button id="more" type="button">再聊一句</button></div><p class="visit">${VISITED.size==ZONES.length?`${ZONES.length}區的島民都聊過了`:`已經和<b>${VISITED.size}</b>區的島民聊過，還有${ZONES.length-VISITED.size}區沒去`}</p></details></section>`;
- wireResultsMap();wireBack();const g=P.querySelector('#go');if(g)g.onclick=renderAvatar;
+ P.innerHTML=`<section class="zone-results"><span class="region-kicker">${isleNow()?esc(isleNow().sub):"全島職缺"}</span><h2>${o.name}</h2><p class="lead" style="margin:0">${o.desc}。${done?`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個符合你的條件。`:`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個職缺。`}${ntx}</p>${labels.length?`<p class="zone-filters">目前篩選 · ${esc(labels.join(" · "))}</p>`:'' }<div class="zone-tools">${backBtn()}${resultsMapButton()}</div><div class="list">${all.length?all.map(x=>card(x.j,x.r)).join(''):'<p class="empty">這一區目前沒有符合你條件的職缺，可以去其他亮起來的區看看。</p>'}</div>${done?'':'<div class="row"><button class="btn" id="go">想知道哪些最適合我？開始配對</button></div>'}<details class="zone-life"><summary>認識顧問與園區日常</summary>${consBlock(id)}${picks(all)}<div class="lab">這區的小日常</div><div class="bub" style="margin-top:0"><span id="say">${esc(DAY[id][0])}</span><button id="more" type="button">再聊一句</button></div><p class="visit">${VISITED.size==ZONES.length?`${ZONES.length}區的島民都聊過了`:`已經和<b>${VISITED.size}</b>區的島民聊過，還有${ZONES.length-VISITED.size}區沒去`}</p></details></section>`;
+ paint();wireResultsMap();wireBack();const g=P.querySelector('#go');if(g)g.onclick=renderAvatar;
  let di=0;P.querySelector('#more').onclick=e=>{di=(di+1)%DAY[id].length;P.querySelector('#say').textContent=DAY[id][di];e.target.textContent=di==DAY[id].length-1?'從頭再聽一次':'再聊一句'};
  if(!soft&&!W.live&&innerWidth<900)P.scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
 }
@@ -2017,6 +2081,16 @@ NB.onclick=navBackUser;NF.onclick=()=>navFwd();P.tabIndex=-1;
 /* 手機返回鍵、左滑：介紹視窗開著先關視窗；有上一頁就回上一頁；回到開頭後再返回才離開網站 */
 addEventListener('popstate',()=>{if(NAVSKIP){NAVSKIP--;if(W.ap){const f=W.ap;W.ap=null;requestAnimationFrame(f)}return}const d=document.getElementById('intro'),st=history.state;if(d&&d.open){if(d.close)d.close();else d.removeAttribute('open');return}/* v16：用瀏覽器「往前」回到介紹視窗那一筆，重新打開視窗 */if(st&&st.intro){openIntro();return}if(st&&!st.intro&&st.j365>NAV.length&&FWD.length){navFwd(1);return}if(NAV.length>1){HN=Math.max(0,HN-1);navBack()}else if(history.state&&(history.state.j365>1||history.state.intro))history.back()});
 addEventListener('scroll',nbPos,{passive:true});addEventListener('resize',nbPos);new ResizeObserver(nbPos).observe(P);
+P.addEventListener('click',async e=>{
+ const copy=e.target.closest('.copy-job');
+ if(!copy)return;
+ const job=JOBS.find(j=>keyOf(j)===copy.dataset.job);
+ if(!job)return;
+ const message=`您好，我想詢問 ${job.city}的「${job.title}」（職缺編號 ${job.id}），請問目前還有在招募嗎？`;
+ const ok=await copyText(message);
+ const status=copy.closest('details').querySelector('.copy-status');
+ status.textContent=ok?'已複製，可以貼到 LINE。':message;
+});
 P.addEventListener('click',e=>{const b=e.target.closest('.sv');if(!b)return;const k=b.dataset.id;SAVED.has(k)?SAVED.delete(k):SAVED.add(k);try{localStorage.setItem(SK,JSON.stringify([...SAVED]))}catch(err){}
  if(P.querySelector('#svlist')){renderBag();updBag();return}
  P.querySelectorAll('.sv').forEach(x=>{if(x.dataset.id==k){x.setAttribute('aria-pressed',SAVED.has(k));x.querySelector('span').textContent=SAVED.has(k)?'已放進背包':'放進背包'}});updBag()});
