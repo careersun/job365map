@@ -1540,6 +1540,25 @@ function initScene(){
    const sgm=new T.BufferGeometry();sgm.setAttribute('position',new T.Float32BufferAttribute(pos,3));sgm.setAttribute('color',new T.Float32BufferAttribute(col,3));sg.add(new T.Mesh(sgm,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))};im.src=ZJ_LOGO}
   /* 厚度：前後兩面拉開，中間由載入時產生的實心側牆封起來；鏤空處仍然透空 */
   const pg=new T.PlaneGeometry(R*2,R*2),f1=new T.Mesh(pg,fm);f1.position.z=TH/2;sg.add(f1);/* 單面正向：背面不翻轉，跟正面同一個輪廓，從後面看是鏡像，側牆才對得起來 */const f2=new T.Mesh(pg,fb);f2.position.z=-TH/2;sg.add(f2);
+  // A soft night backlight keeps the mark's own shapes and colours legible.
+  const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=128;
+  const haloInk=haloCanvas.getContext('2d');
+  if(haloInk){
+   const fade=haloInk.createRadialGradient(64,64,20,64,64,62);
+   fade.addColorStop(0,'rgba(255,255,255,.82)');
+   fade.addColorStop(.55,'rgba(255,255,255,.28)');
+   fade.addColorStop(1,'rgba(255,255,255,0)');
+   haloInk.fillStyle=fade;haloInk.fillRect(0,0,128,128);
+   const haloTexture=new T.CanvasTexture(haloCanvas);
+   W.officeLogoHalo=new T.MeshBasicMaterial({map:haloTexture,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+   const haloGeometry=new T.PlaneGeometry(R*3.3,R*3.3);
+   for(const side of [-1,1]){
+    const halo=new T.Mesh(haloGeometry,W.officeLogoHalo);
+    halo.position.z=side*(TH/2+.02);
+    halo.renderOrder=2;
+    sg.add(halo);
+   }
+  }
   sg.add(mesh(new T.CylinderGeometry(.07,.07,1.1,8),M('#c8d2de'),0,-R-.45,0));
   sg.position.set(OFFICE.x,G+3.35+R,OFFICE.z);sg.rotation.y=Math.atan2(36-OFFICE.x,44-OFFICE.z);og.add(sg);
   /* 招牌自己慢慢旋轉；系統設定減少動態時不轉 */
@@ -1634,6 +1653,7 @@ function initScene(){
    const on=W.hov==id||W.lbl[id].classList.contains('on'),ty=(on?.35:0)+(hit&&!calm?Math.abs(Math.sin(t*2.4+zg.userData.ph))*.18:0);zg.position.y+=(ty-zg.position.y)*Math.min(1,dt*8);W.lbl[id].classList.toggle('hov',W.hov==id)}
   const nt=W.night?1:0;if(Math.abs(W.nk-nt)>.001||W.nk0!==W.nk){W.nk=calm?nt:W.nk+(nt-W.nk)*Math.min(1,dt*2.2);if(Math.abs(W.nk-nt)<.003)W.nk=nt;W.nk0=W.nk;const q=W.nk;
    if(W.officeSignLight)W.officeSignLight.opacity=q*.9;
+   if(W.officeLogoHalo)W.officeLogoHalo.opacity=q*.28;
    W.hemi.intensity=.66-.4*q;W.sun.intensity=.86-.64*q;W.sun.color.copy(DAYC.sun).lerp(NIGHTC.sun,q);W.seaM.color.copy(DAYC.sea).lerp(NIGHTC.sea,q);W.shM.color.copy(DAYC.sh).lerp(NIGHTC.sh,q);sc.fog.color.copy(DAYC.fog).lerp(NIGHTC.fog,q);
    for(const id in W.win)W.win[id].forEach(m=>m.emissive.setScalar(m.userData.lit?q:0));if(W.envN)W.envN(q)}
   if(W.arr){const a=W.arr;a.t+=dt;const u=Math.min(1,a.t/4),e=u<.5?2*u*u:1-(-2*u+2)**2/2,S=W.SEA,C=W.CTRL,E=W.MOOR,b=W.boat;
