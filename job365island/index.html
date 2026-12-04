@@ -744,6 +744,21 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
  .brand-copy strong{font-size:.9375rem}
  body>header .brand-copy small{font-size:.6875rem}
 }
+
+.panel .island-home{width:100%;max-width:560px;margin-inline:auto}
+.home-intro{text-align:center;margin-bottom:16px}
+.panel .home-intro h1{margin:0 0 8px;text-wrap:balance}
+.panel .home-intro .lead{margin:0;text-wrap:balance}
+.home-context{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 10px;margin:6px 0 0;color:var(--mute);font-size:.875rem}
+.home-context .lnk,.home-quiz .lnk{padding-inline:0;min-height:36px}
+.home-count{margin:0 0 7px;color:var(--mute);font-size:.875rem;font-variant-numeric:tabular-nums}
+.home-count strong{font-weight:700;color:var(--ink)}
+.panel .island-home .regs{margin:0;gap:8px}
+.panel .island-home .regs button{padding-inline:12px;text-align:start}
+.home-extras{margin-top:14px}
+.home-quiz{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;margin:0;color:var(--mute);font-size:.875rem}
+.panel .home-extras .home-game{margin-top:8px}
+@media(max-width:600px){.home-context .lnk,.home-quiz .lnk{min-height:44px}}
 </style>
 </head>
 <body>
@@ -2084,7 +2099,7 @@ function jobHours(hours){
 function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'職缺未註明，可先問顧問')}</div><div class="job-actions">${/^J\d+$/.test(j.id)?`<a class="job-action job-action-detail" href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener"><span>看完整職缺</span><span aria-hidden="true">↗</span></a>`:''}<div class="job-contact"><button type="button" class="job-action copy-job" data-job="${esc(k)}">複製詢問內容</button><a class="job-action job-action-line" href="https://lin.ee/oX4esly">用 LINE 詢問</a></div><small class="copy-status" role="status"></small></div></details></article>`}
 function renderStart(){
  step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
- P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><button class="home-game" id="home-break" type="button"><span class="home-game-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8a4 4 0 0 1 3.9 3.2l.8 3.8a2.2 2.2 0 0 1-3.7 2l-2-2.1H9L7 17a2.2 2.2 0 0 1-3.7-2l.8-3.8A4 4 0 0 1 8 8Z"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></span><span class="home-game-copy"><b>老闆又來了</b><small>休息一下，玩個小遊戲</small></span><span class="home-game-arrow" aria-hidden="true">›</span></button><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div>`;
+ P.innerHTML=`<div class="island-home"><div class="home-intro"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職，或點地圖上的建築看職類。</p><p class="home-context"><span>找工作、問顧問都免費</span><button class="lnk" id="ab" type="button">認識我們</button></p></div><div class="home-regions"><p class="home-count">共 <strong>${JOBS.length.toLocaleString('zh-TW')}</strong> 個招募中職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0} 個職缺</small></button>`).join('')}</div></div><div class="home-extras"><p class="home-quiz"><span>還不確定想做哪一行？</span><button class="lnk" id="qz2" type="button">做 30 秒職場性格快測</button></p><button class="home-game" id="home-break" type="button"><span class="home-game-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8a4 4 0 0 1 3.9 3.2l.8 3.8a2.2 2.2 0 0 1-3.7 2l-2-2.1H9L7 17a2.2 2.2 0 0 1-3.7-2l.8-3.8A4 4 0 0 1 8 8Z"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></span><span class="home-game-copy"><b>老闆又來了</b><small>休息一下，玩個小遊戲</small></span><span class="home-game-arrow" aria-hidden="true">›</span></button><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;P.querySelector('#home-break').onclick=openIslandBreak;
 }
@@ -2442,12 +2457,18 @@ function renderSaved(){
 const NAV=[],FWD=[],NB=document.getElementById('nb'),NF=document.getElementById('nf');let NAVD=0,NAVR=0,NAVREP=0,NAVSKIP=0,HN=0,nbRaf=0;
 /* v15：每筆紀錄多記 v（當時蓋過的章）；離開某一頁時記下 cam（那一頁的鏡頭）。往前走到新的一頁，「下一步」的紀錄 FWD 就清掉 */
 function navRec(k,r){const e={k,r,f:W.flt,v:[...VISITED],a:snapA()},top=NAV[NAV.length-1];if(k!='hand')handReset();if(!top){NAV.push(e);try{history.replaceState(Object.assign({},history.state,{j365:1}),'')}catch(x){}}else if(NAVR||NAVREP||top.k==k){NAV[NAV.length-1]=e;if(NAVREP)FWD.length=0}else{top.cam=W.camMark||camNow();top.a=snapA();NAV.push(e);FWD.length=0;try{history.pushState({j365:NAV.length},'');HN++}catch(x){}}W.camMark=null;navUI()}
-function NW(f,kf,rf){const g=function(...a){if(NAVD)return f.apply(this,a);const top=NAV[NAV.length-1],panelY=P.scrollTop;NAVD++;let out;try{out=f.apply(this,a)}finally{NAVD--}const key=kf(...a),s=step,r=rf?rf(...a):()=>g(...a);if(top&&top.k!==key&&!NAVR&&!W.live&&!MOB.matches){top.panelY=panelY;P.scrollTop=0}navRec(key,()=>{step=s;r()});return out};return g}
+let panelFade;
+function fadePanel(){
+ panelFade?.cancel();
+ if(RDM()||!P.animate)return;
+ panelFade=P.animate([{opacity:.84},{opacity:1}],{duration:150,easing:'ease-out'});
+}
+function NW(f,kf,rf){const g=function(...a){if(NAVD)return f.apply(this,a);const top=NAV[NAV.length-1],panelY=P.scrollTop;NAVD++;let out;try{out=f.apply(this,a)}finally{NAVD--}const key=kf(...a),s=step,r=rf?rf(...a):()=>g(...a);if(top&&top.k!==key&&!NAVR&&!W.live&&!MOB.matches){top.panelY=panelY;P.scrollTop=0}navRec(key,()=>{step=s;r()});if(top&&top.k!==key&&!NAVR&&!W.live)fadePanel();return out};return g}
 function navBack(){if(NAV.length<2)return false;const cur=NAV.pop();cur.panelY=P.scrollTop;cur.cam=camNow();cur.a=snapA();FWD.push(cur);const e=NAV[NAV.length-1];navGo(e,()=>e.r());navUI();return true}
 /* 下一步：把剛剛退掉的那一頁接回來，鏡頭、地區、護照一起還原 */
 function navFwd(pop){const e=FWD.pop();if(!e)return false;const top=NAV[NAV.length-1];if(top){top.panelY=P.scrollTop;top.cam=camNow();top.a=snapA()}NAV.push(e);navGo(e,()=>e.r());if(!pop){try{history.pushState({j365:NAV.length},'')}catch(x){}}HN++;navUI();return true}
 /* 退回某一筆紀錄：先把地區篩選還原成那一頁當時的樣子（渡輪跟著直接停好），再重畫；W.snap 期間人物、渡輪、Amy、貨箱都直接放到定位 */
-function navGo(e,run){const f0=W.flt,a0=JSON.stringify(ans),g0=JSON.stringify(W.glow||null);NAVR=1;W.snap=1;try{ansTo(e.a);visTo(e.v);fltTo(e.f);run();if(W.flt!==f0||JSON.stringify(ans)!==a0||JSON.stringify(W.glow||null)!==g0)markZones(step>=Q.length||narrowed()?results():null,1);if(e.k!='hand')handReset();if(e.cam)camSet(e.cam);if(!MOB.matches)P.scrollTop=e.panelY||0}finally{NAVR=0;W.snap=0;W.camMark=null}}
+function navGo(e,run){const f0=W.flt,a0=JSON.stringify(ans),g0=JSON.stringify(W.glow||null);NAVR=1;W.snap=1;try{ansTo(e.a);visTo(e.v);fltTo(e.f);run();if(W.flt!==f0||JSON.stringify(ans)!==a0||JSON.stringify(W.glow||null)!==g0)markZones(step>=Q.length||narrowed()?results():null,1);if(e.k!='hand')handReset();if(e.cam)camSet(e.cam);if(!MOB.matches)P.scrollTop=e.panelY||0;fadePanel()}finally{NAVR=0;W.snap=0;W.camMark=null}}
 /* v16：每筆紀錄的 a＝離開那一頁時的答案（ans）、性格快測的答案（QA）、翻牌看過沒有（W.rv）。退回、下一步都先倒回這份，再重畫，畫面就跟當時一樣 */
 /* v17：快照多記 me（小人穿搭 ME）、g（性格快測亮起的區 W.glow）、role（結果名稱 W.role）、jv（當時的職缺表版本）。背包 SAVED 不倒回。
    職缺表在逛的途中更新過（jv 對不上），就把翻牌當成看過了，回到配對結果直接顯示列表，不用新資料重播舊的翻牌 */
