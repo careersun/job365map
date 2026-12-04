@@ -629,6 +629,20 @@ dialog.intro .row{justify-content:center}
 .job details .copy-status:empty{display:none}
 .job details .copy-status:not(:empty){margin:0;line-height:1.45}
 @media(max-width:340px){.job details .job-contact{grid-template-columns:1fr}}
+
+:root{--accent-bright:#ff6b35}
+.job details .job-action-line{border-color:var(--accent-bright);background:light-dark(#fff3eb,#352821);color:light-dark(#853c25,#fff0e7)}
+.job details .job-action-line::after{content:"";width:.42em;height:.42em;border-block-start:2px solid var(--accent-bright);border-inline-end:2px solid var(--accent-bright);transform:rotate(45deg);margin-inline-start:.6em}
+.job details .job-action-line:hover,.job details .job-action-line:active{background:light-dark(#ffe7da,#493027)}
+.stage .lbl.on{background:var(--accent-bright);color:#322016}
+.stage .lbl.on svg,.stage .lbl.on b{color:#322016}
+.stage .lbl.on b{background:rgb(255 255 255 / 48%)}
+.island-home .scam{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:light-dark(#f6f8fb,#142136);font-size:.875rem;line-height:1.55}
+.island-home .scam p{margin:0}
+.island-home .scam p+p{margin-top:4px}
+.island-home .scam strong{color:var(--ink);font-weight:700}
+.island-home .scam a{display:inline-block;font-variant-numeric:tabular-nums}
+.island-home .scam span{display:inline-block}
 </style>
 </head>
 <body>
@@ -1906,7 +1920,7 @@ function jobHours(hours){
 function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div class="job-actions">${/^J\d+$/.test(j.id)?`<a class="job-action job-action-detail" href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener"><span>看完整職缺</span><span aria-hidden="true">↗</span></a>`:''}<div class="job-contact"><button type="button" class="job-action copy-job" data-job="${esc(k)}">複製詢問內容</button><a class="job-action job-action-line" href="https://lin.ee/oX4esly">用 LINE 詢問</a></div><small class="copy-status" role="status"></small></div></details></article>`}
 function renderStart(){
  step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
- P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p><button class="lnk" id="home-break" type="button">去海邊休息一下</button></p><p class="scam">我們不會要你付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p></div>`;
+ P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p><button class="lnk" id="home-break" type="button">去海邊休息一下</button></p><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;P.querySelector('#home-break').onclick=openIslandBreak;
 }
