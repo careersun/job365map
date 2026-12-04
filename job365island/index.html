@@ -721,6 +721,15 @@ dialog.intro .row{justify-content:center}
 @keyframes game-duck{0%,42%{transform:translate(-50%,0)}58%{transform:translate(-50%,8px) scaleY(.82)}100%{transform:translate(-50%,36px);opacity:0}}
 @keyframes game-shake{0%,43%,100%{transform:translateX(-50%)}54%{transform:translateX(-57%) rotate(-6deg)}67%{transform:translateX(-43%) rotate(5deg)}80%{transform:translateX(-52%) rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){.game-board .game-boss{animation:none}}
+
+.island-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;max-width:1320px;margin:0 auto;padding:16px var(--edge);border-top:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:.875rem}
+.island-footer strong{color:var(--ink);font-weight:700}
+.island-footer p{margin:2px 0}
+.island-footer p span{display:inline-block;margin-inline-start:.75em}
+.island-footer #note{font-size:.8125rem}
+.island-footer a{color:var(--blue2)}
+.island-footer .footer-line{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font-weight:600;text-decoration:none}
+.island-footer .footer-line:hover{background:var(--card)}
 </style>
 </head>
 <body>
@@ -766,16 +775,14 @@ dialog.intro .row{justify-content:center}
  <div class="game-actions"><form method="dialog"><button class="btn ghost">回到職缺島</button></form><button class="btn ghost" id="game-replay" type="button" hidden>再玩一次</button></div>
 </dialog>
 <button class="bag" id="bag" type="button"></button>
-<section class="office">
-  <svg class="hut" id="crew" viewBox="0 0 150 110" aria-hidden="true"></svg>
+<footer class="island-footer">
   <div>
-    <h2>JOB365中基層獵才</h2>
-    <p>我們是日玖國際旗下的 JOB365 團隊。看到想了解的職缺，可以加 LINE 傳職缺編號。薪資、班別或上班地點有不清楚的地方，都可以先問。</p>
-    <p style="margin-top:6px">電話 <a href="tel:035643252">03-5643252</a>・09:00–17:45（紅字日休息）</p>
+    <strong>JOB365 中基層獵才</strong>
+    <p><a href="tel:035643252">03-5643252</a><span>09:00–17:45（紅字日休息）</span></p>
+    <p id="note"></p>
   </div>
-  <a class="btn" href="https://lin.ee/oX4esly">加 LINE @365job</a>
-</section>
-<p class="note" id="note"></p>
+  <a class="footer-line" href="https://lin.ee/oX4esly">加 LINE 問顧問</a>
+</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -1060,7 +1067,7 @@ function liveSub(k){const t=k.slice(2);
 /* 翻牌翻到一半新職缺進來：牌不換、不打斷動畫；「看全部」的數量改成最新的，前三名不一樣就加一行小字 */
 function revealLive(){const fw=P.querySelector('.flipwrap');if(!fw)return;const R=vis(results()),n=R.length,c=P.querySelector('#rvc'),a=P.querySelector('#allr');if(c)c.textContent=n;if(a)a.textContent=n?`看全部${n}個職缺`:'看最新的配對結果';
  const now=R.slice(0,3).map(x=>keyOf(x.j)).join('|');if(now!==fw.dataset.ids&&!P.querySelector('.rvn')){const p=document.createElement('p');p.className='lead rvn';p.style.cssText='font-size:13px;margin:4px 0 0';p.textContent='職缺表剛更新，牌上的職缺可能有變動，看全部會是最新的結果。';fw.after(p)}}
-function setNote(){updBag();updIsles();document.getElementById('note').textContent=LIVE?`職缺直接讀取最新的職缺表，現在有${JOBS.length}個招募中，每次打開頁面都會更新。`:`職缺為12月2日整理的資料，共${JOBS.length}個招募中。`}
+function setNote(){updBag();updIsles();document.getElementById('note').textContent=LIVE?`目前有 ${JOBS.length} 個職缺招募中`:`目前顯示 12 月 2 日的職缺資料，共 ${JOBS.length} 個`}
 const Q=[
  {k:'reg',q:'你希望在哪裡上班？',o:[['north','台北、新北',''],['ty','桃園',''],['hc','新竹',''],['ml','苗栗',''],['tc','台中、彰化',''],['south','嘉義以南','']]},
  {k:'home',q:'你住在哪附近？平常怎麼通勤？',custom:1},
@@ -2502,7 +2509,6 @@ const siteHeader=document.querySelector('body > header');
 const sizeSiteHeader=()=>document.documentElement.style.setProperty('--site-header-height',`${siteHeader.getBoundingClientRect().height}px`);
 sizeSiteHeader();new ResizeObserver(sizeSiteHeader).observe(siteHeader);
 initScene();renderStart();setNote();loadLive();wireHud();gdWire();
-document.getElementById('crew').innerHTML=[CONS[8],CONS[0],CONS[4]].map((c,i)=>figSvg(c.o,{w:48,h:80,x:8+i*46,y:28})).join('');
 }
 </script>
 </body>
