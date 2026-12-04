@@ -475,6 +475,19 @@ dialog.intro .row{justify-content:center}
  .island-home .regs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .region-results .job .jt,.zone-results .job .jt{flex-wrap:wrap}
 }
+
+.map-controls:not([hidden]){position:absolute;z-index:5;left:14px;bottom:14px;display:flex;gap:2px;padding:3px;max-width:calc(100% - 28px);border:1px solid #dae5f0;border-radius:13px;background:#f9fcff;color:#20446a;box-shadow:0 4px 14px #243c5c26}
+.map-controls button{min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-weight:700}
+.map-controls button:hover,.map-controls button:focus-visible{background:#e6effa}
+.map-controls button:focus-visible{outline:2px solid #4778b8}
+.stage:has(.map-controls:not([hidden])) .hint{bottom:72px}
+@media(max-width:900px){
+ .stage,.stage canvas{touch-action:pan-y!important}
+ .map-controls:not([hidden]){bottom:22px;left:10px}
+ .stage.gdv .map-controls:not([hidden]){bottom:78px}
+ .stage:has(.map-controls:not([hidden])) .hint{display:none}
+ .stage.gdv .gd{bottom:22px}
+}
 </style>
 </head>
 <body>
@@ -490,6 +503,7 @@ dialog.intro .row{justify-content:center}
     <div class="fb" id="fb"></div>
     </div>
     <div class="hint" id="hint"></div>
+    <div class="map-controls" id="map-controls" role="group" aria-label="地圖視角" hidden><button type="button" id="map-in" aria-label="放大地圖" title="放大地圖">+</button><button type="button" id="map-out" aria-label="縮小地圖" title="縮小地圖">−</button><button type="button" id="map-reset">回到全島</button></div>
     <div class="ld" id="loading" role="status" aria-live="polite"><div class="ld-in"><svg class="ld-art" viewBox="0 0 220 150" aria-hidden="true"><g class="ld-cl"><ellipse cx="40" cy="26" rx="16" ry="6" fill="#fff"/><ellipse cx="52" cy="22" rx="11" ry="7" fill="#fff"/></g><g class="ld-cl2"><ellipse cx="176" cy="38" rx="13" ry="5" fill="#fff"/><ellipse cx="186" cy="35" rx="9" ry="6" fill="#fff"/></g><g class="ld-isl"><ellipse cx="110" cy="104" rx="66" ry="14" fill="#c9e3f3"/><path d="M50 98c4-14 22-22 60-22s56 8 60 22c-8 8-30 12-60 12s-52-4-60-12z" fill="#7cc58f"/><path d="M50 98c8 8 30 12 60 12s52-4 60-12l-2 7c-8 7-30 11-58 11s-50-4-58-11z" fill="#e9d3a8"/><rect x="96" y="58" width="22" height="30" rx="3" fill="#1b5196"/><rect x="101" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="109" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w2"/><rect x="101" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w3"/><rect x="109" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="122" y="70" width="16" height="18" rx="3" fill="#de7542"/><path d="M120 71l10-9 10 9z" fill="#c75f2f"/><rect x="78" y="74" width="3" height="14" fill="#8a6a43"/><circle cx="79.5" cy="72" r="8" fill="#4fae6c"/><rect x="146" y="78" width="3" height="10" fill="#8a6a43"/><circle cx="147.5" cy="76" r="6" fill="#4fae6c"/></g><path class="ld-wv" d="M-28 124q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#9fcbe6" stroke-width="3" stroke-linecap="round"/><g class="ld-boat"><path d="M0 0h18l-3 5H3z" fill="#1b5196"/><rect x="7" y="-9" width="2" height="9" fill="#383636"/><path d="M9.5-9l6 7h-6z" fill="#de7542"/></g><path class="ld-wv ld-wv2" d="M-28 136q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#c4e0f1" stroke-width="3" stroke-linecap="round"/></svg><p class="ld-t">小島正在浮出海面</p><div class="ld-bar"><i></i></div></div></div>
         <button class="gd" id="gd" type="button" hidden><span>選地區找正職</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     <div class="hud tl" id="pass"></div>
@@ -735,7 +749,7 @@ const DAY={
 };
 const GO=[['ride','騎車或開車'],['transit','搭公車、捷運、火車'],['near','希望走路或騎腳踏車就到']];const FAR=()=>{const st=document.getElementById('stage'),a=st?st.clientWidth/Math.max(1,st.clientHeight):1,t=Math.tan(15*Math.PI/180);return Math.round(Math.min(165,Math.max(96,34/(t*a),27/t)))};
 const MOB=matchMedia('(max-width:900px)');
-const HINT=()=>MOB.matches?'左右拖曳轉小島、兩指縮放，上下滑看內容':'拖曳可以轉動小島，點建築或名牌進去逛；點外圍的地區小島，渡輪會把那裡的職缺運過來';
+const HINT=()=>MOB.matches?'左右拖曳轉小島、兩指縮放，上下滑看職缺':'拖曳旋轉、滾輪縮放，或點建築看職缺';
 /* 手機：小島上半段會先捲走，剩下的部分固定在畫面上方；這段距離就是視差的範圍 */
 function parRange(){const st=document.getElementById('stage');return MOB.matches?Math.max(0,-parseFloat(getComputedStyle(st).top)||0):0}
 function parProgress(){const st=document.getElementById('stage'),r=parRange();if(!r)return{y:0,p:0,r};const y=Math.min(Math.max(-st.getBoundingClientRect().top,0),r);return{y,p:y/r,r}}
@@ -1132,16 +1146,75 @@ function initScene(){
  const cam=new T.PerspectiveCamera(30,1,.1,400);cam.position.set(36,34,44);
  const ctl=new T.OrbitControls(cam,R.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.08,enablePan:false,minDistance:12,maxDistance:165,minPolarAngle:.45,maxPolarAngle:1.2,rotateSpeed:.6});ctl.target.set(0,1.5,0);
  ctl.addEventListener('start',()=>{W.goal=null;W.follow=false;W.lastIn=performance.now();ctl.autoRotate=false});ctl.autoRotateSpeed=.4;W.lastIn=performance.now()-3500;
- /* v22 觸控：單指往任何方向拖都轉島（左右繞一圈、上下調俯仰角），不再帶動頁面；兩指捏合縮放；捲頁面改用島下方的面板或「往下滑」膠囊。滑鼠滾輪不縮放，直接捲頁面 */
- R.domElement.style.touchAction='none';
- st.addEventListener('wheel',e=>e.stopPropagation(),{capture:true,passive:true});
- {let tg=null;const Y=new T.Vector3(0,1,0),off=new T.Vector3(),SP=new T.Spherical();
-  const pd=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);let pz=null;
-  st.addEventListener('touchstart',e=>{if(!MOB.matches)return;e.stopPropagation();if(e.touches.length>1){tg=null;pz={d:pd(e),r:cam.position.distanceTo(ctl.target)};W.goal=null;W.follow=false;ctl.autoRotate=false;return}if(e.target.closest('.hud'))return;const p=e.touches[0];tg={x:p.clientX,y:p.clientY,lx:p.clientX,m:0}},{capture:true,passive:true});
-  st.addEventListener('touchmove',e=>{if(!MOB.matches)return;e.stopPropagation();if(e.touches.length>1){if(!pz)return;const r=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,pz.r*pz.d/Math.max(1,pd(e))));off.copy(cam.position).sub(ctl.target).setLength(r);cam.position.copy(ctl.target).add(off);W.lastIn=performance.now();return}if(!tg)return;const p=e.touches[0],dx=p.clientX-tg.x,dy=p.clientY-tg.y;
-   if(!tg.m){if(Math.hypot(dx,dy)<8)return;tg.m='r';if(tg.m=='r'){W.goal=null;W.follow=false;ctl.autoRotate=false}tg.lx=p.clientX;tg.ly=p.clientY}
-   if(tg.m=='r'){const h=st.clientHeight,k=2*Math.PI/h*ctl.rotateSpeed;off.copy(cam.position).sub(ctl.target);SP.setFromVector3(off);SP.theta-=k*(p.clientX-tg.lx);SP.phi=Math.min(ctl.maxPolarAngle,Math.max(ctl.minPolarAngle,SP.phi-k*(p.clientY-tg.ly)));off.setFromSpherical(SP);cam.position.copy(ctl.target).add(off);tg.lx=p.clientX;tg.ly=p.clientY;W.lastIn=performance.now()}},{capture:true,passive:true});
-  st.addEventListener('touchend',e=>{if(!MOB.matches)return;e.stopPropagation();if(e.touches.length<2)pz=null;if(!e.touches.length)tg=null},{capture:true,passive:true})}
+
+ // Mouse drag uses OrbitControls. The map owns zoom so labels and canvas behave alike.
+ ctl.enableZoom=false;
+ ctl.touches.ONE=-1;
+ ctl.touches.TWO=-1;
+ const offset=new T.Vector3(), spherical=new T.Spherical();
+ const stopCamera=()=>{W.manualView=true;W.goal=null;W.follow=false;W.lastIn=performance.now();ctl.autoRotate=false};
+ const zoomTo=distance=>{
+  stopCamera();
+  const clamped=Math.max(ctl.minDistance,Math.min(ctl.maxDistance,distance));
+  offset.copy(cam.position).sub(ctl.target).setLength(clamped);
+  cam.position.copy(ctl.target).add(offset);
+ };
+ const distance=()=>cam.position.distanceTo(ctl.target);
+ const tools=document.getElementById('map-controls');
+ tools.hidden=false;
+ document.getElementById('map-in').onclick=()=>zoomTo(distance()*.8);
+ document.getElementById('map-out').onclick=()=>zoomTo(distance()/ .8);
+ document.getElementById('map-reset').onclick=()=>{
+  stopCamera();
+  const target=new T.Vector3(-2.4,1.5,1.9);
+  const position=new T.Vector3(36,34,44).setLength(FAR()).add(target);
+  camSet({t:target,p:position});
+  W.lastIn=performance.now();
+ };
+ st.addEventListener('wheel',event=>{
+  if(event.ctrlKey||event.metaKey||event.deltaY===0||!event.target.closest('#scene'))return;
+  event.preventDefault();
+  const unit=event.deltaMode===1?16:event.deltaMode===2?st.clientHeight:1;
+  const delta=Math.max(-180,Math.min(180,event.deltaY*unit));
+  zoomTo(distance()*Math.exp(delta*.002));
+ },{passive:false});
+
+ // On touch screens, a vertical swipe remains native page scrolling.
+ const scene=document.getElementById('scene');
+ let drag=null,pinch=null;
+ const spread=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+ scene.addEventListener('touchstart',event=>{
+  if(event.touches.length===2){
+   drag=null;
+   pinch={spread:spread(event.touches),distance:distance()};
+  }else if(event.touches.length===1){
+   const touch=event.touches[0];
+   drag={x:touch.clientX,y:touch.clientY,rotating:false};
+  }
+ },{passive:true});
+ scene.addEventListener('touchmove',event=>{
+  if(event.touches.length===2&&pinch){
+   if(event.cancelable)event.preventDefault();
+   zoomTo(pinch.distance*pinch.spread/Math.max(1,spread(event.touches)));
+   return;
+  }
+  if(event.touches.length!==1||!drag)return;
+  const touch=event.touches[0], dx=touch.clientX-drag.x,dy=touch.clientY-drag.y;
+  if(!drag.rotating){
+   if(Math.abs(dy)>=9&&Math.abs(dy)>=Math.abs(dx)){drag=null;return;}
+   if(Math.abs(dx)<9||Math.abs(dx)<=Math.abs(dy))return;
+   drag.rotating=true;
+  }
+  if(event.cancelable)event.preventDefault();
+  stopCamera();
+  spherical.setFromVector3(offset.copy(cam.position).sub(ctl.target));
+  spherical.theta-=dx*2*Math.PI/Math.max(1,st.clientWidth);
+  cam.position.copy(ctl.target).add(offset.setFromSpherical(spherical));
+  drag.x=touch.clientX;
+ },{passive:false});
+ const endTouch=()=>{drag=null;pinch=null};
+ scene.addEventListener('touchend',endTouch,{passive:true});
+ scene.addEventListener('touchcancel',endTouch,{passive:true});
  W.hemi=new T.HemisphereLight(0xf2f6fb,0xc6d3e1,.7);sc.add(W.hemi);W.win={};W.night=0;W.nk=0;W.mv=[];
  const sun=new T.DirectionalLight(0xfff4e6,.86);sun.position.set(18,36,14);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:110});sun.shadow.mapSize.set(W.lo?1024:2048,W.lo?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sc.add(sun);W.sun=sun;
  const MC={},M=(hex,o={})=>{const k=hex+JSON.stringify(o);return MC[k]||(MC[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(hex).convertSRGBToLinear(),roughness:.78,metalness:0},o)))};
@@ -1382,11 +1455,11 @@ function initScene(){
   if(W.goal){const blend=W.goal.quick?1-Math.pow(.001,dt):kk;ctl.target.lerp(W.goal.t,blend);tmp.copy(cam.position).sub(ctl.target);tmp.setLength(tmp.length()+(W.goal.d-tmp.length())*blend);cam.position.copy(ctl.target).add(tmp);if(ctl.target.distanceTo(W.goal.t)<.05&&Math.abs(tmp.length()-W.goal.d)<.1)W.goal=null}
   const par=parProgress(),sceneEl=document.getElementById('scene');sceneEl.style.transform=par.y?`translate3d(0,${(par.y*.5).toFixed(1)}px,0)`:'';
   const zm=1-.22*par.p,vo=Math.round(34*par.p);if(Math.abs(cam.zoom-zm)>.001||W.vo!==vo){cam.zoom=zm;W.vo=vo;const sw=st.clientWidth,sh=st.clientHeight;if(vo)cam.setViewOffset(sw,sh,0,-vo,sw,sh);else cam.clearViewOffset();cam.updateProjectionMatrix()}
-  ctl.autoRotate=!calm&&!P.firstElementChild?.matches('.region-results,.zone-results')&&step==-1&&!W.goal&&!W.arr&&!W.hov&&performance.now()-W.lastIn>6000;
+  ctl.autoRotate=!calm&&!W.manualView&&!P.firstElementChild?.matches('.region-results,.zone-results')&&step==-1&&!W.goal&&!W.arr&&!W.hov&&performance.now()-W.lastIn>6000;
   animIsland(t,dt,calm);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);if(!W.shown){W.shown=1;hideLoad()}
   const w=st.clientWidth,h=st.clientHeight,L=[];for(const id in W.lbl){const dd=W.anchor[id].distanceTo(cam.position);tmp.copy(W.anchor[id]).project(cam);const el=W.lbl[id],X=(tmp.x*.5+.5)*w;L.push({el,x:X,px:X,y:(-tmp.y*.5+.5)*h,z:tmp.z,dd,bw:el.offsetWidth,bh:el.offsetHeight})}
   /* v20：離鏡頭越遠的名牌縮得越小（最多小20%），拉出前後距離感 */{const V=L.filter(o=>o.z<=1).map(o=>o.dd),a=Math.min(...V),b=Math.max(...V);L.forEach(o=>o.sc=V.length?1.04-.2*Math.min(1,Math.max(0,(o.dd-a)/Math.max(8,b-a))):1)}
-  let HR=null;{const sr=st.getBoundingClientRect();HR=[...document.querySelectorAll('.hud>*,.hint:not(.fade),.gd')].map(e=>e.getBoundingClientRect()).filter(b=>b.width).map(b=>({l:b.left-sr.left,r:b.right-sr.left,t:b.top-sr.top,b:b.bottom-sr.top}))}const SY=par.y*.5;W.bTop=(MOB.matches?Math.max(SY,...HR.filter(r=>r.t<h*.5).map(r=>r.b-SY)):0)+6;
+  let HR=null;{const sr=st.getBoundingClientRect();HR=[...document.querySelectorAll('.hud>*,.hint:not(.fade),.gd,.map-controls:not([hidden])')].map(e=>e.getBoundingClientRect()).filter(b=>b.width).map(b=>({l:b.left-sr.left,r:b.right-sr.left,t:b.top-sr.top,b:b.bottom-sr.top}))}const SY=par.y*.5;W.bTop=(MOB.matches?Math.max(SY,...HR.filter(r=>r.t<h*.5).map(r=>r.b-SY)):0)+6;
   const shipOff=MOB.matches&&cam.position.distanceTo(ctl.target)>62;
   L.forEach(o=>{o.off=o.z>1||(shipOff&&o.el.classList.contains('ship'))||o.x<-40||o.x>w+40||o.y<-20||o.y>h+o.bh+40;o.el.style.visibility=o.off?'hidden':'';o.x=Math.min(w-o.bw/2-6,Math.max(o.bw/2+6,o.x))});L.forEach(o=>o.y0=o.y);L.sort((a,b)=>b.y-a.y);const put=[];for(const o of L){if(o.off)continue;let y=o.y,moved=1,g=0;while(moved&&g++<10){moved=0;for(const p of put){if(Math.abs(o.x-p.x)<(o.bw+p.bw)/2+4&&y>p.y-p.bh-4&&y-o.bh<p.y+4){y=p.y-p.bh-4;moved=1}}}o.y=y=Math.min(h-6,Math.max(o.bh+6,y));if(HR){const ov=(x,yy)=>HR.some(r=>x+o.bw/2>r.l-4&&x-o.bw/2<r.r+4&&yy+SY>r.t-4&&yy+SY-o.bh<r.b+4),pl=(x,yy)=>put.some(p=>Math.abs(x-p.x)<(o.bw+p.bw)/2+4&&yy>p.y-p.bh-4&&yy-o.bh<p.y+4);if(ov(o.x,y)){const C=[],y0=o.y0;HR.forEach(r=>{C.push([r.r+6+o.bw/2,y0],[r.l-6-o.bw/2,y0]);for(let k=0;k<4;k++)for(const dx of[0,-50,50,-100,100,-150,150])C.push([o.x+dx,r.b+6+o.bh-SY+k*(o.bh+4)])});const ok=C.filter(([x,yy])=>x-o.bw/2>=4&&x+o.bw/2<=w-4&&yy<=h-6&&!ov(x,yy)).sort((a,b)=>(pl(...a)-pl(...b))||(Math.hypot(a[0]-o.x,a[1]-y0)-Math.hypot(b[0]-o.x,b[1]-y0)));if(ok[0]){o.x=ok[0][0];y=ok[0][1]}let mv=1,g2=0;while(mv&&g2++<10){mv=0;for(const p of put){if(Math.abs(o.x-p.x)<(o.bw+p.bw)/2+4&&y>p.y-p.bh-4&&y-o.bh<p.y+4){y=p.y+o.bh+4;mv=1}}}o.y=y}}put.push(o);/* 名牌被往上推開時，用一條細引線連回建築；被左右移開就不畫線 */const sc=o.sc||1,ns=Math.abs(o.x-o.px)>3||y>o.y0+1;o.el.classList.toggle('ns',ns);if(!ns)o.el.style.setProperty('--st',Math.round(Math.max(0,o.y0-y)/sc)+'px');o.el.style.transform=`translate(${o.x}px,${y}px) translate(-50%,-100%) scale(${sc.toFixed(3)})`;o.el.style.zIndex=Math.round((1-o.z)*1e4)}
   if(W.sayEl.classList.contains('show')){if(performance.now()>W.sayT)W.sayEl.classList.remove('show');tmp.copy(W.greeter.position);tmp.y+=2.3;tmp.project(cam);bxy(W.sayEl,(tmp.x*.5+.5)*w,(-tmp.y*.5+.5)*h-10,w)}
