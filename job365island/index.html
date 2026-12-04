@@ -521,6 +521,61 @@ dialog.intro .row{justify-content:center}
 .break-shells button{min-height:62px;border:1px solid var(--line);border-radius:15px;background:var(--card);font-size:1.65rem}
 .break-shells button[aria-pressed=true]{background:light-dark(#e9f5f2,#27454d)}
 .break-note{min-height:3.2em}
+
+.reveal-primary,.reveal-secondary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.reveal-secondary .lnk{min-height:44px}
+@media(max-width:600px){
+ :root{--edge:18px}
+ :root:has(.flipwrap){--keep:clamp(138px,24svh,200px)}
+ .panel{padding-top:24px}
+ .panel h2{line-height:1.24;overflow-wrap:anywhere}
+ .panel .lead{line-height:1.65}
+ .panel:has(.flipwrap) .step{color:var(--blue2);font-weight:700;letter-spacing:.06em}
+ .flipwrap{gap:14px;margin-block:20px 12px}
+ .reveal-card{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+ .reveal-card .fc{height:150px;outline-offset:-4px}
+ .reveal-card .fc .bk,.reveal-card .fc .ft{border:0;border-radius:15px;box-shadow:none}
+ .reveal-card .fc .bk{background:light-dark(#eaf1f9,#1d3551);color:var(--blue2)}
+ .reveal-card .fc .ft{padding:14px 16px;animation:none}
+ .reveal-card .fc .ft h3{font-size:1.06rem;line-height:1.35}
+ .reveal-card .fc .ft .fit{background:light-dark(#eaf1f9,#234567);color:var(--blue2)}
+ .reveal-card .fc.on:focus-visible{outline:2px solid var(--blue2)}
+ .reveal-card .reveal-actions:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 14px;padding:3px 0;border-top:1px solid var(--line)}
+ .reveal-card .reveal-actions button{border:0;border-radius:8px;background:transparent;box-shadow:none;justify-content:center;color:var(--blue2);font:inherit;font-weight:700}
+ .reveal-card .reveal-actions .sv[aria-pressed=true]{background:light-dark(#eaf1f9,#234567)}
+ .reveal-card .reveal-job{margin:0;padding:0 14px 10px}
+ .reveal-card .reveal-job .job{border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0 0;box-shadow:none}
+ .reveal-card .reveal-job .jt,.reveal-card .reveal-job .fit{display:none}
+ .reveal-compare{padding-inline:14px;margin-top:20px;background:light-dark(#f5f8fc,#15233a)}
+ .reveal-compare li{padding:3px 0}
+ .reveal-compare li span{margin-top:2px}
+ .reveal-next{display:grid;gap:6px;margin-top:20px}
+ .reveal-primary .btn{width:100%;min-height:46px;justify-content:center}
+ .reveal-secondary{justify-content:space-between;gap:0 8px}
+ .reveal-secondary .lnk{padding:0;font-size:.86rem}
+ .region-results .list,.zone-results .list{gap:0}
+ .region-results .job,.zone-results .job{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
+ .region-results .job+.job,.zone-results .job+.job{margin:0}
+ .region-results .job h3,.zone-results .job h3{line-height:1.35}
+ .region-results .job .sv,.zone-results .job .sv{min-height:44px;border:0;background:transparent;padding:0 4px}
+ .region-results .job .sv[aria-pressed=true],.zone-results .job .sv[aria-pressed=true]{background:light-dark(#eaf1f9,#234567)}
+ .region-actions{gap:2px 10px}
+ .region-actions>p{flex-basis:100%;margin:0;color:var(--mute)}
+ .region-actions .btn,.zone-tools .results-map{min-height:44px;border:0;box-shadow:none;background:transparent;padding-inline:0}
+ .region-actions .btn+.btn{margin-inline-start:8px}
+ .region-filters{gap:6px}
+ .region-filters label{font-size:.82rem}
+ .region-filters select{font-size:1rem;border-radius:8px}
+ dialog.intro.island-break{width:min(400px,calc(100% - 32px));border-radius:20px;padding:24px 16px 20px}
+ .island-break h2{padding-inline-end:32px;line-height:1.25}
+ .break-shells{gap:6px;padding:12px 8px}
+ .break-shells button{min-height:56px;border:0;border-radius:11px}
+ .break-note{line-height:1.6}
+}
+@media(max-width:360px){
+ .reveal-secondary .lnk{font-size:.8rem}
+ .reveal-card .fc{height:154px}
+}
 </style>
 </head>
 <body>
@@ -1993,10 +2048,10 @@ function renderReveal(R,rk){
   ['工時',j=>jobHours(j.hours)],['休假',j=>j.rest],['推薦原因',(_,r)=>r.why[0]]
  ];
  const comparison=top.length>1?`<details id="reveal-compare" class="reveal-compare" hidden><summary>比較這 ${top.length} 份職缺</summary><dl>${comparisonFields.map(([name,read])=>`<div><dt>${name}</dt><dd><ol>${top.map(({j,r})=>`<li><b>${esc(j.title)}</b><span>${esc(read(j,r)||(name==='推薦原因'?'可查看職缺詳情':'職缺未註明'))}</span></li>`).join('')}</ol></dd></div>`).join('')}</dl></details>`:'';
- P.innerHTML=`<div class="step">配對完成</div><h2>你的推薦職缺</h2><p class="lead">找到 <span id="rvc">${R.length}</span> 個符合的職缺。翻開看看最符合你條件的 ${top.length} 份。</p><div class="flipwrap" data-ids="${esc(top.map(x=>keyOf(x.j)).join('|'))}">${top.map((x,i)=>{
+ P.innerHTML=`<div class="step">配對完成</div><h2 class="reveal-heading">你的推薦職缺</h2><p class="lead">找到 <span id="rvc">${R.length}</span> 個符合的職缺。翻開看看最符合你條件的 ${top.length} 份。</p><div class="flipwrap" data-ids="${esc(top.map(x=>keyOf(x.j)).join('|'))}">${top.map((x,i)=>{
   const key=keyOf(x.j),saved=SAVED.has(key);
   return `<section class="reveal-card"><div class="fc" role="button" tabindex="0" aria-label="翻開第${i+1}張牌"><div class="fi"><div class="bk"><div><b>?</b><span>第${i+1}張・點我翻開</span></div></div><div class="ft"><span class="fit">符合度${x.r.s}%</span><h3>${esc(x.j.title)}</h3><span class="pay">${esc(x.j.salary)}</span><small>${esc(x.j.city)}・${esc(x.j.rest)}</small>${x.r.why[0]?`<small>${esc(x.r.why[0])}</small>`:''}</div></div></div><div hidden class="reveal-actions"><button type="button" class="btn ghost reveal-details" aria-expanded="false" aria-controls="reveal-job-${i}">看詳情</button><button type="button" class="sv" data-id="${esc(key)}" aria-pressed="${saved}"><span>${saved?'已放進背包':'放進背包'}</span></button></div><div hidden class="reveal-job" id="reveal-job-${i}"></div></section>`;
- }).join('')}</div>${comparison}<div class="row reveal-next"><button class="btn ghost" id="skipr">直接看全部</button><button class="btn" id="allr" hidden>看全部${R.length}個職缺</button><button class="btn ghost" id="reveal-adjust" type="button">調整配對條件</button><button class="lnk" id="reveal-break" type="button">去海邊休息一下</button></div>`;
+ }).join('')}</div>${comparison}<div class="row reveal-next"><div class="reveal-primary"><button class="btn ghost" id="skipr">直接看全部</button><button class="btn" id="allr" hidden>看全部 ${R.length} 份職缺</button></div><div class="reveal-secondary"><button class="lnk" id="reveal-adjust" type="button">調整配對條件</button><button class="lnk" id="reveal-break" type="button">去海邊休息一下</button></div></div>`;
  const go=()=>{W.rv=rk;renderResult()};
  P.querySelectorAll('.reveal-card').forEach((section,i)=>{
   const tile=section.querySelector('.fc'),actions=section.querySelector('.reveal-actions');
