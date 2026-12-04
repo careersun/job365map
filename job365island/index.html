@@ -458,6 +458,23 @@ dialog.intro .row{justify-content:center}
  .results-map{display:inline-flex;min-height:44px;align-items:center}
  .region-filters label,.region-filters select{font-size:1rem}
 }
+
+.island-home h1{font-size:clamp(1.85rem,3.4vw,2.8rem);line-height:1.18;letter-spacing:-.025em}
+.island-home .regs{gap:8px;margin-top:20px}
+.island-home .regs button{background:var(--card);box-shadow:none;border:1px solid var(--line);min-height:68px}
+.island-home .regs button:hover,.island-home .regs button:focus-visible{border-color:var(--blue2);background:light-dark(#edf4fc,#192b45)}
+.island-home .regs small{font-weight:500;color:var(--mute)}
+.region-results .job,.zone-results .job{border:1px solid var(--line);background:var(--card);box-shadow:none}
+.region-results .job+.job,.zone-results .job+.job{margin-top:2px}
+.region-results .job .pay,.zone-results .job .pay{color:light-dark(#9d472d,#ffac84);font-weight:800}
+.region-results .job summary,.zone-results .job summary{min-height:44px;align-content:center}
+.filter-clear:not([hidden]){display:inline-flex;align-items:center;min-height:44px}
+.region-actions{flex-wrap:wrap;justify-content:flex-start;column-gap:10px}
+.region-actions>p{margin-inline-end:auto}
+@media(max-width:600px){
+ .island-home .regs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .region-results .job .jt,.zone-results .job .jt{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -474,7 +491,7 @@ dialog.intro .row{justify-content:center}
     </div>
     <div class="hint" id="hint"></div>
     <div class="ld" id="loading" role="status" aria-live="polite"><div class="ld-in"><svg class="ld-art" viewBox="0 0 220 150" aria-hidden="true"><g class="ld-cl"><ellipse cx="40" cy="26" rx="16" ry="6" fill="#fff"/><ellipse cx="52" cy="22" rx="11" ry="7" fill="#fff"/></g><g class="ld-cl2"><ellipse cx="176" cy="38" rx="13" ry="5" fill="#fff"/><ellipse cx="186" cy="35" rx="9" ry="6" fill="#fff"/></g><g class="ld-isl"><ellipse cx="110" cy="104" rx="66" ry="14" fill="#c9e3f3"/><path d="M50 98c4-14 22-22 60-22s56 8 60 22c-8 8-30 12-60 12s-52-4-60-12z" fill="#7cc58f"/><path d="M50 98c8 8 30 12 60 12s52-4 60-12l-2 7c-8 7-30 11-58 11s-50-4-58-11z" fill="#e9d3a8"/><rect x="96" y="58" width="22" height="30" rx="3" fill="#1b5196"/><rect x="101" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="109" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w2"/><rect x="101" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w3"/><rect x="109" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="122" y="70" width="16" height="18" rx="3" fill="#de7542"/><path d="M120 71l10-9 10 9z" fill="#c75f2f"/><rect x="78" y="74" width="3" height="14" fill="#8a6a43"/><circle cx="79.5" cy="72" r="8" fill="#4fae6c"/><rect x="146" y="78" width="3" height="10" fill="#8a6a43"/><circle cx="147.5" cy="76" r="6" fill="#4fae6c"/></g><path class="ld-wv" d="M-28 124q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#9fcbe6" stroke-width="3" stroke-linecap="round"/><g class="ld-boat"><path d="M0 0h18l-3 5H3z" fill="#1b5196"/><rect x="7" y="-9" width="2" height="9" fill="#383636"/><path d="M9.5-9l6 7h-6z" fill="#de7542"/></g><path class="ld-wv ld-wv2" d="M-28 136q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#c4e0f1" stroke-width="3" stroke-linecap="round"/></svg><p class="ld-t">小島正在浮出海面</p><div class="ld-bar"><i></i></div></div></div>
-        <button class="gd" id="gd" type="button" hidden><span>往下滑，選你想上班的地區</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        <button class="gd" id="gd" type="button" hidden><span>選地區找正職</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     <div class="hud tl" id="pass"></div>
     <div class="hud tr"><button class="hb" id="qz" type="button" aria-label="30秒職場性格快測"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 15.3 7 18l1.1-5.5L4 8.7 9.6 8z"/></svg><span>30秒職場性格快測</span></button><button class="hb" id="tm" type="button" aria-label="專業顧問團隊"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6M15 14.6c2.8-.4 5 1.2 5.8 4.6"/></svg><span>專業顧問團隊</span></button><button class="dn" id="dn" type="button" hidden></button><div class="rp" id="rp" hidden><i></i><span><span class="rl">目前地區：</span><b id="rpn"></b></span><button type="button" id="rpx" aria-label="清除地區篩選">✕</button></div></div>
   </div>
@@ -693,10 +710,10 @@ J0195|高級美容保養銷售顧問 新竹大遠百|銷售人員|銷售業|新�
 J0196|精品美容銷售顧問 竹北大遠百|銷售人員|銷售業|新竹縣竹北市|月薪50,000~70,000起|10:00~22:00(排班)|排班|月休9天|前三個月保障50K，年終獎金，競賽送精品|可接受陌生開發者
 J0197|日式洋食 西餐廚師|餐飲人員|餐飲業|台北市信義區|月薪41,000~43,000|10:30~21:00 (排班8H)|排班|排休|免費員工餐，業績達標獎金，三節獎金|有一年以上內場經驗`;
 const ZONES=[
- {id:'fab',name:'科技廠區',desc:'技術員、作業員、品管、倉管',cats:['技術員','品管','廠務','生管人員','倉管'],x:-12,z:-6,base:'#e3ecf8',roof:'#8eaedb',b:[[-1.1,0,3.6,2.4,2.8],[2.1,-.4,2,2.9,2]],who:{hair:'cap',hc:'#ffffff',shirt:'#e4eefb',pants:'#8eaedb',acc:'badge'}},
+ {id:'fab',name:'科技廠區',desc:'技術員、作業員、品管、倉管',cats:['技術員','品管','廠務','生管人員','倉管'],x:-12,z:-6,base:'#e3ecf8',roof:'#8eaedb',b:[[-1.25,0,4.05,2.15,3.15],[2.25,-.55,2,2.75,2.05]],who:{hair:'cap',hc:'#ffffff',shirt:'#e4eefb',pants:'#8eaedb',acc:'badge'}},
  {id:'eng',name:'工程園區',desc:'助理工程師、設備、工安、監工',cats:['工程師','助理工程師','工安','監工','設計相關','專業職'],x:12.5,z:-3,base:'#d4f1ee',roof:'#3f9f94',b:[[-.9,0,2.4,4.2,2.4],[1.9,.6,2,2.6,2]],who:{hair:'short',hc:'#383636',shirt:'#55b4a9',pants:'#383636',acc:'helmet'}},
  {id:'off',name:'辦公街',desc:'會計、行政、業務助理、採購',cats:['內勤','會計','教育'],x:6,z:-11.5,base:'#ffffff',roof:'#9fb3d1',b:[[-1.2,0,2.2,5,2.2],[1.4,-.3,2.2,3.4,2.2]],who:{hair:'bob',hc:'#7a4b2a',shirt:'#ffffff',pants:'#1b5196',acc:'folder'}},
- {id:'food',w:[0,4.7],name:'美食港',desc:'連鎖餐飲正職、內外場',cats:['餐飲人員','廚師','服務人員'],x:10.5,z:11,base:'#ffe6d6',roof:'#de7542',awn:'#de7542',b:[[-1.3,0,2.6,1.9,2.2],[1.6,0.9,2.2,1.6,2]],who:{hair:'bun',hc:'#383636',shirt:'#de7542',pants:'#383636',acc:'apron'}},
+ {id:'food',w:[0,4.7],name:'美食港',desc:'連鎖餐飲正職、內外場',cats:['餐飲人員','廚師','服務人員'],x:10.5,z:11,base:'#ffe6d6',roof:'#de7542',awn:'#de7542',b:[[-1.45,0,2.7,1.8,2.25],[1.55,.65,2.1,1.45,1.9]],who:{hair:'bun',hc:'#383636',shirt:'#de7542',pants:'#383636',acc:'apron'}},
  {id:'mkt',w:[3.4,1.4],name:'市集大街',desc:'門市、展售、業務',cats:['銷售人員','業務人員','業務','門市人員','門市管理'],x:-7.5,z:12,base:'#fff3cc',roof:'#e9b947',awn:'#1b5196',b:[[-1.3,0,2.2,1.6,1.8],[1.3,-.4,2.2,1.8,1.8]],who:{hair:'long',hc:'#e0a33a',shirt:'#f8d878',pants:'#4a6fa8',pat:'stripe'}},
  {id:'top',name:'領航塔',desc:'領班、主管、店長',cats:['管理職'],x:-2.5,z:-13.5,base:'#dbe7f8',roof:'#1b5196',b:[[0,0,2.6,8.5,2.6]],who:{hair:'short',hc:'#7a4b2a',shirt:'#ffffff',pants:'#383636',acc:'tie'}},
  {id:'garage',name:'技師車站',desc:'汽車美容學徒、技師、司機、外務',cats:['學徒/半技師','司機','運輸人員'],x:-13.5,z:5,base:'#eef0f3',roof:'#55606e',awn:'#f6c443',b:[[-1.2,0,2.6,1.8,2.2],[1.5,0.3,2,1.5,2]],who:{hair:'cap',hc:'#1b5196',shirt:'#4a6fa8',pants:'#383636',acc:'badge'}}
@@ -1159,6 +1176,52 @@ function initScene(){
   if(h>2.5&&!z.awn){grp.add(mesh(new T.BoxGeometry(.6,.4,.5),M('#c8d2de'),w*.2,h+.48,-d*.2));}
   if(z.awn){const a=mesh(new T.BoxGeometry(w*.92,.1,1),new T.MeshStandardMaterial({map:stripe(z.awn),roughness:.8}),0,h*.62,d/2+.42);a.rotation.x=.38;grp.add(a);
    const a2=mesh(new T.BoxGeometry(1,.1,d*.9),new T.MeshStandardMaterial({map:stripe(z.awn),roughness:.8}),w/2+.42,h*.62,0);a2.rotation.z=-.38;a2.rotation.y=0;grp.add(a2)}
+  const box=(width,height,depth,color,x,y,zPos)=>grp.add(mesh(new T.BoxGeometry(width,height,depth),M(color),x,y,zPos));
+  const cap=(radius,height,color,x,y,zPos)=>grp.add(mesh(new T.CylinderGeometry(radius,radius,height,10),M(color),x,y,zPos));
+  const front=d/2;
+  switch(z.id){
+   case 'fab':
+    if(i!==0)break;
+    for(const x of [-.9,.75]){
+     box(.78,.42,.83,'#637f9f',x,h+.49,-.38);
+     box(.88,.12,.92,'#a8c2d5',x,h+.75,-.38);
+    }
+    box(1.48,1.16,.08,'#577389',.95,.66,front+.045);
+    for(const y of [.28,.48,.68,.88,1.08])box(1.33,.045,.025,'#92adbf',.95,y,front+.095);
+    box(1.58,.13,.68,'#c9d7df',.95,.07,front+.32);
+    break;
+   case 'food': {
+    const roof=mesh(new T.CylinderGeometry(.69,1,1,4,1,false,Math.PI/4),M(i===0?'#bf5a3c':'#d98358'),0,h+.54,0);
+    roof.scale.set((w+.4)/Math.SQRT2,.55,(d+.36)/Math.SQRT2);
+    grp.add(roof);
+    box(.55,1.03,.05,'#71584e',-.56,.53,front+.035);
+    box(.58,.31,.065,'#fce8b7',.42,1.12,front+.04);
+    if(i===0){cap(.36,.1,'#d29b66',.63,.52,front+.94);cap(.07,.47,'#805a49',.63,.25,front+.94);}
+    break;
+   }
+   case 'eng':
+    if(i!==0)break;
+    box(.22,2.25,.22,'#b47c38',.64,h+1.3,-.44);
+    box(2.05,.22,.25,'#e2b453',.1,h+2.42,-.44);
+    box(.055,.7,.055,'#536664',-.75,h+1.95,-.44);
+    break;
+   case 'off':
+    for(let y=1.12;y<h-.26;y+=1.06)box(w*.78,.33,.045,'#789ba9',0,y,front+.035);
+    box(w*.53,.18,.55,'#bccbd7',0,.93,front+.22);
+    break;
+   case 'mkt':
+    for(const x of [-.48,0,.48])box(.39,.26,.34,'#b88649',x,.17,front+.4);
+    break;
+   case 'top':
+    box(w+.35,.32,d+.35,'#7197ae',0,h+.44,0);
+    cap(.075,.83,'#405c78',.38,h+.98,0);
+    cap(.18,.12,'#e7a368',.38,h+1.39,0);
+    break;
+   case 'garage':
+    box(w*.57,1.02,.07,'#475b68',0,.53,front+.04);
+    box(w*.64,.13,.38,'#c3aa65',0,1.08,front+.14);
+    break;
+  }
   grp.position.set(z.x+bx,G,z.z+bz);return grp}
  const tree=(x,z,s=1,pine=0)=>{const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.12*s,.17*s,.8*s,6),M('#a9784b'),0,.4*s,0));
   if(pine){[0,1,2].forEach(i=>g.add(mesh(new T.ConeGeometry((.8-i*.2)*s,.9*s,7),M(i%2?'#5fae63':'#4f9c58',{flatShading:true}),0,(.95+i*.45)*s,0)))}
@@ -1610,7 +1673,7 @@ function score(j){
 function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="meta">${esc(j.ind)}・${esc(j.city)}・職缺編號 ${esc(j.id)}</div><div class="meta"><span class="pay">${esc(j.salary)}</span>　${esc(j.hours)}　${esc(j.rest)}</div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 16px">${/^J\d+$/.test(j.id)?`<a href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener">看完整職缺內容</a>`:''}<a href="https://lin.ee/oX4esly">用 LINE 問這個職缺（報編號 ${esc(j.id)}）</a></div></details></article>`}
 function renderStart(){
  step=-1;ans={};setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
- P.innerHTML=`<span class="kick"><i></i>JOB365中基層獵才</span><h1>選你想上班的地區</h1><p class="lead">專業顧問依你的通勤、班別和期望薪資，推薦合適的正職。求職全程免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p class="alt">也可以直接點島上的建築逛逛</p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p>`;
+ P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;
 }
@@ -1635,20 +1698,23 @@ function openRegion(region, filters = {}) {
  for (const job of jobs) zoneCounts.set(job.zone,(zoneCounts.get(job.zone)||0)+1);
  const zoneLinks = ZONES.filter(z=>zoneCounts.has(z.id)).map(z=>`<button type="button" data-zone="${esc(z.id)}">${esc(z.name)} · ${zoneCounts.get(z.id)}</button>`).join('');
  const choices = key => [...new Set(jobs.map(j => j[key]).filter(Boolean))];
+ const shiftChoices = [['day','日班'],['night','夜班'],['eve','晚班'],['rot','中班／輪班']].filter(([value])=>jobs.some(j=>j.sh===value));
  const select = (key, label, options) => `<label>${label}<select name="${key}"><option value="">不限</option>${options.map(([value, name]) => `<option value="${esc(value)}" ${filters[key] === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
- P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="btn ghost" id="region-match" type="button">幫我配對</button>${resultsMapButton()}</div><div class="region-filters">${select('shift','班別',choices('shift').map(v => [v,v]))}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div>${zoneLinks?`<details class="region-zones"><summary>按園區瀏覽</summary><div class="chips">${zoneLinks}</div></details>`:''}<div class="list" id="region-jobs"></div></section>`;
+ P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="btn ghost" id="region-match" type="button">幫我配對</button>${resultsMapButton()}</div><div class="region-filters">${select('shift','班別',shiftChoices)}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div><button class="lnk filter-clear" type="button" id="region-clear" hidden>清除篩選</button>${zoneLinks?`<details class="region-zones"><summary>按園區瀏覽</summary><div class="chips">${zoneLinks}</div></details>`:''}<div class="list" id="region-jobs"></div></section>`;
  wireResultsMap();
  P.querySelectorAll('[data-zone]').forEach(button=>button.onclick=()=>openZone(button.dataset.zone));
  const controls = [...P.querySelectorAll('.region-filters select')];
  const apply = () => {
    for (const control of controls) filters[control.name] = control.value;
-   const matches = jobs.filter(j => (!filters.shift || j.shift === filters.shift) &&
+   const matches = jobs.filter(j => (!filters.shift || j.sh === filters.shift) &&
      (!filters.pay || (j.pay && !j.pay.h && j.pay.v >= Number(filters.pay))) &&
      (!filters.rest || j.rest === filters.rest));
+   P.querySelector('#region-clear').hidden = controls.every(control=>!control.value);
    P.querySelector('#region-count').textContent = `顯示 ${matches.length} / ${jobs.length} 個職缺`;
    P.querySelector('#region-jobs').innerHTML = matches.length ? matches.map(j => card(j,null)).join('') : '<p class="empty">目前沒有符合這些篩選條件的職缺。試試調整班別、月薪或休假。</p>';
  };
  controls.forEach(control => control.addEventListener('change',apply));
+ P.querySelector('#region-clear').onclick=()=>{controls.forEach(control=>{control.value=''});apply();controls[0]?.focus()};
  P.querySelector('#region-match').onclick = () => {
    step = 1;
    W.pw = 0;
