@@ -123,7 +123,7 @@ summary{cursor:pointer;color:var(--blue2);font-weight:500;min-height:32px;displa
 @media(max-width:600px){header{padding:12px var(--edge)}.brand small{display:none}.hint{font-size:12px}.lbl{font-size:12px;padding:3px 9px;gap:4px;border-width:1.5px;box-shadow:0 2px 0 #383636}.lbl svg{display:none}.lbl b{min-width:20px;height:20px;font-size:12px;margin-right:-5px}}
 /* v2：毛玻璃 HUD、護照、顧問、背包 */
 .hud{position:absolute;z-index:5;pointer-events:none}.hud>*{pointer-events:auto}
-.hud.tl{left:14px;top:14px}.hud.tr{right:14px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.hud.hud-pass{left:14px;top:14px}.hud.tr{right:14px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .pp,.hb,.hud .dn,.hint,.toast,.bag{background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 24px rgba(12,40,80,.16);color:#1d2b44}
 .hb,.hud .dn{position:static;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:14px;font-weight:700;font-size:14px}
 .hb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -155,14 +155,14 @@ summary{cursor:pointer;color:var(--blue2);font-weight:500;min-height:32px;displa
 .sal{position:relative;display:grid;gap:10px}.sr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:4px 10px;align-items:center;font-size:14px}.sr small{grid-column:2/4;color:var(--mute);font-size:12px;margin-top:-4px}.sb{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.sr b{color:var(--or)}.sal.lock .sr{filter:blur(5px);opacity:.6}.lockm{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:var(--blue2)}
 .cmp{overflow:auto;margin:6px calc(-1*var(--hang)) 10px;border:1px solid var(--line);border-radius:14px}.cmp table{border-collapse:collapse;min-width:640px;font-size:13.5px}.cmp th,.cmp td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.cmp th{background:light-dark(#eef3fa,#1b2c48);color:var(--blue2);white-space:nowrap}
 .ic{white-space:pre-wrap;font:14px/1.7 "Noto Sans TC",sans-serif;margin:6px calc(-1*var(--hang)) 0;padding:14px var(--hang);border-radius:14px;background:light-dark(#fffaf5,#2a2232);border:1.5px dashed var(--or)}
-@media(max-width:900px){.hud.tl,.hud.tr{top:calc(var(--full) - var(--keep) + 10px)}.pp{width:auto;padding:8px 12px}.pp .stamps,.pp-s{display:none}.pp-bar{width:110px}.hb span{display:none}.hb,.hud .dn{min-height:38px;padding:0 10px}}
+@media(max-width:900px){.hud.hud-pass,.hud.tr{top:calc(var(--full) - var(--keep) + 10px)}.pp{width:auto;padding:8px 12px}.pp .stamps,.pp-s{display:none}.pp-bar{width:110px}.hb span{display:none}.hb,.hud .dn{min-height:38px;padding:0 10px}}
 @media(max-width:480px){.pp-l{display:none}}
 @media(max-width:420px){.cc{grid-template-columns:72px minmax(0,1fr)}.cc-pic{width:72px}}
 .tmc svg,.cc-pic svg{overflow:hidden}
 /* v3：手機操作。HUD 排成一列、點擊範圍至少 44px、背包不擋面板 */
 .say.ws{font-size:13px;font-weight:500;background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 6px 18px rgba(12,40,80,.2);max-width:180px}.say.ws:after{background:rgba(255,255,255,.94);border:0}
 @media(max-width:900px){
- .hud.tl{left:12px}.hud.tr{right:12px;flex-direction:row;align-items:flex-start;gap:8px}
+ .hud.hud-pass{left:12px}.hud.tr{right:12px;flex-direction:row;align-items:flex-start;gap:8px}
  .hb,.hud .dn{min-height:44px;min-width:44px;padding:0;justify-content:center;border-radius:14px}.hud .dn span{display:none}
  .pp{min-height:44px;padding:7px 12px;gap:5px;align-content:center}
  .lbl:before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:44px;transform:translateY(-50%)}
@@ -172,11 +172,11 @@ summary{cursor:pointer;color:var(--blue2);font-weight:500;min-height:32px;displa
  .toast{bottom:64px;max-width:calc(100% - 24px);white-space:normal;text-align:center}
 }
 /* v4：護照開始逛之後才出現；小島上的按鈕文字一律置中、同寬對齊 */
-.hud.tl.wait{display:none}.hud.tl{animation:ppin .45s ease both}@keyframes ppin{from{opacity:0;transform:translateY(-8px)}}
+.hud.hud-pass.wait{display:none}.hud.hud-pass{animation:ppin .45s ease both}@keyframes ppin{from{opacity:0;transform:translateY(-8px)}}
 .pp{text-align:center;justify-items:center}.pp-t{justify-content:center;gap:8px}.pp-bar{justify-self:stretch}.stamps{justify-content:center}
 .hb,.hud .dn,.bag{justify-content:center;text-align:center}
 @media(min-width:901px){.hud.tr{align-items:stretch}.hud.tr>*{width:100%}.hud .bag{position:static;z-index:auto;min-height:40px;padding:0 14px;gap:7px;border-radius:14px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){.hud.tl{animation:none}.fig .ey,.fig .wv,.cc-pic svg,.tmc svg,.lbl b{animation:none}}
+@media(prefers-reduced-motion:reduce){.hud.hud-pass{animation:none}.fig .ey,.fig .wv,.cc-pic svg,.tmc svg,.lbl b{animation:none}}
 /* v5：信任區、全程0元闖關、按鈕美化、答題篩選、翻牌 */
 .btn{position:relative;overflow:hidden;gap:8px;border-radius:14px;background:linear-gradient(180deg,#ec8a57 0%,#de7542 55%,#cf6534 100%);box-shadow:0 4px 0 #a9471c,0 10px 20px -6px rgba(222,117,66,.55);transition:transform .16s ease,box-shadow .16s ease;letter-spacing:.02em}
 .btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #a9471c,0 14px 24px -6px rgba(222,117,66,.6)}
@@ -422,7 +422,14 @@ dialog.intro .row{justify-content:center}
 @keyframes ldwin{0%,60%{fill:#fff}61%,100%{fill:#ffd36b}}
 @keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){.ld *{animation:none!important}}
-@media(max-width:900px){.stage .hud.tl,.stage .hud.tr{top:var(--hudT,10px)}}
+@media(max-width:900px){
+ .stage{--hud-edge:12px}
+ .stage .hud.hud-pass,.stage .hud.tr{top:var(--hudT,10px);margin:0}
+ .stage .hud.hud-pass{left:var(--hud-edge)}
+ .stage .hud.tr{right:var(--hud-edge)}
+ .stage .hud.hud-pass .pp,.stage .hud.tr :is(.hb,.dn,.bag){min-height:44px;border-radius:14px}
+ .stage .hud.hud-pass .pp-t{line-height:1.2}
+}
 /* Region browsing and map emphasis */
 #region-match { min-height: 44px; }
 .region-kicker { color: var(--mute); font-size: .82rem; font-weight: 700; }
@@ -845,7 +852,7 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
     <div class="map-controls" id="map-controls" role="group" aria-label="地圖視角" hidden><button type="button" id="map-in" aria-label="放大地圖" title="放大地圖">+</button><button type="button" id="map-out" aria-label="縮小地圖" title="縮小地圖">−</button><button type="button" id="map-reset">回到全島</button><button type="button" id="map-game">小遊戲</button></div>
     <div class="ld" id="loading" role="status" aria-live="polite"><div class="ld-in"><svg class="ld-art" viewBox="0 0 220 150" aria-hidden="true"><g class="ld-cl"><ellipse cx="40" cy="26" rx="16" ry="6" fill="#fff"/><ellipse cx="52" cy="22" rx="11" ry="7" fill="#fff"/></g><g class="ld-cl2"><ellipse cx="176" cy="38" rx="13" ry="5" fill="#fff"/><ellipse cx="186" cy="35" rx="9" ry="6" fill="#fff"/></g><g class="ld-isl"><ellipse cx="110" cy="104" rx="66" ry="14" fill="#c9e3f3"/><path d="M50 98c4-14 22-22 60-22s56 8 60 22c-8 8-30 12-60 12s-52-4-60-12z" fill="#7cc58f"/><path d="M50 98c8 8 30 12 60 12s52-4 60-12l-2 7c-8 7-30 11-58 11s-50-4-58-11z" fill="#e9d3a8"/><rect x="96" y="58" width="22" height="30" rx="3" fill="#1b5196"/><rect x="101" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="109" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w2"/><rect x="101" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w3"/><rect x="109" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="122" y="70" width="16" height="18" rx="3" fill="#de7542"/><path d="M120 71l10-9 10 9z" fill="#c75f2f"/><rect x="78" y="74" width="3" height="14" fill="#8a6a43"/><circle cx="79.5" cy="72" r="8" fill="#4fae6c"/><rect x="146" y="78" width="3" height="10" fill="#8a6a43"/><circle cx="147.5" cy="76" r="6" fill="#4fae6c"/></g><path class="ld-wv" d="M-28 124q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#9fcbe6" stroke-width="3" stroke-linecap="round"/><g class="ld-boat"><path d="M0 0h18l-3 5H3z" fill="#1b5196"/><rect x="7" y="-9" width="2" height="9" fill="#383636"/><path d="M9.5-9l6 7h-6z" fill="#de7542"/></g><path class="ld-wv ld-wv2" d="M-28 136q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#c4e0f1" stroke-width="3" stroke-linecap="round"/></svg><p class="ld-t">小島正在浮出海面</p><div class="ld-bar"><i></i></div></div></div>
         <button class="gd" id="gd" type="button" hidden><span>選地區找正職</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
-    <div class="hud tl" id="pass"></div>
+    <div class="hud hud-pass" id="pass"></div>
     <div class="hud tr"><button class="hb" id="qz" type="button" aria-label="30秒職場性格快測"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 15.3 7 18l1.1-5.5L4 8.7 9.6 8z"/></svg><span>30秒職場性格快測</span></button><button class="hb" id="tm" type="button" aria-label="專業顧問團隊"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6M15 14.6c2.8-.4 5 1.2 5.8 4.6"/></svg><span>專業顧問團隊</span></button><button class="dn" id="dn" type="button" hidden></button><div class="rp" id="rp" hidden><i></i><span><span class="rl">目前地區：</span><b id="rpn"></b></span><button type="button" id="rpx" aria-label="清除地區篩選">✕</button></div></div>
   </div>
   <section class="panel" id="panel" aria-live="polite"></section>
