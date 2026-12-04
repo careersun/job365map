@@ -695,6 +695,17 @@ dialog.intro .row{justify-content:center}
  .stage .hud.tr :is(.hb,.dn,.bag){min-height:35px}
  .stage .map-controls:not([hidden]){bottom:10px}
 }
+
+.map-controls #map-game{border-inline-start:1px solid light-dark(#d3e2ef,#55708b);margin-inline-start:2px}
+.island-break .game-intro{margin:8px 0 14px;color:var(--mute)}
+.game-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;background:#eaf0f6;border-radius:14px}
+.game-board button{display:grid;place-items:center;min-width:0;min-height:54px;border:1px solid #cfdae7;border-radius:11px;background:#fff;color:#24486b;font-size:1.55rem}
+.game-board button.game-target{background:#fff1e7;border-color:#eaa274;box-shadow:inset 0 0 0 1px #eaa274}
+.game-board button:focus-visible{outline:2px solid #1b5196;outline-offset:2px}
+.game-board button:active{transform:scale(.97)}
+.game-actions{display:flex;gap:8px;flex-wrap:wrap}
+.game-actions .btn{min-height:44px;padding-inline:13px}
+@media(prefers-reduced-motion:reduce){.game-board button:active{transform:none}}
 </style>
 </head>
 <body>
@@ -710,7 +721,7 @@ dialog.intro .row{justify-content:center}
     <div class="fb" id="fb"></div>
     </div>
     <div class="hint" id="hint"></div>
-    <div class="map-controls" id="map-controls" role="group" aria-label="地圖視角" hidden><button type="button" id="map-in" aria-label="放大地圖" title="放大地圖">+</button><button type="button" id="map-out" aria-label="縮小地圖" title="縮小地圖">−</button><button type="button" id="map-reset">回到全島</button></div>
+    <div class="map-controls" id="map-controls" role="group" aria-label="地圖視角" hidden><button type="button" id="map-in" aria-label="放大地圖" title="放大地圖">+</button><button type="button" id="map-out" aria-label="縮小地圖" title="縮小地圖">−</button><button type="button" id="map-reset">回到全島</button><button type="button" id="map-game">小遊戲</button></div>
     <div class="ld" id="loading" role="status" aria-live="polite"><div class="ld-in"><svg class="ld-art" viewBox="0 0 220 150" aria-hidden="true"><g class="ld-cl"><ellipse cx="40" cy="26" rx="16" ry="6" fill="#fff"/><ellipse cx="52" cy="22" rx="11" ry="7" fill="#fff"/></g><g class="ld-cl2"><ellipse cx="176" cy="38" rx="13" ry="5" fill="#fff"/><ellipse cx="186" cy="35" rx="9" ry="6" fill="#fff"/></g><g class="ld-isl"><ellipse cx="110" cy="104" rx="66" ry="14" fill="#c9e3f3"/><path d="M50 98c4-14 22-22 60-22s56 8 60 22c-8 8-30 12-60 12s-52-4-60-12z" fill="#7cc58f"/><path d="M50 98c8 8 30 12 60 12s52-4 60-12l-2 7c-8 7-30 11-58 11s-50-4-58-11z" fill="#e9d3a8"/><rect x="96" y="58" width="22" height="30" rx="3" fill="#1b5196"/><rect x="101" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="109" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w2"/><rect x="101" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w3"/><rect x="109" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="122" y="70" width="16" height="18" rx="3" fill="#de7542"/><path d="M120 71l10-9 10 9z" fill="#c75f2f"/><rect x="78" y="74" width="3" height="14" fill="#8a6a43"/><circle cx="79.5" cy="72" r="8" fill="#4fae6c"/><rect x="146" y="78" width="3" height="10" fill="#8a6a43"/><circle cx="147.5" cy="76" r="6" fill="#4fae6c"/></g><path class="ld-wv" d="M-28 124q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#9fcbe6" stroke-width="3" stroke-linecap="round"/><g class="ld-boat"><path d="M0 0h18l-3 5H3z" fill="#1b5196"/><rect x="7" y="-9" width="2" height="9" fill="#383636"/><path d="M9.5-9l6 7h-6z" fill="#de7542"/></g><path class="ld-wv ld-wv2" d="M-28 136q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#c4e0f1" stroke-width="3" stroke-linecap="round"/></svg><p class="ld-t">小島正在浮出海面</p><div class="ld-bar"><i></i></div></div></div>
         <button class="gd" id="gd" type="button" hidden><span>選地區找正職</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     <div class="hud tl" id="pass"></div>
@@ -722,16 +733,22 @@ dialog.intro .row{justify-content:center}
 </main>
 <dialog class="intro" id="intro" aria-labelledby="introH"></dialog>
 <dialog class="intro island-break" id="island-break" aria-labelledby="break-title">
- <form method="dialog"><button class="ix" aria-label="關閉休息區" autofocus>×</button></form>
- <h2 id="break-title">海邊撿貝殼</h2>
- <p>翻開沙灘上的三個貝殼，看看島民留了什麼。</p>
- <div class="break-shells">
-  <button type="button" aria-label="翻開左邊的貝殼"><span aria-hidden="true">🐚</span></button>
-  <button type="button" aria-label="翻開中間的貝殼"><span aria-hidden="true">🐚</span></button>
-  <button type="button" aria-label="翻開右邊的貝殼"><span aria-hidden="true">🐚</span></button>
+ <form method="dialog"><button class="ix" aria-label="關閉小遊戲" autofocus>×</button></form>
+ <h2 id="break-title">老闆又來了</h2>
+ <p class="game-intro">老闆從哪個紙箱探頭，就點哪一格。</p>
+ <div class="game-board" role="group" aria-label="九個紙箱">
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
+  <button type="button"><span aria-hidden="true">📦</span></button>
  </div>
  <p class="break-note" role="status"></p>
- <form method="dialog"><button class="btn ghost">回到職缺島</button></form>
+ <div class="game-actions"><form method="dialog"><button class="btn ghost">回到職缺島</button></form><button class="btn ghost" id="game-replay" type="button" hidden>再玩一次</button></div>
 </dialog>
 <button class="bag" id="bag" type="button"></button>
 <section class="office">
@@ -1381,6 +1398,7 @@ function initScene(){
  const distance=()=>cam.position.distanceTo(ctl.target);
  const tools=document.getElementById('map-controls');
  tools.hidden=false;
+ document.getElementById('map-game').onclick=openIslandBreak;
  document.getElementById('map-in').onclick=()=>zoomTo(distance()*.8);
  document.getElementById('map-out').onclick=()=>zoomTo(distance()/ .8);
  document.getElementById('map-reset').onclick=()=>{
@@ -2038,7 +2056,7 @@ function jobHours(hours){
 function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'職缺未註明，可先問顧問')}</div><div class="job-actions">${/^J\d+$/.test(j.id)?`<a class="job-action job-action-detail" href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener"><span>看完整職缺</span><span aria-hidden="true">↗</span></a>`:''}<div class="job-contact"><button type="button" class="job-action copy-job" data-job="${esc(k)}">複製詢問內容</button><a class="job-action job-action-line" href="https://lin.ee/oX4esly">用 LINE 詢問</a></div><small class="copy-status" role="status"></small></div></details></article>`}
 function renderStart(){
  step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
- P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p><button class="lnk" id="home-break" type="button">去海邊休息一下</button></p><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div>`;
+ P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p><button class="lnk" id="home-break" type="button">玩個小遊戲</button></p><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;P.querySelector('#home-break').onclick=openIslandBreak;
 }
@@ -2204,27 +2222,32 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 function flipFx(el){if(RDM())return;const r=el.getBoundingClientRect(),b=document.createElement('div'),C=['#f6c443','#de7542','#ffffff','#1b5196','#ffd2b8'];b.className='fx';b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.top+r.height/2)+'px';let h='<b></b>';for(let i=0;i<20;i++){const a=i/20*Math.PI*2,d=80+Math.random()*70;h+=`<i style="--c:${C[i%5]};--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px"></i>`}b.innerHTML=h;document.body.appendChild(b);setTimeout(()=>b.remove(),1700)}
 function openIslandBreak(){
  const dialog=document.getElementById('island-break');
- const notes=[
-  ['🦀','螃蟹說：「我也走過不少彎路，就是沒走過直線。」'],
-  ['🫖','島民留了杯茶：「這是茶水間。今天不用自我介紹。」'],
-  ['🕊️','海鷗叼走了便條紙，上面寫著：「待辦事項：吹一下風。」']
- ];
- const message=dialog.querySelector('.break-note');
- message.textContent='';
- dialog.querySelectorAll('.break-shells button').forEach((button,i)=>{
-  const label=button.dataset.initialLabel||button.getAttribute('aria-label');
-  button.dataset.initialLabel=label;
-  button.setAttribute('aria-label',label);
-  button.setAttribute('aria-pressed','false');
-  button.firstElementChild.textContent='🐚';
-  button.onclick=()=>{
-   const [icon,note]=notes[i];
-   button.firstElementChild.textContent=icon;
-   button.setAttribute('aria-label',note);
-   button.setAttribute('aria-pressed','true');
-   message.textContent=note;
-  };
+ const lines=['這個很快吧？','下班前給我就好。','我只改一個小地方。','我們開個五分鐘的會。','對了，還有一件事。'];
+ const message=dialog.querySelector('.break-note'), replay=dialog.querySelector('#game-replay');
+ const cells=[...dialog.querySelectorAll('.game-board button')];
+ let hits=0,target=Math.floor(Math.random()*cells.length);
+ const draw=()=>{
+  const done=hits===lines.length;
+  cells.forEach((cell,i)=>{
+   const active=!done&&i===target;
+   cell.classList.toggle('game-target',active);
+   cell.firstElementChild.textContent=active?'👔':'📦';
+   cell.setAttribute('aria-label',active?`第 ${i+1} 格，老闆在這裡`:`第 ${i+1} 格，紙箱`);
+   if(done)cell.setAttribute('aria-disabled','true');else cell.removeAttribute('aria-disabled');
+  });
+  replay.hidden=!done;
+  message.textContent=done?'老闆把電腦關掉了：「今天辛苦了，先下班。」':lines[hits];
+ };
+ cells.forEach((cell,i)=>cell.onclick=event=>{
+  if(hits===lines.length)return;
+  if(i!==target){message.textContent='只有紙箱。'+lines[hits];return;}
+  hits++;
+  target=(target+1+Math.floor(Math.random()*(cells.length-1)))%cells.length;
+  draw();
+  if(event.detail===0)(hits===lines.length?replay:cells[target]).focus();
  });
+ replay.onclick=()=>{hits=0;draw();cells[target].focus()};
+ draw();
  if(!dialog.open)dialog.showModal();
 }
 
@@ -2238,7 +2261,7 @@ function renderReveal(R,rk){
  P.innerHTML=`<div class="step">配對完成</div><h2 class="reveal-heading">你的推薦職缺</h2><p class="lead">找到 <span id="rvc">${R.length}</span> 個符合的職缺。翻開看看最符合你條件的 ${top.length} 份。</p><div class="flipwrap" data-ids="${esc(top.map(x=>keyOf(x.j)).join('|'))}">${top.map((x,i)=>{
   const key=keyOf(x.j),saved=SAVED.has(key);
   return `<section class="reveal-card"><div class="fc" role="button" tabindex="0" aria-label="翻開第${i+1}張牌"><div class="fi"><div class="bk"><div><b>?</b><span>第${i+1}張・點我翻開</span></div></div><div class="ft"><span class="fit">符合度${x.r.s}%</span><h3>${esc(x.j.title)}</h3><span class="pay">${esc(x.j.salary)}</span><small>${esc(x.j.city)}・${esc(x.j.rest)}</small>${x.r.why[0]?`<small>${esc(x.r.why[0])}</small>`:''}</div></div></div><div hidden class="reveal-actions"><button type="button" class="btn ghost reveal-details" aria-expanded="false" aria-controls="reveal-job-${i}">看詳情</button><button type="button" class="sv" data-id="${esc(key)}" aria-pressed="${saved}"><span>${saved?'已放進背包':'放進背包'}</span></button></div><div hidden class="reveal-job" id="reveal-job-${i}"></div></section>`;
- }).join('')}</div>${comparison}<div class="row reveal-next"><div class="reveal-primary"><button class="btn ghost" id="skipr">直接看全部</button><button class="btn" id="allr" hidden>看全部 ${R.length} 份職缺</button></div><div class="reveal-secondary"><button class="lnk" id="reveal-adjust" type="button">調整配對條件</button><button class="lnk" id="reveal-break" type="button">去海邊休息一下</button></div></div>`;
+ }).join('')}</div>${comparison}<div class="row reveal-next"><div class="reveal-primary"><button class="btn ghost" id="skipr">直接看全部</button><button class="btn" id="allr" hidden>看全部 ${R.length} 份職缺</button></div><div class="reveal-secondary"><button class="lnk" id="reveal-adjust" type="button">調整配對條件</button><button class="lnk" id="reveal-break" type="button">玩個小遊戲</button></div></div>`;
  const go=()=>{W.rv=rk;renderResult()};
  P.querySelectorAll('.reveal-card').forEach((section,i)=>{
   const tile=section.querySelector('.fc'),actions=section.querySelector('.reveal-actions');
