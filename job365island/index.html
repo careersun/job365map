@@ -660,6 +660,16 @@ dialog.intro .row{justify-content:center}
  .panel :is(.region-results,.zone-results) .job .jt{gap:6px}
  .panel :is(.region-results,.zone-results) .job .sv{font-size:.8125rem}
 }
+
+.panel .region-header{position:static;display:grid;justify-items:start;gap:4px;margin:0 0 17px;padding:0 0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);box-shadow:none;text-align:start}
+.panel .region-header .region-kicker{margin:0;font-size:.8125rem;font-weight:500;line-height:1.45;letter-spacing:.035em}
+.panel .region-header h2{margin:0;font-size:clamp(1.65rem,3.2vw,2.1rem);font-weight:800;line-height:1.23}
+.panel .region-count{margin:1px 0 0;color:var(--mute);font-size:.875rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.panel .region-count strong{color:var(--ink);font-weight:700}
+.panel .region-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.panel .region-tools .context-action{min-height:44px;padding-inline:13px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--blue2);font-size:.875rem;font-weight:600}
+.panel .region-tools .region-match{background:light-dark(#edf4fc,#1d304b);border-color:light-dark(#cddff1,#3b5377)}
+.panel .region-tools .context-action:hover,.panel .region-tools .context-action:active{background:light-dark(#e1edfa,#2b4465)}
 </style>
 </head>
 <body>
@@ -2037,7 +2047,7 @@ function openRegion(region, filters = {}) {
  const choices = key => [...new Set(jobs.map(j => j[key]).filter(Boolean))];
  const shiftChoices = [['day','日班'],['night','夜班'],['eve','晚班'],['rot','中班／輪班']].filter(([value])=>jobs.some(j=>j.sh===value));
  const select = (key, label, options) => `<label>${label}<select name="${key}"><option value="">不限</option>${options.map(([value, name]) => `<option value="${esc(value)}" ${filters[key] === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
- P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="context-action" id="region-match" type="button">幫我配對</button>${resultsMapButton()}</div><div class="region-filters">${select('shift','班別',shiftChoices)}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div><button class="lnk filter-clear" type="button" id="region-clear" hidden>清除篩選</button>${zoneLinks?`<details class="region-zones"><summary>按園區瀏覽</summary><div class="chips">${zoneLinks}</div></details>`:''}<div class="list" id="region-jobs"></div></section>`;
+ P.innerHTML = `<section class="region-results"><header class="region-header"><p class="region-kicker">地區職缺</p><h2>${esc(REGN[region])}</h2><p class="region-count" id="region-count" role="status"></p><div class="region-tools"><button class="context-action region-match" id="region-match" type="button">幫我配對</button>${resultsMapButton()}</div></header><div class="region-filters">${select('shift','班別',shiftChoices)}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div><button class="lnk filter-clear" type="button" id="region-clear" hidden>清除篩選</button>${zoneLinks?`<details class="region-zones"><summary>按園區瀏覽</summary><div class="chips">${zoneLinks}</div></details>`:''}<div class="list" id="region-jobs"></div></section>`;
  wireResultsMap();
  P.querySelectorAll('[data-zone]').forEach(button=>button.onclick=()=>openZone(button.dataset.zone));
  const controls = [...P.querySelectorAll('.region-filters select')];
@@ -2054,7 +2064,9 @@ function openRegion(region, filters = {}) {
    });
    paint();
    P.querySelector('#region-clear').hidden = controls.every(control=>!control.value);
-   P.querySelector('#region-count').textContent = `顯示 ${matches.length} / ${jobs.length} 個職缺`;
+   P.querySelector('#region-count').innerHTML = matches.length===jobs.length
+     ? `<strong>${jobs.length.toLocaleString('zh-TW')}</strong> 個職缺`
+     : `符合 <strong>${matches.length.toLocaleString('zh-TW')}</strong> 個，地區共 ${jobs.length.toLocaleString('zh-TW')} 個`;
    P.querySelector('#region-jobs').innerHTML = matches.length ? matches.map(j => card(j,null)).join('') : '<p class="empty">目前沒有符合這些篩選條件的職缺。試試調整班別、月薪或休假。</p>';
  };
  controls.forEach(control => control.addEventListener('change',apply));
