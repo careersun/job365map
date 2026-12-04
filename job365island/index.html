@@ -1383,7 +1383,8 @@ function initScene(){
   return Math.hypot(first.x-second.x,first.y-second.y);
  };
  scene.addEventListener('pointerdown',event=>{
-  if(event.pointerType!=='touch')return;
+  const labelDrag=event.pointerType==='mouse'&&event.button===0&&event.target.closest('.lbl');
+  if(event.pointerType!=='touch'&&!labelDrag)return;
   const point={x:event.clientX,y:event.clientY};
   pointers.set(event.pointerId,point);
   if(pointers.size===1){
@@ -1411,6 +1412,7 @@ function initScene(){
    if(Math.abs(dx)<6||Math.abs(dx)<=Math.abs(dy))return;
    drag.rotating=true;
    usedGesture=true;
+   scene.setPointerCapture(event.pointerId);
   }
   stopCamera();
   spherical.setFromVector3(offset.copy(cam.position).sub(ctl.target));
@@ -1420,10 +1422,10 @@ function initScene(){
   drag.x=event.clientX;
  },true);
  const endTouch=event=>{
-  pointers.delete(event.pointerId);
+  if(!pointers.delete(event.pointerId))return;
   pinch=null;
   drag=null;
-  if(event.type==='pointerup'&&usedGesture&&event.pointerType==='touch'){
+  if(event.type==='pointerup'&&usedGesture){
    event.preventDefault();
   }
  };
@@ -1656,7 +1658,7 @@ function initScene(){
  // 名牌
  const box=document.getElementById('lbls');
  const ICON={fab:'M3 20V10l5 3V10l5 3V5h4v15zM3 20h18',eng:'M4 16a8 8 0 0116 0zM3 16h18v2.5H3zM12 8v4',off:'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16',food:'M3 11h18a9 9 0 01-18 0zM8 3v5M12 2.5v5.5M16 3v5',mkt:'M5 8h14l-1.2 12H6.2zM9 8a3 3 0 016 0',top:'M6 21V3.5M6 4h11l-2.5 4 2.5 4H6',garage:'M3.5 15l2.2-5.5h12.6l2.2 5.5v3.5H3.5zM7.5 18.5v2M16.5 18.5v2M3.5 15h17',office:'M4 11l8-7 8 7v9H4zM10 20v-5h4v5'};
- [...ZONES.map(z=>[z.id,z.name]),['office','日玖國際']].forEach(([id,name])=>{const d=document.createElement('button');d.className='lbl'+(id=='office'?' office-sign':'');d.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg><span class="t"></span><b>0</b>`;d.querySelector('.t').textContent=name;d.setAttribute('aria-label',name);d.onclick=()=>id=='office'?openOffice():openZone(id);d.onmouseenter=()=>{W.hov=id=='office'?null:id};d.onmouseleave=()=>{W.hov=null};box.appendChild(d);W.lbl[id]=d});
+ [...ZONES.map(z=>[z.id,z.name]),['office','日玖國際']].forEach(([id,name])=>{const d=document.createElement('button');d.className='lbl'+(id=='office'?' office-sign':'');d.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg><span class="t"></span><b>0</b>`;d.querySelector('.t').textContent=name;d.setAttribute('aria-label',name);d.onclick=()=>id=='office'?openOffice():openZone(id,false,true);d.onmouseenter=()=>{W.hov=id=='office'?null:id};d.onmouseleave=()=>{W.hov=null};box.appendChild(d);W.lbl[id]=d});
  ISLES.forEach(s=>{const d=document.createElement('button');d.className='lbl isle';d.innerHTML='<span class="t"></span><b>0</b>';d.querySelector('.t').textContent=s.name;d.setAttribute('aria-label',s.name+'：'+s.sub);d.onclick=()=>openIsle(s.id);box.appendChild(d);W.lbl['isle:'+s.id]=d});
  W.sayEl=document.createElement('div');W.sayEl.className='say';W.sayEl.textContent='嗨，我是 Amy。你可以先看想上班的地區，有想問的職缺，再把編號傳給我們。';box.appendChild(W.sayEl);
  // 企業貨船：每個產業一艘，貨櫃越多代表職缺越多
@@ -1677,10 +1679,10 @@ function initScene(){
  W.buildShips();
  // 點擊建築
  const ray=new T.Raycaster(),v2=new T.Vector2();let down=null;const consHit=()=>{const h=ray.intersectObjects(W.cons,true)[0];let o=h&&h.object;while(o&&!o.userData.cons)o=o.parent;return o?o.userData.cons:null};
- R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ R.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')usedGesture=false;down=[e.clientX,e.clientY]});
  /* 手機上下滑時瀏覽器接手捲動，補一個 pointerup 讓轉動狀態結束 */
  R.domElement.addEventListener('pointercancel',e=>{down=null;R.domElement.ownerDocument.dispatchEvent(new PointerEvent('pointerup',{pointerId:e.pointerId,pointerType:e.pointerType,bubbles:true}))});
- R.domElement.addEventListener('pointerup',e=>{if((usedGesture&&e.pointerType==='touch')||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const ch=consHit();if(ch){W.chov=ch;setTimeout(()=>{if(W.chov==ch)W.chov=null},3000);openCons(ch);return}const h=ray.intersectObjects(W.groups,true)[0];if(!h){const wh=W.wkMeshes&&ray.intersectObjects(W.wkMeshes,false)[0];if(wh)walkerSay(wh.object.userData.wk);return}let o=h.object;while(o&&!o.userData.zone)o=o.parent;if(o){const zz=o.userData.zone;zz=='office'?openOffice():zz.startsWith('ship:')?openShip(zz.slice(5)):zz.startsWith('isle:')?openIsle(zz.slice(5)):openZone(zz)}});
+ R.domElement.addEventListener('pointerup',e=>{if((usedGesture&&e.pointerType==='touch')||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const ch=consHit();if(ch){W.chov=ch;setTimeout(()=>{if(W.chov==ch)W.chov=null},3000);openCons(ch);return}const h=ray.intersectObjects(W.groups,true)[0];if(!h){const wh=W.wkMeshes&&ray.intersectObjects(W.wkMeshes,false)[0];if(wh)walkerSay(wh.object.userData.wk);return}let o=h.object;while(o&&!o.userData.zone)o=o.parent;if(o){const zz=o.userData.zone;zz=='office'?openOffice():zz.startsWith('ship:')?openShip(zz.slice(5)):zz.startsWith('isle:')?openIsle(zz.slice(5)):openZone(zz,false,true)}});
  /* 滑鼠移到建築上：整區浮起來、名牌變橘色 */
  R.domElement.addEventListener('pointermove',e=>{W.lastIn=performance.now();if(e.pointerType!='mouse'||e.buttons)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);W.chov=consHit();if(W.chov){W.hov=null;R.domElement.style.cursor='pointer';return}const h=ray.intersectObjects(W.groups,true)[0];let o=h&&h.object;while(o&&!o.userData.zone)o=o.parent;const id=o?o.userData.zone:null;W.hov=id&&W.zg[id]?id:null;R.domElement.style.cursor=id?'pointer':''});
  R.domElement.addEventListener('pointerleave',()=>{W.hov=null;W.chov=null;R.domElement.style.cursor=''});
@@ -1709,6 +1711,7 @@ function initScene(){
    if(d<=s){p.copy(q);if(++m.i>=m.pts.length){if(c){c.position.y=0;swing(c.userData.L,0)}W.mv.splice(W.mv.indexOf(m),1);if(m.done)m.done()}}else{p.x+=dx/d*s;p.y+=dy/d*s;p.z+=dz/d*s}}
   if(W.follow){const fo=W.arr||W.me.parent!==sc?W.boat.position:W.me.position;W.goal={t:new T.Vector3(fo.x,1,fo.z),d:W.arr?32:22}}
   if(W.to){W.walkT=Math.min(1,(W.walkT||0)+dt*.9);const k=W.walkT<.5?2*W.walkT*W.walkT:1-(-2*W.walkT+2)**2/2;W.me.position.lerpVectors(W.from,W.to,k);W.me.position.y=G+(calm?0:Math.abs(Math.sin(W.walkT*Math.PI*5))*.35);if(W.walkT>=1){W.from=W.to.clone();W.to=null;meet()}}
+  if(W.goal?.quick&&performance.now()-W.goal.started>550)camJump();
   if(W.goal){const blend=W.goal.quick?1-Math.pow(.001,dt):kk;ctl.target.lerp(W.goal.t,blend);tmp.copy(cam.position).sub(ctl.target);tmp.setLength(tmp.length()+(W.goal.d-tmp.length())*blend);cam.position.copy(ctl.target).add(tmp);if(ctl.target.distanceTo(W.goal.t)<.05&&Math.abs(tmp.length()-W.goal.d)<.1)W.goal=null}
   const par=parProgress(),sceneEl=document.getElementById('scene');sceneEl.style.transform=par.y?`translate3d(0,${(par.y*.5).toFixed(1)}px,0)`:'';
   const zm=1-.22*par.p,vo=Math.round(34*par.p);if(Math.abs(cam.zoom-zm)>.001||W.vo!==vo){cam.zoom=zm;W.vo=vo;const sw=st.clientWidth,sh=st.clientHeight;if(vo)cam.setViewOffset(sw,sh,0,-vo,sw,sh);else cam.clearViewOffset();cam.updateProjectionMatrix()}
@@ -1959,7 +1962,7 @@ function chibi(o){
  return g;
 }
 function redrawMe(){if(!W.ok)return;W.me.clear();W.me.add(spriteFig(meFig(ME),2.3));if(W.sail)W.sail.material.color.set(ME.shirt).convertSRGBToLinear()}
-function focusOn(x,y,z,d,quick=false){if(!W.ok)return;if(!W.snap&&!W.camMark)W.camMark=camNow();W.goal={t:new W.T.Vector3(x,y,z),d,quick};if(W.snap||RDM())camJump()}
+function focusOn(x,y,z,d,quick=false){if(!W.ok)return;if(!W.snap&&!W.camMark)W.camMark=camNow();W.follow=false;W.goal={t:new W.T.Vector3(x,y,z),d,quick,started:performance.now()};if(W.snap||RDM())camJump()}
 function overview(){focusOn(-2.4,1.5,1.9,FAR())}
 /* 你的船開進碼頭：船靠岸 → 走上碼頭 → 專員迎接 */
 function mv(o,pts,sp,done){W.mv=W.mv.filter(m=>m.o!==o);W.mv.push({o,pts:pts.map(a=>new W.T.Vector3(a[0],a[1],a[2])),i:0,sp,done})}
@@ -2251,11 +2254,11 @@ function renderReveal(R,rk){
 }
 function backBtn(){return`<button class="back" id="bk">← ${step>=Q.length?'回到配對結果':NAV.some(e=>e.k==='region:'+ans.reg)?'回到地區職缺':'回到開頭'}</button>`}
 function wireBack(){P.querySelector('#bk').onclick=()=>{clearOn();step>=Q.length?navTo('result',renderResult):NAV.some(e=>e.k==='region:'+ans.reg)?navTo('region:'+ans.reg,()=>NAV[NAV.length-1].r()):navTo('start',renderStart)}}
-function openZone(id,soft){
+function openZone(id,soft,fromMap=false){
  const o=ZONES.find(z=>z.id==id);if(!o)return;
  const browse=activeBrowse();
  if(browse&&!W.live&&!NAVR&&P.querySelector('.region-results'))browse.filters.returnScroll=scrollY;
- W.pz=id;if(!soft&&!W.live){stamp(id);walk(id);setOn(id);focusOn(o.x,2,o.z,30,true)}
+ W.pz=id;if(!soft&&!W.live){stamp(id);walk(id);setOn(id);focusOn(o.x,2,o.z,MOB.matches?40:34,true)}
  const inF=j=>!isleNow()||isleNow().regs.includes(j.reg),done=step>=Q.length,all=done?results().filter(x=>x.j.zone==id&&inF(x.j)):JOBS.filter(j=>j.zone==id&&inF(j)&&(!browse||matchesBrowse(j,browse.filters))).map(j=>({j,r:null}));
  const shiftNames={day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'};
  const filters=browse?.filters;
@@ -2265,7 +2268,7 @@ function openZone(id,soft){
  P.innerHTML=`<section class="zone-results"><span class="region-kicker">${isleNow()?esc(isleNow().sub):"全島職缺"}</span><h2>${o.name}</h2><p class="lead" style="margin:0">${o.desc}。${done?`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個符合你的條件。`:`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個職缺。`}${ntx}</p>${labels.length?`<p class="zone-filters">目前篩選 · ${esc(labels.join(" · "))}</p>`:'' }<div class="zone-tools">${backBtn()}${resultsMapButton()}</div><div class="list">${all.length?all.map(x=>card(x.j,x.r)).join(''):'<p class="empty">這一區目前沒有符合你條件的職缺，可以去其他亮起來的區看看。</p>'}</div>${done?'':'<div class="row"><button class="btn" id="go">想知道哪些最適合我？開始配對</button></div>'}<details class="zone-life"><summary>認識顧問與園區日常</summary>${consBlock(id)}${picks(all)}<div class="lab">這區的小日常</div><div class="bub" style="margin-top:0"><span id="say">${esc(DAY[id][0])}</span><button id="more" type="button">再聊一句</button></div><p class="visit">${VISITED.size==ZONES.length?`${ZONES.length}區的島民都聊過了`:`已經和<b>${VISITED.size}</b>區的島民聊過，還有${ZONES.length-VISITED.size}區沒去`}</p></details></section>`;
  paint();wireResultsMap();wireBack();const g=P.querySelector('#go');if(g)g.onclick=renderAvatar;
  let di=0;P.querySelector('#more').onclick=e=>{di=(di+1)%DAY[id].length;P.querySelector('#say').textContent=DAY[id][di];e.target.textContent=di==DAY[id].length-1?'從頭再聽一次':'再聊一句'};
- if(!soft&&!W.live&&innerWidth<900)P.scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
+ if(!fromMap&&!soft&&!W.live&&innerWidth<900)P.scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
 }
 function setHint(){if(W.fb)return;const hn=document.getElementById('hint'),h0=hn.innerHTML;if(W.night)hn.innerHTML='<b>想找夜班？</b>亮燈的建築有夜班職缺。看到想問的，可以先收藏，或加 LINE 傳職缺編號。';else hn.textContent=W.hasList?'橘色亮起來的區有適合你的職缺，點進去看':W.flt?`藍色亮起來的區有${W.flt.name}的職缺，點進去看`:HINT();
  /* 手機：提示換了內容才重新出現，幾秒後淡出，讓出島的下半部 */
@@ -2383,12 +2386,19 @@ function navUI(){const on=NAV.length>1,fw=FWD.length>0;[[NB,on],[NF,fw]].forEach
 /* 手機：按鈕放在黏底按鈕列上方；面板捲出畫面時先藏起來 */
 function nbPos(){if(nbRaf)return;nbRaf=requestAnimationFrame(()=>{nbRaf=0;if(NB.hidden&&NF.hidden)return;const row=P.querySelector('.row.stk'),B=[NB,NF];document.querySelector('main').classList.toggle('nbrow',!!row);if(!MOB.matches){B.forEach(b=>b.classList.remove('away'));return}const vh=innerHeight,pr=P.getBoundingClientRect();let off=0;if(row){const r=row.getBoundingClientRect();if(r.top<vh&&r.bottom>0)off=Math.round(vh-r.top+10)}const aw=pr.bottom<vh*.4||pr.top>vh-70;B.forEach(b=>{b.style.setProperty('--nbb',off+'px');b.classList.toggle('away',aw)})})}
 /* v19：手機開始頁的「往下滑」引導膠囊。只在 NAV 最上面那筆是 start 時出現；看到地區按鈕、或離開開始頁就藏起來。開始頁時 .hint 先藏，離開後再出現一次 */
-function gdUpd(){const g=document.getElementById('gd'),st=document.getElementById('stage');if(!g||!st)return;const top=NAV[NAV.length-1],at=MOB.matches&&!!top&&top.k=='start';
+function gdUpd(){
+ const g=document.getElementById('gd'),st=document.getElementById('stage');if(!g||!st)return;
+ const top=NAV[NAV.length-1],at=MOB.matches&&top?.k==='start';
+ const zone=MOB.matches&&top?.k.startsWith('z:')&&P.querySelector('.zone-results');
  if(at&&!W.gdS){const r=P.querySelector('.regs');if(r&&r.getBoundingClientRect().top+56<innerHeight)W.gdS=1}
- const on=at&&!W.gdS;if(g.hidden===on)g.hidden=!on;st.classList.toggle('gdv',on);
- if(st.classList.contains('st0')!==at){st.classList.toggle('st0',at);if(!at){W.hS=0;setHint()}}}
+ const showZone=zone&&zone.getBoundingClientRect().top>innerHeight-48;
+ const on=!!((at&&!W.gdS)||showZone);
+ g.querySelector('span').textContent=showZone?'看這區職缺':'選地區找正職';
+ g.hidden=!on;st.classList.toggle('gdv',on);
+ if(st.classList.contains('st0')!==!!at){st.classList.toggle('st0',!!at);if(!at){W.hS=0;setHint()}}
+}
 let gdRaf=0;const gdTick=()=>{if(!gdRaf)gdRaf=requestAnimationFrame(()=>{gdRaf=0;gdUpd()})};
-function gdWire(){document.getElementById('gd').onclick=()=>{W.gdS=1;gdUpd();toPanel()};addEventListener('scroll',gdTick,{passive:true});addEventListener('resize',gdTick);MOB.addEventListener?MOB.addEventListener('change',gdTick):MOB.addListener(gdTick);gdUpd()}
+function gdWire(){document.getElementById('gd').onclick=()=>{if(NAV[NAV.length-1]?.k==='start')W.gdS=1;gdUpd();toPanel()};addEventListener('scroll',gdTick,{passive:true});addEventListener('resize',gdTick);MOB.addEventListener?MOB.addEventListener('change',gdTick):MOB.addListener(gdTick);gdUpd()}
 openRegion=NW(openRegion,region=>'region:'+region,(region,filters={})=>()=>openRegion(region,filters));renderStart=NW(renderStart,()=>'start');renderAvatar=NW(renderAvatar,()=>'avatar');renderQ=NW(renderQ,()=>'q'+step);renderResult=NW(renderResult,()=>'result');
 openZone=NW(openZone,id=>'z:'+id);openCons=NW(openCons,id=>'c:'+id);isleP=NW(isleP,s=>'i:'+s.id,s=>()=>openIsle(s.id));openShip=NW(openShip,k=>'s:'+k);openOffice=NW(openOffice,()=>'office');
 renderTeam=NW(renderTeam,()=>'team');renderQuiz=NW(renderQuiz,(i=0)=>'qz'+i);renderPassPanel=NW(renderPassPanel,()=>'pass');renderBag=NW(renderBag,()=>'bag');handOff=NW(handOff,()=>'hand');
