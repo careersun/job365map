@@ -496,11 +496,9 @@ dialog.intro .row{justify-content:center}
 .job-facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:7px 0 2px;color:var(--mute);font-size:.9rem}
 .job-facts .pay{flex-basis:100%;font-size:1rem}
 .job-facts span:empty{display:none}
-.job .copy-job{padding:0;line-height:inherit;text-align:left}
 .job .copy-status:not(:empty){display:block;margin-top:5px;color:var(--mute)}
 .zone-filters{margin:8px 0 0;color:var(--blue2);font-size:.9rem;font-weight:700}
 .region-zones button:disabled{opacity:.48;cursor:default}
-@media(pointer:coarse){.job .copy-job,.job details a{display:inline-flex;align-items:center;min-height:44px}}
 
 .reveal-card{min-width:0}
 .reveal-actions:not([hidden]),.reveal-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -620,6 +618,17 @@ dialog.intro .row{justify-content:center}
  .region-actions{column-gap:6px}
  .region-actions .context-action:first-of-type{margin-inline-start:-10px}
 }
+
+.job details .job-actions{display:grid;gap:8px;margin-top:12px}
+.job details .job-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.job details .job-action{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:8px 9px;border:1px solid light-dark(#cddceb,#3a5272);border-radius:9px;background:var(--card);color:var(--blue2);font:inherit;font-size:.875rem;font-weight:600;line-height:1.35;text-align:center;text-decoration:none}
+.job details .job-action-detail{justify-content:space-between;gap:8px;padding-inline:12px;background:transparent;text-align:start}
+.job details .job-action-line{background:light-dark(#e7f0fb,#233c5b);border-color:light-dark(#afc8e6,#4d6c92)}
+.job details .job-action:hover,.job details .job-action:active{background:light-dark(#dceafb,#2d4b6e)}
+.job details .job-action:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.job details .copy-status:empty{display:none}
+.job details .copy-status:not(:empty){margin:0;line-height:1.45}
+@media(max-width:340px){.job details .job-contact{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1894,7 +1903,7 @@ function jobHours(hours){
  return Number(h2)*60+Number(m2)<Number(h1)*60+Number(m1)
   ? `${h1}:${m1}–隔日 ${h2}:${m2}` : hours;
 }
-function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 16px">${/^J\d+$/.test(j.id)?`<a href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener">看完整職缺內容</a>`:''}<button type="button" class="lnk copy-job" data-job="${esc(k)}">複製詢問內容</button><a href="https://lin.ee/oX4esly">LINE 問這個職缺</a></div><small class="copy-status" role="status"></small></details></article>`}
+function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div class="job-actions">${/^J\d+$/.test(j.id)?`<a class="job-action job-action-detail" href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener"><span>看完整職缺</span><span aria-hidden="true">↗</span></a>`:''}<div class="job-contact"><button type="button" class="job-action copy-job" data-job="${esc(k)}">複製詢問內容</button><a class="job-action job-action-line" href="https://lin.ee/oX4esly">用 LINE 詢問</a></div><small class="copy-status" role="status"></small></div></details></article>`}
 function renderStart(){
  step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
  P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p><button class="lnk" id="home-break" type="button">去海邊休息一下</button></p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p></div>`;
