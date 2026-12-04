@@ -643,6 +643,13 @@ dialog.intro .row{justify-content:center}
 .island-home .scam strong{color:var(--ink);font-weight:700}
 .island-home .scam a{display:inline-block;font-variant-numeric:tabular-nums}
 .island-home .scam span{display:inline-block}
+
+.stage .lbl.office-sign{justify-content:center;gap:6px;padding:6px 11px;border:1px solid #7994af;border-radius:9px;background:#173654;color:#f7faff;font-weight:800;letter-spacing:.045em;box-shadow:0 2px 7px rgb(10 28 49 / 28%),inset 0 -2px #e4a575}
+.stage .lbl.office-sign svg{color:#ffbe8d}
+.stage .lbl.office-sign b{display:none}
+.stage .lbl.office-sign:hover,.stage .lbl.office-sign.on{background:#244d75;color:#fff;border-color:#e4a575}
+.stage.night .lbl.office-sign{box-shadow:0 3px 10px rgb(0 0 0 / 36%),inset 0 -2px #ffb77b,0 0 11px rgb(255 179 116 / 23%)}
+@media(max-width:600px){.stage .lbl.office-sign{padding:5px 8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -892,11 +899,11 @@ J0196|精品美容銷售顧問 竹北大遠百|銷售人員|銷售業|新竹縣�
 J0197|日式洋食 西餐廚師|餐飲人員|餐飲業|台北市信義區|月薪41,000~43,000|10:30~21:00 (排班8H)|排班|排休|免費員工餐，業績達標獎金，三節獎金|有一年以上內場經驗`;
 const ZONES=[
  {id:'fab',name:'科技廠區',desc:'技術員、作業員、品管、倉管',cats:['技術員','品管','廠務','生管人員','倉管'],x:-12,z:-6,base:'#e3ecf8',roof:'#8eaedb',b:[[-1.25,0,4.05,2.15,3.15],[2.25,-.55,2,2.75,2.05]],who:{hair:'cap',hc:'#ffffff',shirt:'#e4eefb',pants:'#8eaedb',acc:'badge'}},
- {id:'eng',name:'工程園區',desc:'助理工程師、設備、工安、監工',cats:['工程師','助理工程師','工安','監工','設計相關','專業職'],x:12.5,z:-3,base:'#d4f1ee',roof:'#3f9f94',b:[[-.9,0,2.4,4.2,2.4],[1.9,.6,2,2.6,2]],who:{hair:'short',hc:'#383636',shirt:'#55b4a9',pants:'#383636',acc:'helmet'}},
- {id:'off',name:'辦公街',desc:'會計、行政、業務助理、採購',cats:['內勤','會計','教育'],x:6,z:-11.5,base:'#ffffff',roof:'#9fb3d1',b:[[-1.2,0,2.2,5,2.2],[1.4,-.3,2.2,3.4,2.2]],who:{hair:'bob',hc:'#7a4b2a',shirt:'#ffffff',pants:'#1b5196',acc:'folder'}},
- {id:'food',w:[0,4.7],name:'美食港',desc:'連鎖餐飲正職、內外場',cats:['餐飲人員','廚師','服務人員'],x:10.5,z:11,base:'#ffe6d6',roof:'#de7542',awn:'#de7542',b:[[-1.45,0,2.7,1.8,2.25],[1.55,.65,2.1,1.45,1.9]],who:{hair:'bun',hc:'#383636',shirt:'#de7542',pants:'#383636',acc:'apron'}},
- {id:'mkt',w:[3.4,1.4],name:'市集大街',desc:'門市、展售、業務',cats:['銷售人員','業務人員','業務','門市人員','門市管理'],x:-7.5,z:12,base:'#fff3cc',roof:'#e9b947',awn:'#1b5196',b:[[-1.3,0,2.2,1.6,1.8],[1.3,-.4,2.2,1.8,1.8]],who:{hair:'long',hc:'#e0a33a',shirt:'#f8d878',pants:'#4a6fa8',pat:'stripe'}},
- {id:'top',name:'領航塔',desc:'領班、主管、店長',cats:['管理職'],x:-2.5,z:-13.5,base:'#dbe7f8',roof:'#1b5196',b:[[0,0,2.6,8.5,2.6]],who:{hair:'short',hc:'#7a4b2a',shirt:'#ffffff',pants:'#383636',acc:'tie'}},
+ {id:'eng',name:'工事基地',desc:'助理工程師、設備、工安、監工',cats:['工程師','助理工程師','工安','監工','設計相關','專業職'],x:12.5,z:-3,base:'#d4f1ee',roof:'#3f9f94',b:[[-.9,0,2.4,4.2,2.4],[1.9,.6,2,2.6,2]],who:{hair:'short',hc:'#383636',shirt:'#55b4a9',pants:'#383636',acc:'helmet'}},
+ {id:'off',name:'辦公巷',desc:'會計、行政、業務助理、採購',cats:['內勤','會計','教育'],x:6,z:-11.5,base:'#ffffff',roof:'#9fb3d1',b:[[-1.2,0,2.2,5,2.2],[1.4,-.3,2.2,3.4,2.2]],who:{hair:'bob',hc:'#7a4b2a',shirt:'#ffffff',pants:'#1b5196',acc:'folder'}},
+ {id:'food',w:[0,4.7],name:'開飯港',desc:'連鎖餐飲正職、內外場',cats:['餐飲人員','廚師','服務人員'],x:10.5,z:11,base:'#ffe6d6',roof:'#de7542',awn:'#de7542',b:[[-1.45,0,2.7,1.8,2.25],[1.55,.65,2.1,1.45,1.9]],who:{hair:'bun',hc:'#383636',shirt:'#de7542',pants:'#383636',acc:'apron'}},
+ {id:'mkt',w:[3.4,1.4],name:'門市大街',desc:'門市、展售、業務',cats:['銷售人員','業務人員','業務','門市人員','門市管理'],x:-7.5,z:12,base:'#fff3cc',roof:'#e9b947',awn:'#1b5196',b:[[-1.3,0,2.2,1.6,1.8],[1.3,-.4,2.2,1.8,1.8]],who:{hair:'long',hc:'#e0a33a',shirt:'#f8d878',pants:'#4a6fa8',pat:'stripe'}},
+ {id:'top',name:'帶班塔',desc:'領班、主管、店長',cats:['管理職'],x:-2.5,z:-13.5,base:'#dbe7f8',roof:'#1b5196',b:[[0,0,2.6,8.5,2.6]],who:{hair:'short',hc:'#7a4b2a',shirt:'#ffffff',pants:'#383636',acc:'tie'}},
  {id:'garage',name:'技師車站',desc:'汽車美容學徒、技師、司機、外務',cats:['學徒/半技師','司機','運輸人員'],x:-13.5,z:5,base:'#eef0f3',roof:'#55606e',awn:'#f6c443',b:[[-1.2,0,2.6,1.8,2.2],[1.5,0.3,2,1.5,2]],who:{hair:'cap',hc:'#1b5196',shirt:'#4a6fa8',pants:'#383636',acc:'badge'}}
 ];
 /* 日玖國際 logo（屋頂招牌用，256px） */
@@ -1236,11 +1243,11 @@ const LINE='https://lin.ee/oX4esly';
 const CONS=[
  {id:'c1',n:'Kevin',z:'fab',p:[2.8,2.6],tag:['技術員・作業員','輪班與二休二','新竹・湖口'],say:'想知道夜班和日班差多少？點我，我算給你看',in:'我負責科技廠區的技術員、作業員職缺。輪班怎麼排、夜班加給怎麼算、無塵室要穿什麼，我可以先講清楚，你再決定要不要去面試。',o:{hair:'side',hc:'#2b2523',tc:'#26457a',top:'blazer',pc:'#2e3440',acc:'glasses',hold:'tablet'}},
  {id:'c2',n:'Vivian',z:'fab',p:[-3.3,2.8],tag:['品管・倉管','生管助理','桃園・竹北'],say:'沒經驗也可以從品管開始，問我就對了',in:'品管、倉管、生管這些職缺在我這邊。很多不需要經驗，我會告訴你哪些廠有人帶、哪些要證照。',o:{hair:'pony',hc:'#4a2f22',tc:'#55b4a9',top:'cardigan',pc:'#34394a',neck:'lanyard',hold:'clip'}},
- {id:'c3',n:'Jason',z:'eng',p:[2.8,2.6],tag:['助理工程師','設備・工安','專科理工背景'],say:'理工科畢業？我手上有適合你的工程職',in:'工程園區的助理工程師、設備、工安職缺由我負責。我會先看你的科系和證照，挑出真的投得上的，不讓你亂槍打鳥。',o:{hair:'short',hc:'#222222',tc:'#3b5f8f',top:'jacket',pc:'#2f3542',helmet:1,neck:'lanyard',nc:'#de7542',hold:'tablet'}},
- {id:'c4',n:'Grace',z:'off',p:[2.8,2.6],tag:['會計・行政','業務助理・採購','固定日班'],say:'想找週休二日的辦公室工作嗎？來聊聊',in:'辦公街的會計、行政、採購職缺都在我這。哪些要會 Excel 函數、哪些要會計經驗，我會先跟你說清楚。',o:{hair:'bob',hc:'#3a2a24',tc:'#4a5568',top:'suit',ic:'#f3f6fb',pc:'#2e3440',neck:'scarf',nc:'#de7542',hold:'brief'}},
- {id:'c5',n:'Mia',z:'food',p:[1.2,4],tag:['連鎖餐飲正職','內外場・廚師','排班制'],say:'想知道哪家有員工餐、沒有空班？問我',in:'美食港的連鎖餐飲正職由我負責。有沒有空班、員工餐、升到店長要多久，這些面試前就可以先問我。',o:{hair:'bun',hc:'#2f2a2a',tc:'#8c2f39',top:'apron',ac:'#e8d5b5',pc:'#2f2a2a',hold:'coffee'}},
- {id:'c6',n:'Ben',z:'mkt',p:[4.6,0.2],tag:['門市・展售','業務','底薪加獎金'],say:'喜歡跟人聊天？這區的獎金制度我最熟',in:'市集大街的門市、展售、業務職缺由我負責。底薪多少、獎金怎麼算、要不要陌生開發，我都會講明白。',o:{hair:'curly',hc:'#3b2a20',tc:'#c9a36a',top:'tee',pc:'#3a4a6b',hold:'wave'}},
- {id:'c7',n:'Eric',z:'top',p:[2.8,2.6],tag:['領班・主管','店長・儲備幹部','帶人經驗'],say:'有帶人經驗？我們聊聊下一步',in:'領航塔的領班、主管、店長職缺由我負責。我會跟你確認要管多少人、管什麼，看哪個位置能讓你往上走。',o:{hair:'side',hc:'#5b5b5b',tc:'#2c3442',top:'suit',pc:'#2c3442',neck:'tie',nc:'#1b5196',hold:'tablet'}},
+ {id:'c3',n:'Jason',z:'eng',p:[2.8,2.6],tag:['助理工程師','設備・工安','專科理工背景'],say:'理工科畢業？我手上有適合你的工程職',in:'工事基地的助理工程師、設備、工安職缺由我負責。我會先看你的科系和證照，挑出真的投得上的，不讓你亂槍打鳥。',o:{hair:'short',hc:'#222222',tc:'#3b5f8f',top:'jacket',pc:'#2f3542',helmet:1,neck:'lanyard',nc:'#de7542',hold:'tablet'}},
+ {id:'c4',n:'Grace',z:'off',p:[2.8,2.6],tag:['會計・行政','業務助理・採購','固定日班'],say:'想找週休二日的辦公室工作嗎？來聊聊',in:'辦公巷的會計、行政、採購職缺都在我這。哪些要會 Excel 函數、哪些要會計經驗，我會先跟你說清楚。',o:{hair:'bob',hc:'#3a2a24',tc:'#4a5568',top:'suit',ic:'#f3f6fb',pc:'#2e3440',neck:'scarf',nc:'#de7542',hold:'brief'}},
+ {id:'c5',n:'Mia',z:'food',p:[1.2,4],tag:['連鎖餐飲正職','內外場・廚師','排班制'],say:'想知道哪家有員工餐、沒有空班？問我',in:'開飯港的連鎖餐飲正職由我負責。有沒有空班、員工餐、升到店長要多久，這些面試前就可以先問我。',o:{hair:'bun',hc:'#2f2a2a',tc:'#8c2f39',top:'apron',ac:'#e8d5b5',pc:'#2f2a2a',hold:'coffee'}},
+ {id:'c6',n:'Ben',z:'mkt',p:[4.6,0.2],tag:['門市・展售','業務','底薪加獎金'],say:'喜歡跟人聊天？這區的獎金制度我最熟',in:'門市大街的門市、展售、業務職缺由我負責。底薪多少、獎金怎麼算、要不要陌生開發，我都會講明白。',o:{hair:'curly',hc:'#3b2a20',tc:'#c9a36a',top:'tee',pc:'#3a4a6b',hold:'wave'}},
+ {id:'c7',n:'Eric',z:'top',p:[2.8,2.6],tag:['領班・主管','店長・儲備幹部','帶人經驗'],say:'有帶人經驗？我們聊聊下一步',in:'帶班塔的領班、主管、店長職缺由我負責。我會跟你確認要管多少人、管什麼，看哪個位置能讓你往上走。',o:{hair:'side',hc:'#5b5b5b',tc:'#2c3442',top:'suit',pc:'#2c3442',neck:'tie',nc:'#1b5196',hold:'tablet'}},
  {id:'c8',n:'Leo',z:'garage',p:[2.8,2.6],tag:['汽車美容・技師','司機・外務','駕照相關'],say:'有駕照、喜歡動手？我這有學徒缺',in:'技師車站的學徒、技師、司機職缺由我負責。要什麼駕照、師傅怎麼帶、多久可以升半技師，問我最快。',o:{hair:'buzz',hc:'#2b2523',tc:'#4a6fa8',top:'jacket',pc:'#383636',sk:'#e8bf9c',neck:'lanyard',hold:'clip'}},
  {id:'c9',n:'Amy',z:'office',p:[OFFICE.x+3.7,OFFICE.z+1.1],tag:['不知道適合哪行','通勤與班別','職涯方向'],say:'不知道適合哪一行？找我聊聊！',in:'還不確定要做哪一行的話，可以先找我。我會問你怎麼通勤、能接受什麼班別、想要怎樣的生活，再幫你把島上的職缺縮小到幾個。',o:{hair:'long',hc:'#5a3826',tc:'#1b5196',top:'blazer',pc:'#34394a',neck:'lanyard',nc:'#de7542',hold:'wave'}},
  {id:'c10',n:'Nina',z:'office',p:[OFFICE.x+3.9,OFFICE.z-1.5],tag:['履歷怎麼寫','面試前提醒','職缺比較'],say:'面試前會緊張？我會提醒你要帶什麼',in:'面試前我會再跟你確認時間、地點和要帶的東西，手上有好幾個職缺拿不定主意，也可以找我一起比較。',o:{hair:'curly',hc:'#7a4b2a',tc:'#55b4a9',top:'cardigan',pc:'#3a4252',acc:'glasses',hold:'clip'}}
@@ -1497,6 +1504,20 @@ function initScene(){
  const og=new T.Group();og.userData.zone='office';
  og.add(mesh(new T.BoxGeometry(2.4,1.7,2.2),[M('#ffffff'),M('#ffffff'),M('#ffffff'),M('#ffffff'),new T.MeshStandardMaterial({map:wall('#ffffff',2,1,true),roughness:.8}),M('#ffffff')],OFFICE.x,G+.85,OFFICE.z));
  const roof=mesh(new T.ConeGeometry(2.1,1.3,4),M('#de7542'),OFFICE.x,G+2.35,OFFICE.z);roof.rotation.y=Math.PI/4;og.add(roof);
+ // Front-facing nameplate stays legible in daylight and at night.
+ {
+  const plate=document.createElement('canvas');plate.width=512;plate.height=144;
+  const ink=plate.getContext('2d');
+  if(ink){
+   ink.fillStyle='#16304e';ink.fillRect(0,0,512,144);
+   ink.fillStyle='#ffb174';ink.fillRect(0,135,512,9);
+   ink.fillStyle='#fff5e9';ink.font='700 82px "Noto Sans TC", sans-serif';
+   ink.textAlign='center';ink.textBaseline='middle';ink.fillText('日玖國際',256,67);
+   const texture=new T.CanvasTexture(plate);texture.encoding=T.sRGBEncoding;
+   og.add(mesh(new T.PlaneGeometry(2.18,.61),new T.MeshBasicMaterial({map:texture}),
+    OFFICE.x,G+1.43,OFFICE.z+1.115,false));
+  }
+ }
  /* 屋頂立體招牌：日玖國際 logo 鏤空版，白底在載入時去掉，只留人形和圓圈；正反兩面都看得到，不吃光線 */
  {const sg=new T.Group(),R=1.15,fm=new T.MeshBasicMaterial({alphaTest:.5,visible:false}),fb=new T.MeshBasicMaterial({alphaTest:.5,visible:false,side:T.BackSide}),TH=.18;
   {const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const a=Math.min(1,(255-Math.min(p[i],p[i+1],p[i+2]))/216);p[i+3]=Math.round(a*255);if(a>0)for(let k=0;k<3;k++)p[i+k]=Math.max(0,Math.min(255,Math.round(255-(255-p[i+k])/a)))}g.putImageData(d,0,0);
@@ -1568,7 +1589,7 @@ function initScene(){
  // 名牌
  const box=document.getElementById('lbls');
  const ICON={fab:'M3 20V10l5 3V10l5 3V5h4v15zM3 20h18',eng:'M4 16a8 8 0 0116 0zM3 16h18v2.5H3zM12 8v4',off:'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16',food:'M3 11h18a9 9 0 01-18 0zM8 3v5M12 2.5v5.5M16 3v5',mkt:'M5 8h14l-1.2 12H6.2zM9 8a3 3 0 016 0',top:'M6 21V3.5M6 4h11l-2.5 4 2.5 4H6',garage:'M3.5 15l2.2-5.5h12.6l2.2 5.5v3.5H3.5zM7.5 18.5v2M16.5 18.5v2M3.5 15h17',office:'M4 11l8-7 8 7v9H4zM10 20v-5h4v5'};
- [...ZONES.map(z=>[z.id,z.name]),['office','日玖國際']].forEach(([id,name])=>{const d=document.createElement('button');d.className='lbl'+(id=='office'?' sm':'');d.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg><span class="t"></span><b>0</b>`;d.querySelector('.t').textContent=name;d.setAttribute('aria-label',name);d.onclick=()=>id=='office'?openOffice():openZone(id);d.onmouseenter=()=>{W.hov=id=='office'?null:id};d.onmouseleave=()=>{W.hov=null};box.appendChild(d);W.lbl[id]=d});
+ [...ZONES.map(z=>[z.id,z.name]),['office','日玖國際']].forEach(([id,name])=>{const d=document.createElement('button');d.className='lbl'+(id=='office'?' office-sign':'');d.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg><span class="t"></span><b>0</b>`;d.querySelector('.t').textContent=name;d.setAttribute('aria-label',name);d.onclick=()=>id=='office'?openOffice():openZone(id);d.onmouseenter=()=>{W.hov=id=='office'?null:id};d.onmouseleave=()=>{W.hov=null};box.appendChild(d);W.lbl[id]=d});
  ISLES.forEach(s=>{const d=document.createElement('button');d.className='lbl isle';d.innerHTML='<span class="t"></span><b>0</b>';d.querySelector('.t').textContent=s.name;d.setAttribute('aria-label',s.name+'：'+s.sub);d.onclick=()=>openIsle(s.id);box.appendChild(d);W.lbl['isle:'+s.id]=d});
  W.sayEl=document.createElement('div');W.sayEl.className='say';W.sayEl.textContent='歡迎來到職缺島！我是 JOB365 的專業顧問 Amy，逛完有想問的，隨時找我們。';box.appendChild(W.sayEl);
  // 企業貨船：每個產業一艘，貨櫃越多代表職缺越多
@@ -1773,7 +1794,7 @@ const WK_SAY={
  top:['等等要開早會','今天要帶新人上手','班表排好了'],
  garage:['這台車打完蠟就好','下午要跑外務','師傅說我進步很多'],
  office:['我是來找專業顧問聊的','背包裡放了好幾個職缺','面試前先問清楚比較安心'],
- plaza:['這座島好熱鬧','聽說美食港有員工餐','先逛逛再決定']
+ plaza:['這座島好熱鬧','聽說開飯港有員工餐','先逛逛再決定']
 };
 /* 路人烘焙成：身體一塊 + 兩隻腳、兩隻手各一塊（以髖、肩為軸心），走路時才能前後擺動 */
 function bakeFig(o){const T=W.T,K=W.bk||(W.bk={}),key=JSON.stringify(o);if(K[key])return K[key];
