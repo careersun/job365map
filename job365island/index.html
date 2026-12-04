@@ -561,8 +561,6 @@ dialog.intro .row{justify-content:center}
  .region-results .job .sv[aria-pressed=true],.zone-results .job .sv[aria-pressed=true]{background:light-dark(#eaf1f9,#234567)}
  .region-actions{gap:2px 10px}
  .region-actions>p{flex-basis:100%;margin:0;color:var(--mute)}
- .region-actions .btn,.zone-tools .results-map{min-height:44px;border:0;box-shadow:none;background:transparent;padding-inline:0}
- .region-actions .btn+.btn{margin-inline-start:8px}
  .region-filters{gap:6px}
  .region-filters label{font-size:.82rem}
  .region-filters select{font-size:1rem;border-radius:8px}
@@ -612,6 +610,16 @@ dialog.intro .row{justify-content:center}
  .panel .reveal-card .fc .ft .fit{margin-block-end:2px}
  .panel .reveal-card .reveal-actions button{font-size:.875rem;font-weight:600}
  .panel .reveal-next .reveal-secondary .lnk{font-size:.875rem}
+}
+
+.panel .context-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--blue2);box-shadow:none;font:inherit;font-size:.875rem;font-weight:600;line-height:1.35;letter-spacing:0;white-space:nowrap}
+.panel .context-action:hover,.panel .context-action:focus-visible{background:light-dark(#eaf2fd,#233754)}
+.panel .context-action:active{background:light-dark(#dfebf9,#2a4263)}
+.panel .context-action:focus-visible{outline:2px solid var(--blue2);outline-offset:1px}
+@media(min-width:901px){.panel .context-action.results-map{display:none}}
+@media(max-width:600px){
+ .region-actions{column-gap:6px}
+ .region-actions .context-action:first-of-type{margin-inline-start:-10px}
 }
 </style>
 </head>
@@ -1896,7 +1904,7 @@ function renderStart(){
 }
 /* 介紹小視窗：只在按「認識我們」時打開（v19 起打開頁面不再自動跳出）；服務流程放在日玖國際那一頁 */
 function resultsMapButton(){
- return '<button type="button" class="btn ghost results-map">回看地圖</button>';
+ return '<button type="button" class="context-action results-map">回看地圖</button>';
 }
 function wireResultsMap(){
  const button=P.querySelector('.results-map');
@@ -1927,7 +1935,7 @@ function openRegion(region, filters = {}) {
  const choices = key => [...new Set(jobs.map(j => j[key]).filter(Boolean))];
  const shiftChoices = [['day','日班'],['night','夜班'],['eve','晚班'],['rot','中班／輪班']].filter(([value])=>jobs.some(j=>j.sh===value));
  const select = (key, label, options) => `<label>${label}<select name="${key}"><option value="">不限</option>${options.map(([value, name]) => `<option value="${esc(value)}" ${filters[key] === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
- P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="btn ghost" id="region-match" type="button">幫我配對</button>${resultsMapButton()}</div><div class="region-filters">${select('shift','班別',shiftChoices)}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div><button class="lnk filter-clear" type="button" id="region-clear" hidden>清除篩選</button>${zoneLinks?`<details class="region-zones"><summary>按園區瀏覽</summary><div class="chips">${zoneLinks}</div></details>`:''}<div class="list" id="region-jobs"></div></section>`;
+ P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="context-action" id="region-match" type="button">幫我配對</button>${resultsMapButton()}</div><div class="region-filters">${select('shift','班別',shiftChoices)}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div><button class="lnk filter-clear" type="button" id="region-clear" hidden>清除篩選</button>${zoneLinks?`<details class="region-zones"><summary>按園區瀏覽</summary><div class="chips">${zoneLinks}</div></details>`:''}<div class="list" id="region-jobs"></div></section>`;
  wireResultsMap();
  P.querySelectorAll('[data-zone]').forEach(button=>button.onclick=()=>openZone(button.dataset.zone));
  const controls = [...P.querySelectorAll('.region-filters select')];
