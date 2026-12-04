@@ -2072,18 +2072,38 @@ function buildArrivalCrowd(scene,compact){
   {boat,seat:-.80,lateral:-.32,look:(boat*3)%looks.length},
   {boat,seat:.86,lateral:.31,look:(boat*3+4)%looks.length}
  ]);
- const hulls=new T.InstancedMesh(new T.CylinderGeometry(.67,.45,.36,8),
-  new T.MeshStandardMaterial({color:new T.Color('#a96542').convertSRGBToLinear(),roughness:.82}),boats.length);
- const decks=new T.InstancedMesh(new T.CylinderGeometry(.61,.61,.08,8),
-  new T.MeshStandardMaterial({color:new T.Color('#e4af74').convertSRGBToLinear(),roughness:.9}),boats.length);
- const masts=new T.InstancedMesh(new T.CylinderGeometry(.034,.049,1.88,6),
+ // A pointed bow and a squared stern read as a boat even in the wide shot.
+ const outline=new T.Shape();
+ outline.moveTo(0,-.81);
+ outline.quadraticCurveTo(.48,-.51,.53,.13);
+ outline.quadraticCurveTo(.54,.50,.35,.66);
+ outline.lineTo(-.35,.66);
+ outline.quadraticCurveTo(-.54,.50,-.53,.13);
+ outline.quadraticCurveTo(-.48,-.51,0,-.81);
+ const boatGeometry=depth=>{
+  const geometry=new T.ExtrudeGeometry(outline,{depth,bevelEnabled:false,curveSegments:5});
+  geometry.rotateX(-Math.PI/2);geometry.translate(0,-depth/2,0);return geometry;
+ };
+ const hulls=new T.InstancedMesh(boatGeometry(.38),
+  new T.MeshStandardMaterial({color:0xffffff,roughness:.82}),boats.length);
+ const decks=new T.InstancedMesh(boatGeometry(.08),
+  new T.MeshStandardMaterial({color:new T.Color('#edc18b').convertSRGBToLinear(),roughness:.9}),boats.length);
+ const masts=new T.InstancedMesh(new T.CylinderGeometry(.047,.068,2.85,7),
   new T.MeshStandardMaterial({color:new T.Color('#72513a').convertSRGBToLinear(),roughness:.8}),boats.length);
  const sailGeometry=new T.BufferGeometry();
- sailGeometry.setAttribute('position',new T.Float32BufferAttribute([0,.31,.06, 0,1.87,0, .09,.43,-1.06, .12,.91,-.49],3));
- sailGeometry.setIndex([0,1,3,0,3,2,1,2,3]);sailGeometry.computeVertexNormals();
- const sails=new T.InstancedMesh(sailGeometry,new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.92}),boats.length);
- const canvasColors=['#fff0d6','#e8ecdf','#df976d','#fbf2db','#afc7d4','#edce9a'];
- boats.forEach((_,i)=>sails.setColorAt(i,new T.Color(canvasColors[i%canvasColors.length]).convertSRGBToLinear()));
+ // Curved mainsail and a smaller fore sail, each with a distinct silhouette.
+ sailGeometry.setAttribute('position',new T.Float32BufferAttribute([
+  0,.55,.02, 0,2.75,0, .17,.48,-1.37, .27,1.22,-.64,
+  0,2.17,.03, .14,.52,.10, .21,.46,1.10, .33,.97,.39
+ ],3));
+ sailGeometry.setIndex([0,1,3,0,3,2,1,2,3,4,5,7,5,6,7,6,4,7]);sailGeometry.computeVertexNormals();
+ const sails=new T.InstancedMesh(sailGeometry,new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.92,emissive:0xfff1dc,emissiveIntensity:.12}),boats.length);
+ const hullColors=['#ce5747','#367b9f','#e7a633','#45967c','#834e91','#d8783d','#354c8a','#bd6482','#5a843b','#5ca9ae','#80654b','#a64d65','#61713f','#5d8ece'];
+ const canvasColors=['#fff4d9','#fffceb','#ffe3a7','#d7eee5','#f8d5d0','#e1eafb'];
+ boats.forEach((_,i)=>{
+  hulls.setColorAt(i,new T.Color(hullColors[i]).convertSRGBToLinear());
+  sails.setColorAt(i,new T.Color(canvasColors[i%canvasColors.length]).convertSRGBToLinear());
+ });
  hulls.frustumCulled=decks.frustumCulled=masts.frustumCulled=sails.frustumCulled=false;
  scene.add(hulls,decks,masts,sails);
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});
@@ -2124,13 +2144,13 @@ function buildArrivalCrowd(scene,compact){
    pose.position.set(boat.drawX,boat.drawY,boat.drawZ);
    pose.rotation.set(0,bearing,roll);pose.scale.set(1.55*boat.size,1,2.45*boat.size);pose.updateMatrix();
    hulls.setMatrixAt(i,pose.matrix);
-   pose.position.y+=.19;pose.updateMatrix();decks.setMatrixAt(i,pose.matrix);
+   pose.position.y+=.21;pose.scale.x*=.91;pose.scale.z*=.95;pose.updateMatrix();decks.setMatrixAt(i,pose.matrix);
    const mastX=boat.drawX+cos*.13,mastZ=boat.drawZ-sin*.13;
    pose.scale.setScalar(boat.size);
-   pose.position.set(mastX,boat.drawY+.24+boat.size*.94,mastZ);
+   pose.position.set(mastX,boat.drawY+.24+boat.size*1.425,mastZ);
    pose.updateMatrix();masts.setMatrixAt(i,pose.matrix);
    pose.position.y=boat.drawY+.24;
-   pose.rotation.y=bearing+(i%2?.38:-.28)+(still?0:.12*Math.sin(time*.9+boat.phase));
+   pose.rotation.y=bearing+(i%2?.49:-.43)+(still?0:.09*Math.sin(time*.9+boat.phase));
    pose.updateMatrix();sails.setMatrixAt(i,pose.matrix);
   });
   hulls.instanceMatrix.needsUpdate=decks.instanceMatrix.needsUpdate=masts.instanceMatrix.needsUpdate=sails.instanceMatrix.needsUpdate=true;
