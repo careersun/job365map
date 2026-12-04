@@ -501,6 +501,26 @@ dialog.intro .row{justify-content:center}
 .zone-filters{margin:8px 0 0;color:var(--blue2);font-size:.9rem;font-weight:700}
 .region-zones button:disabled{opacity:.48;cursor:default}
 @media(pointer:coarse){.job .copy-job,.job details a{display:inline-flex;align-items:center;min-height:44px}}
+
+.reveal-card{min-width:0}
+.reveal-actions:not([hidden]),.reveal-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.reveal-actions button,.reveal-next .lnk{min-height:44px}
+.reveal-job{margin-top:8px}
+.reveal-job .job{margin:0}
+.reveal-job .job .sv{display:none}
+.reveal-compare{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px}
+.reveal-compare summary{cursor:pointer;font-weight:700;color:var(--blue2);padding:12px 0;min-height:44px}
+.reveal-compare dl{margin:0 0 12px}
+.reveal-compare dl>div{border-top:1px solid var(--line);padding:10px 0}
+.reveal-compare dt{font-weight:800}
+.reveal-compare dd{margin:6px 0 0}
+.reveal-compare ol{display:grid;gap:6px;padding-left:1.4em;margin:0}
+.reveal-compare li span{display:block;color:var(--mute)}
+.island-break{max-width:min(440px,calc(100% - 24px))}
+.break-shells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:18px 10px;border-radius:16px;background:light-dark(#f4e6cf,#233853)}
+.break-shells button{min-height:62px;border:1px solid var(--line);border-radius:15px;background:var(--card);font-size:1.65rem}
+.break-shells button[aria-pressed=true]{background:light-dark(#e9f5f2,#27454d)}
+.break-note{min-height:3.2em}
 </style>
 </head>
 <body>
@@ -527,6 +547,18 @@ dialog.intro .row{justify-content:center}
   <button class="nb nf" id="nf" type="button" hidden><span>下一步</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </main>
 <dialog class="intro" id="intro" aria-labelledby="introH"></dialog>
+<dialog class="intro island-break" id="island-break" aria-labelledby="break-title">
+ <form method="dialog"><button class="ix" aria-label="關閉休息區" autofocus>×</button></form>
+ <h2 id="break-title">海邊撿貝殼</h2>
+ <p>翻開沙灘上的三個貝殼，看看島民留了什麼。</p>
+ <div class="break-shells">
+  <button type="button" aria-label="翻開左邊的貝殼"><span aria-hidden="true">🐚</span></button>
+  <button type="button" aria-label="翻開中間的貝殼"><span aria-hidden="true">🐚</span></button>
+  <button type="button" aria-label="翻開右邊的貝殼"><span aria-hidden="true">🐚</span></button>
+ </div>
+ <p class="break-note" role="status"></p>
+ <form method="dialog"><button class="btn ghost">回到職缺島</button></form>
+</dialog>
 <button class="bag" id="bag" type="button"></button>
 <section class="office">
   <svg class="hut" id="crew" viewBox="0 0 150 110" aria-hidden="true"></svg>
@@ -1766,9 +1798,9 @@ function jobHours(hours){
 function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 16px">${/^J\d+$/.test(j.id)?`<a href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener">看完整職缺內容</a>`:''}<button type="button" class="lnk copy-job" data-job="${esc(k)}">複製詢問內容</button><a href="https://lin.ee/oX4esly">LINE 問這個職缺</a></div><small class="copy-status" role="status"></small></details></article>`}
 function renderStart(){
  step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
- P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p></div>`;
+ P.innerHTML=`<div class="island-home"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職職缺，或點島上的建築按職類探索。找工作、問顧問都免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p><button class="lnk" id="home-break" type="button">去海邊休息一下</button></p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
- P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;
+ P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;P.querySelector('#home-break').onclick=openIslandBreak;
 }
 /* 介紹小視窗：只在按「認識我們」時打開（v19 起打開頁面不再自動跳出）；服務流程放在日玖國際那一頁 */
 function resultsMapButton(){
@@ -1928,12 +1960,81 @@ function pop(el,txt){const r=el.getBoundingClientRect(),s=document.createElement
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=document.createElement('div'),C=['#1b5196','#de7542','#f6c443','#55b4a9','#8eaedb'];box.className='cf';for(let i=0;i<46;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;background:${C[i%5]};animation-delay:${(Math.random()*.35).toFixed(2)}s;animation-duration:${(1.5+Math.random()).toFixed(2)}s;--x:${Math.round((Math.random()-.5)*180)}px;--r:${Math.round(Math.random()*720)}deg`;box.appendChild(s)}document.body.appendChild(box);setTimeout(()=>box.remove(),3000)}
 /* 翻牌特效：牌的正中央迸出光圈和亮片 */
 function flipFx(el){if(RDM())return;const r=el.getBoundingClientRect(),b=document.createElement('div'),C=['#f6c443','#de7542','#ffffff','#1b5196','#ffd2b8'];b.className='fx';b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.top+r.height/2)+'px';let h='<b></b>';for(let i=0;i<20;i++){const a=i/20*Math.PI*2,d=80+Math.random()*70;h+=`<i style="--c:${C[i%5]};--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px"></i>`}b.innerHTML=h;document.body.appendChild(b);setTimeout(()=>b.remove(),1700)}
-function renderReveal(R,rk){const top=R.slice(0,3);
- P.innerHTML=`<div class="step">配對完成</div><h2>專業顧問幫你抽出${top.length}張最適合的牌</h2><p class="lead">一共找到<span id="rvc">${R.length}</span>個符合的職缺，這${top.length}個最接近你剛剛選的條件。點牌翻開看看。</p><div class="flipwrap" data-ids="${esc(top.map(x=>keyOf(x.j)).join('|'))}">${top.map((x,i)=>`<div class="fc" role="button" tabindex="0" aria-label="翻開第${i+1}張牌"><div class="fi"><div class="bk"><div><b>?</b><span>第${i+1}張・點我翻開</span></div></div><div class="ft"><span class="fit">符合度${x.r.s}%</span><h3>${esc(x.j.title)}</h3><span class="pay">${esc(x.j.salary)}</span><small>${esc(x.j.city)}・${esc(x.j.rest)}</small>${x.r.why[0]?`<small>${esc(x.r.why[0])}</small>`:''}</div></div></div>`).join('')}</div><div class="row stk"><button class="btn ghost" id="skipr">直接看全部</button><button class="btn" id="allr" hidden>看全部${R.length}個職缺</button></div>`;
+function openIslandBreak(){
+ const dialog=document.getElementById('island-break');
+ const notes=[
+  ['🦀','螃蟹說：「我也走過不少彎路，就是沒走過直線。」'],
+  ['🫖','島民留了杯茶：「這是茶水間。今天不用自我介紹。」'],
+  ['🕊️','海鷗叼走了便條紙，上面寫著：「待辦事項：吹一下風。」']
+ ];
+ const message=dialog.querySelector('.break-note');
+ message.textContent='';
+ dialog.querySelectorAll('.break-shells button').forEach((button,i)=>{
+  const label=button.dataset.initialLabel||button.getAttribute('aria-label');
+  button.dataset.initialLabel=label;
+  button.setAttribute('aria-label',label);
+  button.setAttribute('aria-pressed','false');
+  button.firstElementChild.textContent='🐚';
+  button.onclick=()=>{
+   const [icon,note]=notes[i];
+   button.firstElementChild.textContent=icon;
+   button.setAttribute('aria-label',note);
+   button.setAttribute('aria-pressed','true');
+   message.textContent=note;
+  };
+ });
+ if(!dialog.open)dialog.showModal();
+}
+
+function renderReveal(R,rk){
+ const top=R.slice(0,3);
+ const comparisonFields=[
+  ['薪資',j=>j.salary],['地點',j=>j.city],['班別',j=>j.shift],
+  ['工時',j=>jobHours(j.hours)],['休假',j=>j.rest],['推薦原因',(_,r)=>r.why[0]]
+ ];
+ const comparison=top.length>1?`<details id="reveal-compare" class="reveal-compare" hidden><summary>比較這 ${top.length} 份職缺</summary><dl>${comparisonFields.map(([name,read])=>`<div><dt>${name}</dt><dd><ol>${top.map(({j,r})=>`<li><b>${esc(j.title)}</b><span>${esc(read(j,r)||(name==='推薦原因'?'可查看職缺詳情':'職缺未註明'))}</span></li>`).join('')}</ol></dd></div>`).join('')}</dl></details>`:'';
+ P.innerHTML=`<div class="step">配對完成</div><h2>你的推薦職缺</h2><p class="lead">找到 <span id="rvc">${R.length}</span> 個符合的職缺。翻開看看最符合你條件的 ${top.length} 份。</p><div class="flipwrap" data-ids="${esc(top.map(x=>keyOf(x.j)).join('|'))}">${top.map((x,i)=>{
+  const key=keyOf(x.j),saved=SAVED.has(key);
+  return `<section class="reveal-card"><div class="fc" role="button" tabindex="0" aria-label="翻開第${i+1}張牌"><div class="fi"><div class="bk"><div><b>?</b><span>第${i+1}張・點我翻開</span></div></div><div class="ft"><span class="fit">符合度${x.r.s}%</span><h3>${esc(x.j.title)}</h3><span class="pay">${esc(x.j.salary)}</span><small>${esc(x.j.city)}・${esc(x.j.rest)}</small>${x.r.why[0]?`<small>${esc(x.r.why[0])}</small>`:''}</div></div></div><div hidden class="reveal-actions"><button type="button" class="btn ghost reveal-details" aria-expanded="false" aria-controls="reveal-job-${i}">看詳情</button><button type="button" class="sv" data-id="${esc(key)}" aria-pressed="${saved}"><span>${saved?'已放進背包':'放進背包'}</span></button></div><div hidden class="reveal-job" id="reveal-job-${i}"></div></section>`;
+ }).join('')}</div>${comparison}<div class="row reveal-next"><button class="btn ghost" id="skipr">直接看全部</button><button class="btn" id="allr" hidden>看全部${R.length}個職缺</button><button class="btn ghost" id="reveal-adjust" type="button">調整配對條件</button><button class="lnk" id="reveal-break" type="button">去海邊休息一下</button></div>`;
  const go=()=>{W.rv=rk;renderResult()};
- const flip=c=>{if(c.classList.contains('on'))return;const m0=getComputedStyle(c).transform;if(m0&&m0!='none')c.style.setProperty('--f0',m0);c.classList.add('on');c.setAttribute('aria-label','已翻開');flipFx(c);if(P.querySelectorAll('.fc.on').length==top.length){setTimeout(confetti,RDM()?0:1200);P.querySelector('#allr').hidden=false;P.querySelector('#skipr').hidden=true}};
- P.querySelectorAll('.fc').forEach(c=>{c.onclick=()=>flip(c);c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();flip(c)}}});
- P.querySelector('#skipr').onclick=P.querySelector('#allr').onclick=go;toPanel()}
+ P.querySelectorAll('.reveal-card').forEach((section,i)=>{
+  const tile=section.querySelector('.fc'),actions=section.querySelector('.reveal-actions');
+  const details=section.querySelector('.reveal-details'),job=section.querySelector('.reveal-job');
+  details.onclick=()=>{
+   if(!job.hasChildNodes()){
+    job.innerHTML=card(top[i].j,top[i].r);
+    job.querySelector('details').open=true;
+   }
+   job.hidden=!job.hidden;
+   details.setAttribute('aria-expanded',String(!job.hidden));
+   details.textContent=job.hidden?'看詳情':'收合詳情';
+  };
+  const flip=()=>{
+   if(tile.classList.contains('on'))return;
+   const transform=getComputedStyle(tile).transform;
+   if(transform&&transform!=='none')tile.style.setProperty('--f0',transform);
+   tile.classList.add('on');
+   tile.setAttribute('aria-label','已翻開：'+top[i].j.title);
+   tile.setAttribute('aria-disabled','true');
+   actions.hidden=false;
+   flipFx(tile);
+   if(P.querySelectorAll('.fc.on').length===top.length){
+    if(!RDM())setTimeout(()=>{if(tile.isConnected)confetti()},500);
+    const compare=P.querySelector('#reveal-compare');
+    if(compare)compare.hidden=false;
+    P.querySelector('#allr').hidden=false;
+    P.querySelector('#skipr').hidden=true;
+   }
+  };
+  tile.onclick=flip;
+  tile.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+ });
+ P.querySelector('#skipr').onclick=P.querySelector('#allr').onclick=go;
+ P.querySelector('#reveal-adjust').onclick=()=>{step=ans.reg?1:0;W.rv=null;renderQ()};
+ P.querySelector('#reveal-break').onclick=openIslandBreak;
+ toPanel();
+}
 function backBtn(){return`<button class="back" id="bk">← ${step>=Q.length?'回到配對結果':NAV.some(e=>e.k==='region:'+ans.reg)?'回到地區職缺':'回到開頭'}</button>`}
 function wireBack(){P.querySelector('#bk').onclick=()=>{clearOn();step>=Q.length?navTo('result',renderResult):NAV.some(e=>e.k==='region:'+ans.reg)?navTo('region:'+ans.reg,()=>NAV[NAV.length-1].r()):navTo('start',renderStart)}}
 function openZone(id,soft){
