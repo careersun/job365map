@@ -786,6 +786,38 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
 #island-audio[aria-pressed=false] .audio-playing,#island-audio[aria-pressed=true] .audio-muted{display:none}
 #island-audio:hover,#island-audio[aria-pressed=true]{background:#ffffff32}
 #island-audio:focus-visible{outline:2px solid white;outline-offset:2px}
+
+@media(max-width:600px){
+ .panel .reveal-card{border-color:light-dark(#cbd9e8,#395374);border-radius:17px;box-shadow:0 3px 9px rgb(15 43 72 / 8%)}
+ .panel .reveal-card .fc{min-height:148px}
+ .panel .reveal-card .fc .bk{
+  background:radial-gradient(ellipse at 50% 115%,#356d9d 0,transparent 68%),linear-gradient(145deg,#204f7c,#122e50);
+  color:#f7fbff;
+ }
+ .panel .reveal-card .fc .bk::before{
+  content:"";position:absolute;inset:8px;border:1px solid rgb(215 234 255 / 32%);border-radius:10px;pointer-events:none;
+ }
+ .panel .reveal-card .fc .bk>div{position:relative;display:grid;justify-items:center;gap:8px}
+ .panel .reveal-card .fc .bk b{
+  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid #b1cce9;
+  background:#bfdbff19;color:#fbd2ad;font-size:0;
+ }
+ .panel .reveal-card .fc .bk b::after{content:"✦";font-size:23px;line-height:1}
+ .panel .reveal-card .fc .bk span{margin:0;font-size:.8125rem;font-weight:600;letter-spacing:.04em;opacity:1}
+ .panel .reveal-card .fc .ft{
+  padding:14px 16px 15px;gap:5px;background:linear-gradient(160deg,light-dark(#f5f9fd,#223551),var(--card) 64%);
+ }
+ .panel .reveal-card .fc .ft h3{font-size:1.125rem;line-height:1.33;font-weight:800}
+ .panel .reveal-card .fc .ft .pay{font-size:1.0625rem;color:light-dark(#9e4b29,#ffbd91);line-height:1.35}
+ .panel .reveal-card .fc .ft .fit{margin:0;padding:2px 8px;font-size:.75rem}
+ .panel .reveal-card .fc .ft small{font-size:.8125rem}
+ .panel .reveal-card .reveal-actions:not([hidden]){gap:8px;padding:9px 0 10px;margin-inline:14px}
+ .panel .reveal-card .reveal-actions button{
+  min-width:0;padding-inline:6px;border:1px solid var(--line);border-radius:9px;box-shadow:none;
+  background:light-dark(#fff,#182940);font-size:.8125rem;
+ }
+ .panel .reveal-card .reveal-actions .reveal-details{background:light-dark(#edf4fc,#213b5a)}
+}
 </style>
 </head>
 <body>
