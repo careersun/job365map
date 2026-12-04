@@ -670,6 +670,31 @@ dialog.intro .row{justify-content:center}
 .panel .region-tools .context-action{min-height:44px;padding-inline:13px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--blue2);font-size:.875rem;font-weight:600}
 .panel .region-tools .region-match{background:light-dark(#edf4fc,#1d304b);border-color:light-dark(#cddff1,#3b5377)}
 .panel .region-tools .context-action:hover,.panel .region-tools .context-action:active{background:light-dark(#e1edfa,#2b4465)}
+
+/* The desktop work area fits below the actual site header, including browser zoom. */
+@media(min-width:901px){
+ main{height:max(360px,calc(100svh - var(--site-header-height,76px)));grid-template-rows:minmax(0,1fr)}
+ main>.stage{position:relative;top:auto;height:100%;min-height:0;max-height:none}
+ main>.panel{min-height:0;min-width:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+ main>.panel>*{flex-shrink:0}
+ main>.panel .list{max-height:none;overflow:visible}
+}
+@media(min-width:901px) and (max-height:820px){
+ :root{--edge:clamp(18px,2.35vw,28px)}
+ body>header{padding-block:9px}
+ main>.panel{padding-block:18px}
+ main.nbon>.panel{padding-top:65px}
+ main>.nb{margin-block-start:10px}
+ .panel .island-home h1{font-size:clamp(1.65rem,2.6vw,2.1rem);margin-bottom:8px}
+ .panel .island-home .lead{margin-bottom:10px}
+ .panel .island-home .tl{margin-block:8px}
+ .panel .island-home .regs{margin-top:12px;gap:7px}
+ .panel .island-home .regs button{min-height:55px;padding-block:7px}
+ .panel .island-home .scam{margin-top:10px;padding-block:8px}
+ .stage .hud.tr{top:10px;right:10px;gap:5px}
+ .stage .hud.tr :is(.hb,.dn,.bag){min-height:35px}
+ .stage .map-controls:not([hidden]){bottom:10px}
+}
 </style>
 </head>
 <body>
@@ -988,11 +1013,11 @@ async function loadLive(){try{
 }catch(e){console.info('職缺島：讀不到最新職缺表，先用內建資料',e)}}
 /* v18：新職缺表進來時，正在看的那一頁用同一個 NAV key 原地重畫（navRec 只換掉最上面那筆，不多疊一層、不清 FWD）。
    W.live 期間不走路、不動鏡頭、不捲到面板；捲動位置、展開的職缺、「看全部」清單盡量保持原樣 */
-function liveRedraw(fn){const y=scrollY,ls=[...P.querySelectorAll('.list')].map(l=>l.scrollTop),op=[...P.querySelectorAll('.job details[open]')].map(d=>{const b=d.closest('.job').querySelector('.sv');return b?b.dataset.id:''}),aj=!!P.querySelector('.allj[open]');
+function liveRedraw(fn){const y=scrollY,panelY=P.scrollTop,ls=[...P.querySelectorAll('.list')].map(l=>l.scrollTop),op=[...P.querySelectorAll('.job details[open]')].map(d=>{const b=d.closest('.job').querySelector('.sv');return b?b.dataset.id:''}),aj=!!P.querySelector('.allj[open]');
  W.live=1;try{fn()}finally{W.live=0}
  const d=P.querySelector('.allj');if(aj&&d&&!d.open){d.open=true;if(d.ontoggle)d.ontoggle()}
  if(op.length)P.querySelectorAll('.job').forEach(j=>{const b=j.querySelector('.sv'),dt=j.querySelector('details');if(b&&dt&&op.includes(b.dataset.id))dt.open=true});
- P.querySelectorAll('.list').forEach((l,i)=>{if(ls[i])l.scrollTop=ls[i]});if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
+ P.querySelectorAll('.list').forEach((l,i)=>{if(ls[i])l.scrollTop=ls[i]});if(!MOB.matches)P.scrollTop=panelY;if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
 function liveSub(k){const t=k.slice(2);
  if(k.startsWith('z:')&&P.querySelector('#say'))liveRedraw(()=>openZone(t));
  else if(k.startsWith('c:')&&P.querySelector('.cc'))liveRedraw(()=>openCons(t));
@@ -2354,12 +2379,12 @@ function renderSaved(){
 const NAV=[],FWD=[],NB=document.getElementById('nb'),NF=document.getElementById('nf');let NAVD=0,NAVR=0,NAVREP=0,NAVSKIP=0,HN=0,nbRaf=0;
 /* v15：每筆紀錄多記 v（當時蓋過的章）；離開某一頁時記下 cam（那一頁的鏡頭）。往前走到新的一頁，「下一步」的紀錄 FWD 就清掉 */
 function navRec(k,r){const e={k,r,f:W.flt,v:[...VISITED],a:snapA()},top=NAV[NAV.length-1];if(k!='hand')handReset();if(!top){NAV.push(e);try{history.replaceState(Object.assign({},history.state,{j365:1}),'')}catch(x){}}else if(NAVR||NAVREP||top.k==k){NAV[NAV.length-1]=e;if(NAVREP)FWD.length=0}else{top.cam=W.camMark||camNow();top.a=snapA();NAV.push(e);FWD.length=0;try{history.pushState({j365:NAV.length},'');HN++}catch(x){}}W.camMark=null;navUI()}
-function NW(f,kf,rf){const g=function(...a){if(NAVD)return f.apply(this,a);NAVD++;let out;try{out=f.apply(this,a)}finally{NAVD--}const s=step,r=rf?rf(...a):()=>g(...a);navRec(kf(...a),()=>{step=s;r()});return out};return g}
-function navBack(){if(NAV.length<2)return false;const cur=NAV.pop();cur.cam=camNow();cur.a=snapA();FWD.push(cur);const e=NAV[NAV.length-1];navGo(e,()=>e.r());navUI();return true}
+function NW(f,kf,rf){const g=function(...a){if(NAVD)return f.apply(this,a);const top=NAV[NAV.length-1],panelY=P.scrollTop;NAVD++;let out;try{out=f.apply(this,a)}finally{NAVD--}const key=kf(...a),s=step,r=rf?rf(...a):()=>g(...a);if(top&&top.k!==key&&!NAVR&&!W.live&&!MOB.matches){top.panelY=panelY;P.scrollTop=0}navRec(key,()=>{step=s;r()});return out};return g}
+function navBack(){if(NAV.length<2)return false;const cur=NAV.pop();cur.panelY=P.scrollTop;cur.cam=camNow();cur.a=snapA();FWD.push(cur);const e=NAV[NAV.length-1];navGo(e,()=>e.r());navUI();return true}
 /* 下一步：把剛剛退掉的那一頁接回來，鏡頭、地區、護照一起還原 */
-function navFwd(pop){const e=FWD.pop();if(!e)return false;const top=NAV[NAV.length-1];if(top){top.cam=camNow();top.a=snapA()}NAV.push(e);navGo(e,()=>e.r());if(!pop){try{history.pushState({j365:NAV.length},'')}catch(x){}}HN++;navUI();return true}
+function navFwd(pop){const e=FWD.pop();if(!e)return false;const top=NAV[NAV.length-1];if(top){top.panelY=P.scrollTop;top.cam=camNow();top.a=snapA()}NAV.push(e);navGo(e,()=>e.r());if(!pop){try{history.pushState({j365:NAV.length},'')}catch(x){}}HN++;navUI();return true}
 /* 退回某一筆紀錄：先把地區篩選還原成那一頁當時的樣子（渡輪跟著直接停好），再重畫；W.snap 期間人物、渡輪、Amy、貨箱都直接放到定位 */
-function navGo(e,run){const f0=W.flt,a0=JSON.stringify(ans),g0=JSON.stringify(W.glow||null);NAVR=1;W.snap=1;try{ansTo(e.a);visTo(e.v);fltTo(e.f);run();if(W.flt!==f0||JSON.stringify(ans)!==a0||JSON.stringify(W.glow||null)!==g0)markZones(step>=Q.length||narrowed()?results():null,1);if(e.k!='hand')handReset();if(e.cam)camSet(e.cam)}finally{NAVR=0;W.snap=0;W.camMark=null}}
+function navGo(e,run){const f0=W.flt,a0=JSON.stringify(ans),g0=JSON.stringify(W.glow||null);NAVR=1;W.snap=1;try{ansTo(e.a);visTo(e.v);fltTo(e.f);run();if(W.flt!==f0||JSON.stringify(ans)!==a0||JSON.stringify(W.glow||null)!==g0)markZones(step>=Q.length||narrowed()?results():null,1);if(e.k!='hand')handReset();if(e.cam)camSet(e.cam);if(!MOB.matches)P.scrollTop=e.panelY||0}finally{NAVR=0;W.snap=0;W.camMark=null}}
 /* v16：每筆紀錄的 a＝離開那一頁時的答案（ans）、性格快測的答案（QA）、翻牌看過沒有（W.rv）。退回、下一步都先倒回這份，再重畫，畫面就跟當時一樣 */
 /* v17：快照多記 me（小人穿搭 ME）、g（性格快測亮起的區 W.glow）、role（結果名稱 W.role）、jv（當時的職缺表版本）。背包 SAVED 不倒回。
    職缺表在逛的途中更新過（jv 對不上），就把翻牌當成看過了，回到配對結果直接顯示列表，不用新資料重播舊的翻牌 */
@@ -2423,6 +2448,9 @@ document.getElementById('bag').onclick=renderBag;
 /* 手機：背包收進小島右上角那一排按鈕，不會蓋到面板裡的按鈕 */
 {const st=document.getElementById('stage');let hr=0;const hudT=()=>{hr=0;if(!MOB.matches){st.style.removeProperty('--hudT');return}const r=st.getBoundingClientRect();st.style.setProperty('--hudT',Math.round(Math.max(0,-r.top)+10)+'px')},hq=()=>{if(!hr)hr=requestAnimationFrame(hudT)};addEventListener('scroll',hq,{passive:true});addEventListener('resize',hq);MOB.addEventListener?MOB.addEventListener('change',hq):MOB.addListener(hq);hudT()}
 const placeBag=()=>{const tr=document.querySelector('.hud.tr'),b=document.getElementById('bag');if(b.parentNode!==tr)tr.appendChild(b)};placeBag();MOB.addEventListener?MOB.addEventListener('change',placeBag):MOB.addListener(placeBag);
+const siteHeader=document.querySelector('body > header');
+const sizeSiteHeader=()=>document.documentElement.style.setProperty('--site-header-height',`${siteHeader.getBoundingClientRect().height}px`);
+sizeSiteHeader();new ResizeObserver(sizeSiteHeader).observe(siteHeader);
 initScene();renderStart();setNote();loadLive();wireHud();gdWire();
 document.getElementById('crew').innerHTML=[CONS[8],CONS[0],CONS[4]].map((c,i)=>figSvg(c.o,{w:48,h:80,x:8+i*46,y:28})).join('');
 }
