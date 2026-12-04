@@ -648,7 +648,8 @@ dialog.intro .row{justify-content:center}
 .stage .lbl.office-sign svg{color:#ffbe8d}
 .stage .lbl.office-sign b{display:none}
 .stage .lbl.office-sign:hover,.stage .lbl.office-sign.on{background:#244d75;color:#fff;border-color:#e4a575}
-.stage.night .lbl.office-sign{box-shadow:0 3px 10px rgb(0 0 0 / 36%),inset 0 -2px #ffb77b,0 0 11px rgb(255 179 116 / 23%)}
+.stage.night .lbl.office-sign{color:#fff;border-color:#c9d9ec;box-shadow:0 3px 10px rgb(0 0 0 / 36%),inset 0 -2px #f1f7ff,0 0 11px rgb(241 247 255 / 36%)}
+.stage.night .lbl.office-sign svg{color:#f1f7ff}
 @media(max-width:600px){.stage .lbl.office-sign{padding:5px 8px;font-size:13px}}
 </style>
 </head>
@@ -1516,6 +1517,8 @@ function initScene(){
    const texture=new T.CanvasTexture(plate);texture.encoding=T.sRGBEncoding;
    og.add(mesh(new T.PlaneGeometry(2.18,.61),new T.MeshBasicMaterial({map:texture}),
     OFFICE.x,G+1.43,OFFICE.z+1.115,false));
+   W.officeSignLight=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false});
+   og.add(mesh(new T.PlaneGeometry(2.16,.038),W.officeSignLight,OFFICE.x,G+1.145,OFFICE.z+1.12,false));
   }
  }
  /* 屋頂立體招牌：日玖國際 logo 鏤空版，白底在載入時去掉，只留人形和圓圈；正反兩面都看得到，不吃光線 */
@@ -1630,6 +1633,7 @@ function initScene(){
   for(const id in W.rings){const r=W.rings[id],ud=r.userData,hit=ud.hit,rg=ud.reg,lit=hit||ud.beamReg,bm=ud.beam,zg=W.zg[id],col=hit?1:rg?2:0;if(ud.col!==col){ud.col=col;r.material.color.set(col==2?RINGB:0xffa62b);if(col)bm.material.map=col==2?beamB:beamTex}r.material.opacity=lit?(calm?.48:hit?.52+.14*Math.sin(t*3):.48):rg?.4:W.hov==id?.32:0;bm.material.opacity+=((lit?(hit?.72:(!calm?.32:.25)):0)-bm.material.opacity)*Math.min(1,dt*4);bm.visible=bm.material.opacity>.01;
    const on=W.hov==id||W.lbl[id].classList.contains('on'),ty=(on?.35:0)+(hit&&!calm?Math.abs(Math.sin(t*2.4+zg.userData.ph))*.18:0);zg.position.y+=(ty-zg.position.y)*Math.min(1,dt*8);W.lbl[id].classList.toggle('hov',W.hov==id)}
   const nt=W.night?1:0;if(Math.abs(W.nk-nt)>.001||W.nk0!==W.nk){W.nk=calm?nt:W.nk+(nt-W.nk)*Math.min(1,dt*2.2);if(Math.abs(W.nk-nt)<.003)W.nk=nt;W.nk0=W.nk;const q=W.nk;
+   if(W.officeSignLight)W.officeSignLight.opacity=q*.9;
    W.hemi.intensity=.66-.4*q;W.sun.intensity=.86-.64*q;W.sun.color.copy(DAYC.sun).lerp(NIGHTC.sun,q);W.seaM.color.copy(DAYC.sea).lerp(NIGHTC.sea,q);W.shM.color.copy(DAYC.sh).lerp(NIGHTC.sh,q);sc.fog.color.copy(DAYC.fog).lerp(NIGHTC.fog,q);
    for(const id in W.win)W.win[id].forEach(m=>m.emissive.setScalar(m.userData.lit?q:0));if(W.envN)W.envN(q)}
   if(W.arr){const a=W.arr;a.t+=dt;const u=Math.min(1,a.t/4),e=u<.5?2*u*u:1-(-2*u+2)**2/2,S=W.SEA,C=W.CTRL,E=W.MOOR,b=W.boat;
