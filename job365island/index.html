@@ -653,6 +653,9 @@ dialog.intro .row{justify-content:center}
 @media(max-width:600px){.stage .lbl.office-sign{padding:5px 8px;font-size:13px}}
 
 @media(pointer:coarse){.stage,.stage .scene,.stage .scene canvas,.stage .lbl{touch-action:pan-y!important}}
+.stage.map-ready .scene,.stage.map-ready .scene canvas,.stage.map-ready .lbl{touch-action:none!important}
+.stage.map-ready canvas{cursor:grab}
+.stage.map-ready .scene.dragging canvas,.stage.map-ready .scene.dragging .lbl{cursor:grabbing!important}
 @media(max-width:600px){
  .panel :is(.region-results,.zone-results) .list{gap:10px}
  .panel :is(.region-results,.zone-results) .job{margin:0;padding:12px 13px 10px;border:1px solid light-dark(#dce5f0,#314762);border-radius:13px;background:light-dark(#fff,#152238)}
@@ -768,6 +771,9 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
 .arcade-menu b,.arcade-menu small{display:block}
 .arcade-menu small{color:#53677d}
 .arcade-menu button:hover,.arcade-menu button:focus-visible{border-color:#527fa9}
+.bento-ticket{display:grid;grid-template-columns:1fr auto;gap:7px 12px;padding:10px 12px;margin-bottom:8px;border:1px solid #cbd8e7;border-radius:12px;font-variant-numeric:tabular-nums}
+.bento-items{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85em}
+.bento-score{font-weight:700}
 .arcade-field{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.65;border-radius:14px;touch-action:none}
 .arcade-water{background:repeating-linear-gradient(167deg,#a8ddea 0 15px,#b9e6ed 17px 18px,#a8ddea 22px 33px)}
 .arcade-kitchen{background:linear-gradient(#fff2d8,#ead2a9)}
@@ -853,7 +859,7 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
  <div class="arcade-menu">
   <button data-game="ferry"><span aria-hidden="true">⛴️</span><span><b>下班渡輪</b><small>開船接三位島民，再靠岸</small></span></button>
   <button data-game="messages"><span aria-hidden="true">💬</span><span><b>下班前五分鐘</b><small>把訊息分成現在處理和明天再說</small></span></button>
-  <button data-game="bento"><span aria-hidden="true">🍱</span><span><b>便當平衡挑戰</b><small>移動托盤，接住三樣配菜</small></span></button>
+  <button data-game="bento"><span aria-hidden="true">🍱</span><span><b>便當平衡挑戰</b><small>接三張訂單，最後一盒要端穩</small></span></button>
   <button data-game="boss"><span aria-hidden="true">📦</span><span><b>老闆又來了</b><small>看準紙箱，敲一下</small></span></button>
  </div>
 </dialog>
@@ -1101,7 +1107,7 @@ const DAY={
 };
 const GO=[['ride','騎車或開車'],['transit','搭公車、捷運、火車'],['near','希望走路或騎腳踏車就到']];const FAR=()=>{const st=document.getElementById('stage'),a=st?st.clientWidth/Math.max(1,st.clientHeight):1,t=Math.tan(15*Math.PI/180);return Math.round(Math.min(165,Math.max(96,34/(t*a),27/t)))};
 const MOB=matchMedia('(max-width:900px)');
-const HINT=()=>MOB.matches?'左右拖曳轉小島、兩指縮放，上下滑看職缺':'拖曳旋轉、滾輪縮放，或點建築看職缺';
+const HINT=()=>MOB.matches?'單指拖曳移動地圖、兩指縮放':'拖曳移動地圖、滾輪縮放、右鍵拖曳旋轉';
 /* 手機：小島上半段會先捲走，剩下的部分固定在畫面上方；這段距離就是視差的範圍 */
 function parRange(){const st=document.getElementById('stage');return MOB.matches?Math.max(0,-parseFloat(getComputedStyle(st).top)||0):0}
 function parProgress(){const st=document.getElementById('stage'),r=parRange();if(!r)return{y:0,p:0,r};const y=Math.min(Math.max(-st.getBoundingClientRect().top,0),r);return{y,p:y/r,r}}
@@ -1497,13 +1503,15 @@ function initScene(){
  const sc=new T.Scene();sc.fog=new T.Fog(0xd4e4f0,210,420);
  const cam=new T.PerspectiveCamera(30,1,.1,400);cam.position.set(36,34,44);
  const ctl=new T.OrbitControls(cam,R.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.08,enablePan:false,minDistance:12,maxDistance:165,minPolarAngle:.45,maxPolarAngle:1.2,rotateSpeed:.6});ctl.target.set(0,1.5,0);
- ctl.addEventListener('start',()=>{W.goal=null;W.follow=false;W.lastIn=performance.now();ctl.autoRotate=false});ctl.autoRotateSpeed=.4;W.lastIn=performance.now()-3500;
+ ctl.addEventListener('start',()=>stopCamera());ctl.autoRotateSpeed=.4;W.lastIn=performance.now()-3500;
 
- // Mouse drag uses OrbitControls. The map owns zoom so labels and canvas behave alike.
+ // OrbitControls handles right-drag rotation. Map gestures share one surface.
  ctl.enableZoom=false;
  ctl.touches.ONE=-1;
  ctl.touches.TWO=-1;
- const offset=new T.Vector3(), spherical=new T.Spherical();
+ ctl.mouseButtons.LEFT=-1;
+ ctl.mouseButtons.RIGHT=T.MOUSE.ROTATE;
+ const offset=new T.Vector3();
  const stopCamera=()=>{W.manualView=true;W.goal=null;W.follow=false;W.lastIn=performance.now();ctl.autoRotate=false};
  const zoomTo=distance=>{
   stopCamera();
@@ -1533,27 +1541,41 @@ function initScene(){
  },{passive:false});
 
 
- // Capture touch pointers above the canvas controls. The browser owns vertical scrolling.
  const scene=document.getElementById('scene');
- const pointers=new Map();
+ st.classList.add('map-ready');
+ const pointers=new Map(),right=new T.Vector3(),forward=new T.Vector3(),shift=new T.Vector3();
  let drag=null,pinch=null,usedGesture=false;
- const spread=()=>{
-  const [first,second]=pointers.values();
-  return Math.hypot(first.x-second.x,first.y-second.y);
+ const measure=()=>{
+  const [a,b]=pointers.values();
+  return {span:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+ };
+ const pan=(dx,dy)=>{
+  stopCamera();
+  cam.updateMatrix();
+  right.setFromMatrixColumn(cam.matrix,0).normalize();
+  forward.copy(cam.position).sub(ctl.target);
+  const slope=Math.max(.35,Math.abs(forward.y)/forward.length());
+  forward.y=0;forward.normalize();
+  const scale=2*distance()*Math.tan(cam.fov*Math.PI/360)/(Math.max(1,st.clientHeight)*cam.zoom);
+  shift.copy(right).multiplyScalar(-dx*scale).addScaledVector(forward,-dy*scale/slope);
+  shift.add(ctl.target);
+  const radius=Math.hypot(shift.x,shift.z);
+  if(radius>58){shift.x*=58/radius;shift.z*=58/radius;}
+  shift.sub(ctl.target);
+  ctl.target.add(shift);cam.position.add(shift);
  };
  scene.addEventListener('pointerdown',event=>{
-  const labelDrag=event.pointerType==='mouse'&&event.button===0&&event.target.closest('.lbl');
-  if(event.pointerType!=='touch'&&!labelDrag)return;
+  if(event.button!==0||(pointers.size&&event.pointerType!=='touch'))return;
   const point={x:event.clientX,y:event.clientY};
   pointers.set(event.pointerId,point);
   if(pointers.size===1){
    usedGesture=false;
-   drag={id:event.pointerId,...point,rotating:false};
-   pinch=null;
+   drag={id:event.pointerId,...point,active:false};
   }else if(pointers.size===2){
    drag=null;
    usedGesture=true;
-   pinch={spread:spread(),distance:distance()};
+   pinch={...measure(),distance:distance()};
+   for(const id of pointers.keys())scene.setPointerCapture(id);
    stopCamera();
   }
  },true);
@@ -1561,35 +1583,34 @@ function initScene(){
   if(!pointers.has(event.pointerId))return;
   pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
   if(pointers.size===2&&pinch){
-   zoomTo(pinch.distance*pinch.spread/Math.max(1,spread()));
+   const next=measure();
+   zoomTo(pinch.distance*pinch.span/Math.max(1,next.span));
+   pan(next.x-pinch.x,next.y-pinch.y);
+   pinch.x=next.x;pinch.y=next.y;
    return;
   }
   if(pointers.size!==1||drag?.id!==event.pointerId)return;
   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-  if(!drag.rotating){
-   if(Math.abs(dy)>=8&&Math.abs(dy)>=Math.abs(dx)){drag=null;return;}
-   if(Math.abs(dx)<6||Math.abs(dx)<=Math.abs(dy))return;
-   drag.rotating=true;
+  if(!drag.active){
+   if(Math.hypot(dx,dy)<6)return;
+   drag.active=true;
    usedGesture=true;
    scene.setPointerCapture(event.pointerId);
+   scene.classList.add('dragging');
   }
-  stopCamera();
-  spherical.setFromVector3(offset.copy(cam.position).sub(ctl.target));
-  spherical.theta-=dx*2*Math.PI/Math.max(1,st.clientWidth);
-  cam.position.copy(ctl.target).add(offset.setFromSpherical(spherical));
-  ctl.update();
-  drag.x=event.clientX;
+  pan(dx,dy);
+  drag.x=event.clientX;drag.y=event.clientY;
  },true);
- const endTouch=event=>{
+ const endPointer=event=>{
   if(!pointers.delete(event.pointerId))return;
-  pinch=null;
-  drag=null;
-  if(event.type==='pointerup'&&usedGesture){
-   event.preventDefault();
-  }
+  pinch=null;drag=null;
+  if(pointers.size===1){
+   const [id,point]=pointers.entries().next().value;
+   drag={id,...point,active:true};
+  }else if(pointers.size===0)scene.classList.remove('dragging');
  };
- scene.addEventListener('pointerup',endTouch,true);
- scene.addEventListener('pointercancel',endTouch,true);
+ document.addEventListener('pointerup',endPointer,true);
+ document.addEventListener('pointercancel',endPointer,true);
  scene.addEventListener('click',event=>{
   if(!usedGesture||event.detail===0)return;
   usedGesture=false;
@@ -1839,10 +1860,9 @@ function initScene(){
  W.buildShips();
  // 點擊建築
  const ray=new T.Raycaster(),v2=new T.Vector2();let down=null;const consHit=()=>{const h=ray.intersectObjects(W.cons,true)[0];let o=h&&h.object;while(o&&!o.userData.cons)o=o.parent;return o?o.userData.cons:null};
- R.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')usedGesture=false;down=[e.clientX,e.clientY]});
- /* 手機上下滑時瀏覽器接手捲動，補一個 pointerup 讓轉動狀態結束 */
- R.domElement.addEventListener('pointercancel',e=>{down=null;R.domElement.ownerDocument.dispatchEvent(new PointerEvent('pointerup',{pointerId:e.pointerId,pointerType:e.pointerType,bubbles:true}))});
- R.domElement.addEventListener('pointerup',e=>{if((usedGesture&&e.pointerType==='touch')||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const ch=consHit();if(ch){W.chov=ch;setTimeout(()=>{if(W.chov==ch)W.chov=null},3000);openCons(ch);return}const h=ray.intersectObjects(W.groups,true)[0];if(!h){const wh=W.wkMeshes&&ray.intersectObjects(W.wkMeshes,false)[0];if(wh)walkerSay(wh.object.userData.wk);return}let o=h.object;while(o&&!o.userData.zone)o=o.parent;if(o){const zz=o.userData.zone;zz=='office'?openOffice():zz.startsWith('ship:')?openShip(zz.slice(5)):zz.startsWith('isle:')?openIsle(zz.slice(5)):openZone(zz,false,true)}});
+ R.domElement.addEventListener('pointerdown',e=>{down=e.button===0?[e.clientX,e.clientY]:null});
+ R.domElement.addEventListener('pointercancel',()=>{down=null});
+ R.domElement.addEventListener('pointerup',e=>{if(usedGesture||e.button!==0||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const ch=consHit();if(ch){W.chov=ch;setTimeout(()=>{if(W.chov==ch)W.chov=null},3000);openCons(ch);return}const h=ray.intersectObjects(W.groups,true)[0];if(!h){const wh=W.wkMeshes&&ray.intersectObjects(W.wkMeshes,false)[0];if(wh)walkerSay(wh.object.userData.wk);return}let o=h.object;while(o&&!o.userData.zone)o=o.parent;if(o){const zz=o.userData.zone;zz=='office'?openOffice():zz.startsWith('ship:')?openShip(zz.slice(5)):zz.startsWith('isle:')?openIsle(zz.slice(5)):openZone(zz,false,true)}});
  /* 滑鼠移到建築上：整區浮起來、名牌變橘色 */
  R.domElement.addEventListener('pointermove',e=>{W.lastIn=performance.now();if(e.pointerType!='mouse'||e.buttons)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);W.chov=consHit();if(W.chov){W.hov=null;R.domElement.style.cursor='pointer';return}const h=ray.intersectObjects(W.groups,true)[0];let o=h&&h.object;while(o&&!o.userData.zone)o=o.parent;const id=o?o.userData.zone:null;W.hov=id&&W.zg[id]?id:null;R.domElement.style.cursor=id?'pointer':''});
  R.domElement.addEventListener('pointerleave',()=>{W.hov=null;W.chov=null;R.domElement.style.cursor=''});
@@ -2495,7 +2515,7 @@ function playArcade(game){
  const instructions={
   ferry:'點水面或按方向鍵開船，沿途接三位島民，再停進碼頭。',
   messages:'往左滑「明天再說」，往右滑「現在處理」。按鈕也能操作。',
-  bento:'開始後左右移動托盤，接住雞腿、滷蛋和青菜。漏接會再掉一次。'
+  bento:'左右移動托盤，照訂單接菜。每局三張訂單，約一分鐘。'
  }[game];
  dialog.innerHTML=`<form method="dialog"><button class="ix" aria-label="關閉遊戲">×</button></form><h2 id="arcade-play-title">${title}</h2><p class="game-intro">${instructions}</p><div class="arcade-body"></div><p class="break-note" role="status"></p><div class="game-actions"><button class="btn ghost arcade-back" type="button">其他遊戲</button><button class="btn ghost arcade-replay" type="button" hidden>再玩一次</button></div>`;
  const body=dialog.querySelector('.arcade-body'),status=dialog.querySelector('[role=status]'),replay=dialog.querySelector('.arcade-replay');
@@ -2570,22 +2590,87 @@ function playArcade(game){
    if(picked===3&&Math.hypot(x-84,y-15)<10){done=true;complete('最後一位島民說：「等等，我電腦好像沒關。」');}
   };
  }else{
-  const food=['🍗','🥚','🥦'], falling=piece(food[0],'arcade-food');
-  let started=false, caught=0, fallY=0, foodX=27;
-  const next=()=>{fallY=8;foodX=[27,72,45][caught];falling.textContent=food[caught];at(falling,foodX,fallY)};
+  const food={'🍗':'雞腿','🥚':'滷蛋','🥦':'青菜','🍅':'番茄','🌶️':'辣椒','🍋':'檸檬'};
+  const orders=[
+   {items:['🍗','🥚','🥦'],extra:[],drops:5,tip:'先練接菜。看上方訂單，接齊三樣配菜。'},
+   {items:['🍗','🍅','🥦'],extra:['🌶️','🍋'],drops:6,tip:'客人沒點辣椒和檸檬，記得讓開。'},
+   {items:['🥚','🍅','🥦'],extra:['🌶️','🍋'],drops:7,tip:'慢慢移動托盤。甩太快，已接到的配菜會滑出去。'}
+  ];
+  const falling=piece('','arcade-food');
+  const ticket=document.createElement('div');ticket.className='bento-ticket';field.before(ticket);
   const start=body.querySelector('.arcade-start');
-  start.onclick=()=>{started=true;start.hidden=true;falling.hidden=false;next();status.textContent='已接 0 / 3 樣配菜'};
-  falling.hidden=true;y=goalY=87;
+  const caught=[];
+  let round=0,drops=0,points=0,streak=0,packed=0,elapsed=0,rest=0,tilt=0;
+  let previousX=x,foodX=0,item='',started=false,delivered=false;
+  const paint=()=>{
+   const order=orders[round];
+   ticket.innerHTML=`<strong>訂單 ${round+1} / 3</strong><span class="bento-score">${points} 分</span><div class="bento-items">${order.items.map(key=>`<span>${key} ${food[key]}${caught.includes(key)?' ✓':''}</span>`).join('')}</div>`;
+  };
+  const next=()=>{
+   const order=orders[round],needed=order.items.filter(key=>!caught.includes(key));
+   item=order.extra.length&&drops%3===1?order.extra[drops%2]:needed[0]||order.items[drops%3];
+   foodX=[25,66,42,79,19,54,34][(drops+round*2)%7];
+   falling.textContent=item;falling.hidden=false;elapsed=0;at(falling,foodX,8);
+  };
+  const beginOrder=()=>{
+   drops=0;caught.length=0;tilt=0;delivered=false;
+   status.textContent=orders[round].tip;paint();next();
+  };
+  const finishOrder=()=>{
+   falling.hidden=true;
+   if(!delivered){streak=0;status.textContent='這盒還缺配菜，下一盒再試。';}
+   rest=2;
+  };
+  const finishGame=()=>{
+   done=true;
+   const key='job365-bento-best';
+   let best=points;
+   try{best=Math.max(points,Number(localStorage.getItem(key))||0);localStorage.setItem(key,String(best));}catch{}
+   complete(`送出 ${packed} / 3 盒｜本局 ${points} 分・最高 ${best} 分`);
+  };
+  start.onclick=()=>{started=true;start.hidden=true;beginOrder();body.querySelector('[data-d]').focus()};
+  status.textContent='準備好了就開張。';
+  falling.hidden=true;y=goalY=87;paint();
   update=dt=>{
+   const speed=dt>0?Math.abs(x-previousX)/dt:0;previousX=x;
    if(!started)return;
-   fallY+=dt*44;at(falling,foodX,fallY);
-   if(fallY<84)return;
-   if(Math.abs(x-foodX)<15){
-    caught++;
-    if(caught===3){done=true;falling.hidden=true;complete('便當裝好了！今天也要記得吃飯。');return}
-    status.textContent=`已接 ${caught} / 3 樣配菜`;
-   }else status.textContent='漏接了，這樣配菜再來一次。';
-   next();
+   if(rest>0){
+    rest=Math.max(0,rest-dt);
+    if(!rest){if(round===2)finishGame();else{round++;beginOrder();}}
+    return;
+   }
+   if(round===2&&!delivered){
+    tilt=clamp(tilt+dt*(speed>115?4.5:-2),0,1);
+    if(tilt===1&&caught.length){
+     status.textContent=food[caught.pop()]+'滑出去了，下一個慢慢接。';
+     tilt=0;paint();
+    }
+   }
+   elapsed+=dt;
+   if(!falling.hidden){
+    at(falling,foodX,8+76*Math.min(elapsed/3.25,1));
+    if(elapsed>=3.25){
+     falling.hidden=true;
+     if(!delivered&&Math.abs(x-foodX)<13){
+      if(!orders[round].items.includes(item)){
+       points=Math.max(0,points-5);status.textContent='客人沒點'+food[item]+'，扣 5 分。';
+      }else if(!caught.includes(item)){
+       caught.push(item);points+=10;status.textContent='接到'+food[item]+'！';
+       if(caught.length===3){
+        delivered=true;packed++;streak++;
+        const bonus=20+10*(streak-1);
+        points+=bonus;playFlipSound(0,false,'pack');
+        status.textContent=streak>1?`便當裝好了！連續送對 ${streak} 盒，加 ${bonus} 分。`:'便當裝好了！加 20 分。';
+       }
+      }
+      paint();
+     }else if(!delivered&&orders[round].items.includes(item)){status.textContent='漏接'+food[item]+'，下次還會再來。';}
+    }
+   }
+   if(elapsed>=3.6){
+    if(++drops===orders[round].drops||delivered)finishOrder();
+    else next();
+   }
   };
  }
  const loop=time=>{
@@ -2838,8 +2923,9 @@ function gdUpd(){
  const zone=MOB.matches&&top?.k.startsWith('z:')&&P.querySelector('.zone-results');
  if(at&&!W.gdS){const r=P.querySelector('.regs');if(r&&r.getBoundingClientRect().top+56<innerHeight)W.gdS=1}
  const showZone=zone&&zone.getBoundingClientRect().top>innerHeight-48;
- const on=!!((at&&!W.gdS)||showZone);
- g.querySelector('span').textContent=showZone?'看這區職缺':'選地區找正職';
+ const panelBelow=MOB.matches&&st.classList.contains('map-ready')&&P.getBoundingClientRect().top>innerHeight-48;
+ const on=!!((at&&!W.gdS)||showZone||panelBelow);
+ g.querySelector('span').textContent=showZone?'看這區職缺':at?'選地區找正職':'往下看職缺';
  g.hidden=!on;st.classList.toggle('gdv',on);
  if(st.classList.contains('st0')!==!!at){st.classList.toggle('st0',!!at);if(!at){W.hS=0;setHint()}}
 }
@@ -2941,9 +3027,10 @@ function wireIslandAudio(){
  const observer=new MutationObserver(syncVolume);
  dialogs.forEach(dialog=>{if(dialog)observer.observe(dialog,{attributes:true,attributeFilter:['open']})});
  document.addEventListener('visibilitychange',syncVolume);
- return (cardIndex,allRevealed)=>{
+ return (cardIndex,allRevealed,cue)=>{
   if(!enabled||audio?.state!=='running'||document.hidden)return;
   const time=audio.currentTime;
+  if(cue==='pack'){tone(60,time,.13,.038,'triangle');tone(79,time+.075,.18,.022);return;}
   const swish=audio.createBufferSource(),filter=audio.createBiquadFilter(),level=audio.createGain();
   swish.buffer=flipBuffer;filter.type='bandpass';filter.frequency.value=1500;filter.Q.value=.7;
   level.gain.setValueAtTime(.0001,time);
