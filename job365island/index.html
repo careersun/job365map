@@ -438,6 +438,26 @@ dialog.intro .row{justify-content:center}
 #qz { background:light-dark(rgba(255,255,255,.78),rgba(16,30,58,.72));color:light-dark(#1b5196,#eef3fb); }
 @media (min-width:901px) { .nb { position:relative; top:auto; } }
 @media (max-width:360px) { .region-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Keep the job list readable alongside the map at every width. */
+.region-results h2,.zone-results h2{margin:4px 0 8px}
+.zone-results .list{max-height:none;overflow:visible}
+.zone-results .zone-life{border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+.zone-life>summary,.region-zones>summary{min-height:44px;padding:11px 0;cursor:pointer;color:var(--blue2);font-weight:700}
+.region-zones{margin-top:12px;border-top:1px solid var(--line)}
+.region-zones .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.region-zones button{min-height:44px}
+.zone-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0}
+.zone-tools .back{margin:0}
+.results-map{display:none}
+.lbl.dim:not(.on):not(:focus-visible):not(.hov){opacity:.24}
+.lbl.reg:not(.on){outline:1px solid #6d99cb}
+.lbl:focus-visible,.results-map:focus-visible{outline:3px solid #4778b8;outline-offset:3px}
+@media(max-width:900px){
+ :root:has(.region-results,.zone-results){--keep:clamp(145px,30svh,240px)}
+ .results-map{display:inline-flex;min-height:44px;align-items:center}
+ .region-filters label,.region-filters select{font-size:1rem}
+}
 </style>
 </head>
 <body>
@@ -1283,7 +1303,7 @@ function initScene(){
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,clock=new T.Clock(),tmp=new T.Vector3();
  (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime,kk=1-Math.pow(.02,dt);
   if(!calm){W.waves.forEach((r,i)=>{const k=(t*.25+i/3)%1;r.scale.setScalar(1+k*.12);r.material.opacity=.55*(1-k)*(1-.65*W.nk)});W.npcs.forEach(n=>n.position.y=G+Math.abs(Math.sin(t*2.2+n.userData.ph))*.08);W.clouds.forEach((c,i)=>c.position.x+=Math.sin(t*.1+i)*.004);if(W.smoke)W.smoke.forEach((s,i)=>{const k=(t*.3+i/3)%1;s.position.y=G+4.6+k*3;s.scale.setScalar(.6+k*.9);s.material.opacity=.85*(1-k)});if(W.flag)W.flag.rotation.y=Math.sin(t*3)*.25;W.boat.position.y=-.35+Math.sin(t*1.3)*.08;W.boat.rotation.z=Math.sin(t*1.1)*.04;W.ships.forEach(s=>s.g.position.y=-.45+Math.sin(t*1.1+s.g.userData.ph*3)*.06)}
-  for(const id in W.rings){const r=W.rings[id],ud=r.userData,hit=ud.hit,rg=ud.reg,lit=hit||ud.beamReg,bm=ud.beam,zg=W.zg[id],col=hit?1:rg?2:0;if(ud.col!==col){ud.col=col;r.material.color.set(col==2?RINGB:0xffa62b);if(col)bm.material.map=col==2?beamB:beamTex}r.material.opacity=lit?.55+.3*Math.sin(t*3):rg?.4:W.hov==id?.32:0;bm.material.opacity+=((lit?.8+(calm?0:.2*Math.sin(t*2)):0)-bm.material.opacity)*Math.min(1,dt*4);bm.visible=bm.material.opacity>.01;
+  for(const id in W.rings){const r=W.rings[id],ud=r.userData,hit=ud.hit,rg=ud.reg,lit=hit||ud.beamReg,bm=ud.beam,zg=W.zg[id],col=hit?1:rg?2:0;if(ud.col!==col){ud.col=col;r.material.color.set(col==2?RINGB:0xffa62b);if(col)bm.material.map=col==2?beamB:beamTex}r.material.opacity=lit?(calm?.48:hit?.52+.14*Math.sin(t*3):.48):rg?.4:W.hov==id?.32:0;bm.material.opacity+=((lit?(hit?.72:(!calm?.32:.25)):0)-bm.material.opacity)*Math.min(1,dt*4);bm.visible=bm.material.opacity>.01;
    const on=W.hov==id||W.lbl[id].classList.contains('on'),ty=(on?.35:0)+(hit&&!calm?Math.abs(Math.sin(t*2.4+zg.userData.ph))*.18:0);zg.position.y+=(ty-zg.position.y)*Math.min(1,dt*8);W.lbl[id].classList.toggle('hov',W.hov==id)}
   const nt=W.night?1:0;if(Math.abs(W.nk-nt)>.001||W.nk0!==W.nk){W.nk=calm?nt:W.nk+(nt-W.nk)*Math.min(1,dt*2.2);if(Math.abs(W.nk-nt)<.003)W.nk=nt;W.nk0=W.nk;const q=W.nk;
    W.hemi.intensity=.66-.4*q;W.sun.intensity=.86-.64*q;W.sun.color.copy(DAYC.sun).lerp(NIGHTC.sun,q);W.seaM.color.copy(DAYC.sea).lerp(NIGHTC.sea,q);W.shM.color.copy(DAYC.sh).lerp(NIGHTC.sh,q);sc.fog.color.copy(DAYC.fog).lerp(NIGHTC.fog,q);
@@ -1296,10 +1316,10 @@ function initScene(){
    if(d<=s){p.copy(q);if(++m.i>=m.pts.length){if(c){c.position.y=0;swing(c.userData.L,0)}W.mv.splice(W.mv.indexOf(m),1);if(m.done)m.done()}}else{p.x+=dx/d*s;p.y+=dy/d*s;p.z+=dz/d*s}}
   if(W.follow){const fo=W.arr||W.me.parent!==sc?W.boat.position:W.me.position;W.goal={t:new T.Vector3(fo.x,1,fo.z),d:W.arr?32:22}}
   if(W.to){W.walkT=Math.min(1,(W.walkT||0)+dt*.9);const k=W.walkT<.5?2*W.walkT*W.walkT:1-(-2*W.walkT+2)**2/2;W.me.position.lerpVectors(W.from,W.to,k);W.me.position.y=G+(calm?0:Math.abs(Math.sin(W.walkT*Math.PI*5))*.35);if(W.walkT>=1){W.from=W.to.clone();W.to=null;meet()}}
-  if(W.goal){ctl.target.lerp(W.goal.t,kk);tmp.copy(cam.position).sub(ctl.target);tmp.setLength(tmp.length()+(W.goal.d-tmp.length())*kk);cam.position.copy(ctl.target).add(tmp);if(ctl.target.distanceTo(W.goal.t)<.05&&Math.abs(tmp.length()-W.goal.d)<.1)W.goal=null}
+  if(W.goal){const blend=W.goal.quick?1-Math.pow(.001,dt):kk;ctl.target.lerp(W.goal.t,blend);tmp.copy(cam.position).sub(ctl.target);tmp.setLength(tmp.length()+(W.goal.d-tmp.length())*blend);cam.position.copy(ctl.target).add(tmp);if(ctl.target.distanceTo(W.goal.t)<.05&&Math.abs(tmp.length()-W.goal.d)<.1)W.goal=null}
   const par=parProgress(),sceneEl=document.getElementById('scene');sceneEl.style.transform=par.y?`translate3d(0,${(par.y*.5).toFixed(1)}px,0)`:'';
   const zm=1-.22*par.p,vo=Math.round(34*par.p);if(Math.abs(cam.zoom-zm)>.001||W.vo!==vo){cam.zoom=zm;W.vo=vo;const sw=st.clientWidth,sh=st.clientHeight;if(vo)cam.setViewOffset(sw,sh,0,-vo,sw,sh);else cam.clearViewOffset();cam.updateProjectionMatrix()}
-  ctl.autoRotate=!calm&&step==-1&&!W.goal&&!W.arr&&!W.hov&&performance.now()-W.lastIn>6000;
+  ctl.autoRotate=!calm&&!P.firstElementChild?.matches('.region-results,.zone-results')&&step==-1&&!W.goal&&!W.arr&&!W.hov&&performance.now()-W.lastIn>6000;
   animIsland(t,dt,calm);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);if(!W.shown){W.shown=1;hideLoad()}
   const w=st.clientWidth,h=st.clientHeight,L=[];for(const id in W.lbl){const dd=W.anchor[id].distanceTo(cam.position);tmp.copy(W.anchor[id]).project(cam);const el=W.lbl[id],X=(tmp.x*.5+.5)*w;L.push({el,x:X,px:X,y:(-tmp.y*.5+.5)*h,z:tmp.z,dd,bw:el.offsetWidth,bh:el.offsetHeight})}
   /* v20：離鏡頭越遠的名牌縮得越小（最多小20%），拉出前後距離感 */{const V=L.filter(o=>o.z<=1).map(o=>o.dd),a=Math.min(...V),b=Math.max(...V);L.forEach(o=>o.sc=V.length?1.04-.2*Math.min(1,Math.max(0,(o.dd-a)/Math.max(8,b-a))):1)}
@@ -1546,7 +1566,7 @@ function chibi(o){
  return g;
 }
 function redrawMe(){if(!W.ok)return;W.me.clear();W.me.add(spriteFig(meFig(ME),2.3));if(W.sail)W.sail.material.color.set(ME.shirt).convertSRGBToLinear()}
-function focusOn(x,y,z,d){if(!W.ok)return;if(!W.snap&&!W.camMark)W.camMark=camNow();W.goal={t:new W.T.Vector3(x,y,z),d};if(W.snap||RDM())camJump()}
+function focusOn(x,y,z,d,quick=false){if(!W.ok)return;if(!W.snap&&!W.camMark)W.camMark=camNow();W.goal={t:new W.T.Vector3(x,y,z),d,quick};if(W.snap||RDM())camJump()}
 function overview(){focusOn(-2.4,1.5,1.9,FAR())}
 /* 你的船開進碼頭：船靠岸 → 走上碼頭 → 專員迎接 */
 function mv(o,pts,sp,done){W.mv=W.mv.filter(m=>m.o!==o);W.mv.push({o,pts:pts.map(a=>new W.T.Vector3(a[0],a[1],a[2])),i:0,sp,done})}
@@ -1595,6 +1615,15 @@ function renderStart(){
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;
 }
 /* 介紹小視窗：只在按「認識我們」時打開（v19 起打開頁面不再自動跳出）；服務流程放在日玖國際那一頁 */
+function resultsMapButton(){
+ return '<button type="button" class="btn ghost results-map">回看地圖</button>';
+}
+function wireResultsMap(){
+ const button=P.querySelector('.results-map');
+ button.onclick=()=>{
+   document.querySelector('main').scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
+ };
+}
 function openRegion(region, filters = {}) {
  step = -1;
  if (ans.reg !== region) ans = {reg: region};
@@ -1602,9 +1631,14 @@ function openRegion(region, filters = {}) {
  clearOn();
  if (!W.live && !NAVR) overview();
  const jobs = JOBS.filter(j => j.reg === region);
+ const zoneCounts = new Map();
+ for (const job of jobs) zoneCounts.set(job.zone,(zoneCounts.get(job.zone)||0)+1);
+ const zoneLinks = ZONES.filter(z=>zoneCounts.has(z.id)).map(z=>`<button type="button" data-zone="${esc(z.id)}">${esc(z.name)} · ${zoneCounts.get(z.id)}</button>`).join('');
  const choices = key => [...new Set(jobs.map(j => j[key]).filter(Boolean))];
  const select = (key, label, options) => `<label>${label}<select name="${key}"><option value="">不限</option>${options.map(([value, name]) => `<option value="${esc(value)}" ${filters[key] === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
- P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="btn ghost" id="region-match" type="button">幫我配對</button></div><div class="region-filters">${select('shift','班別',choices('shift').map(v => [v,v]))}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div><div class="list" id="region-jobs"></div></section>`;
+ P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="btn ghost" id="region-match" type="button">幫我配對</button>${resultsMapButton()}</div><div class="region-filters">${select('shift','班別',choices('shift').map(v => [v,v]))}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div>${zoneLinks?`<details class="region-zones"><summary>按園區瀏覽</summary><div class="chips">${zoneLinks}</div></details>`:''}<div class="list" id="region-jobs"></div></section>`;
+ wireResultsMap();
+ P.querySelectorAll('[data-zone]').forEach(button=>button.onclick=()=>openZone(button.dataset.zone));
  const controls = [...P.querySelectorAll('.region-filters select')];
  const apply = () => {
    for (const control of controls) filters[control.name] = control.value;
@@ -1699,15 +1733,15 @@ function renderReveal(R,rk){const top=R.slice(0,3);
  const flip=c=>{if(c.classList.contains('on'))return;const m0=getComputedStyle(c).transform;if(m0&&m0!='none')c.style.setProperty('--f0',m0);c.classList.add('on');c.setAttribute('aria-label','已翻開');flipFx(c);if(P.querySelectorAll('.fc.on').length==top.length){setTimeout(confetti,RDM()?0:1200);P.querySelector('#allr').hidden=false;P.querySelector('#skipr').hidden=true}};
  P.querySelectorAll('.fc').forEach(c=>{c.onclick=()=>flip(c);c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();flip(c)}}});
  P.querySelector('#skipr').onclick=P.querySelector('#allr').onclick=go;toPanel()}
-function backBtn(){return`<button class="back" id="bk">← ${step>=Q.length?'回到配對結果':'回到開頭'}</button>`}
-function wireBack(){P.querySelector('#bk').onclick=()=>{clearOn();step>=Q.length?navTo('result',renderResult):navTo('start',renderStart)}}
+function backBtn(){return`<button class="back" id="bk">← ${step>=Q.length?'回到配對結果':NAV.some(e=>e.k==='region:'+ans.reg)?'回到地區職缺':'回到開頭'}</button>`}
+function wireBack(){P.querySelector('#bk').onclick=()=>{clearOn();step>=Q.length?navTo('result',renderResult):NAV.some(e=>e.k==='region:'+ans.reg)?navTo('region:'+ans.reg,()=>NAV[NAV.length-1].r()):navTo('start',renderStart)}}
 function openZone(id,soft){
- const o=ZONES.find(z=>z.id==id);if(!o)return;W.pz=id;if(!soft&&!W.live){stamp(id);walk(id);setOn(id);focusOn(o.x,2,o.z,30)}
+ const o=ZONES.find(z=>z.id==id);if(!o)return;W.pz=id;if(!soft&&!W.live){stamp(id);walk(id);setOn(id);focusOn(o.x,2,o.z,30,true)}
  const inF=j=>!isleNow()||isleNow().regs.includes(j.reg),done=step>=Q.length,all=done?results().filter(x=>x.j.zone==id&&inF(x.j)):JOBS.filter(j=>j.zone==id&&inF(j)).map(j=>({j,r:null}));
  const nn=all.filter(x=>nightJob(x.j)).length;if(W.night&&nn)all.sort((a,b)=>nightJob(b.j)-nightJob(a.j));
  const ntx=W.night?(nn?`晚上會亮燈，是因為這裡有${nn}個夜班職缺，已經排在最前面。`:'這一區沒有夜班職缺，所以晚上沒有亮燈。'):'';
- P.innerHTML=`${backBtn()}<h2>${o.name}</h2><p class="lead" style="margin:0">${o.desc}。${done?`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個符合你的條件。`:`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個職缺。`}${ntx}</p>${consBlock(id)}${picks(all)}<div class="lab">這區的小日常</div><div class="bub" style="margin-top:0"><span id="say">${esc(DAY[id][0])}</span><button id="more" type="button">再聊一句</button></div><p class="visit">${VISITED.size==ZONES.length?`${ZONES.length}區的島民都聊過了`:`已經和<b>${VISITED.size}</b>區的島民聊過，還有${ZONES.length-VISITED.size}區沒去`}</p><div class="list">${all.length?all.map(x=>card(x.j,x.r)).join(''):'<p class="empty">這一區目前沒有符合你條件的職缺，可以去其他亮起來的區看看。</p>'}</div>${done?'':'<div class="row"><button class="btn" id="go">想知道哪些最適合我？開始配對</button></div>'}`;
- wireBack();const g=P.querySelector('#go');if(g)g.onclick=renderAvatar;
+ P.innerHTML=`<section class="zone-results"><span class="region-kicker">${isleNow()?esc(isleNow().sub):"全島職缺"}</span><h2>${o.name}</h2><p class="lead" style="margin:0">${o.desc}。${done?`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個符合你的條件。`:`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個職缺。`}${ntx}</p><div class="zone-tools">${backBtn()}${resultsMapButton()}</div><div class="list">${all.length?all.map(x=>card(x.j,x.r)).join(''):'<p class="empty">這一區目前沒有符合你條件的職缺，可以去其他亮起來的區看看。</p>'}</div>${done?'':'<div class="row"><button class="btn" id="go">想知道哪些最適合我？開始配對</button></div>'}<details class="zone-life"><summary>認識顧問與園區日常</summary>${consBlock(id)}${picks(all)}<div class="lab">這區的小日常</div><div class="bub" style="margin-top:0"><span id="say">${esc(DAY[id][0])}</span><button id="more" type="button">再聊一句</button></div><p class="visit">${VISITED.size==ZONES.length?`${ZONES.length}區的島民都聊過了`:`已經和<b>${VISITED.size}</b>區的島民聊過，還有${ZONES.length-VISITED.size}區沒去`}</p></details></section>`;
+ wireResultsMap();wireBack();const g=P.querySelector('#go');if(g)g.onclick=renderAvatar;
  let di=0;P.querySelector('#more').onclick=e=>{di=(di+1)%DAY[id].length;P.querySelector('#say').textContent=DAY[id][di];e.target.textContent=di==DAY[id].length-1?'從頭再聽一次':'再聊一句'};
  if(!soft&&!W.live&&innerWidth<900)P.scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
 }
