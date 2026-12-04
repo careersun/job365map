@@ -2857,11 +2857,17 @@ function wireIslandAudio(){
   level.gain.exponentialRampToValueAtTime(.0001,time+.095);
   swish.connect(filter);filter.connect(level);level.connect(master);swish.start(time);
   if(allRevealed){
-   [76,79,84,88].forEach((pitch,i)=>{
-    const onset=time+.10+i*.073;
-    tone(pitch,onset,.40,.035);
-    tone(pitch+12,onset,.19,.009);
+   // A short arpeggio resolves into a warm chord with a glassy tail.
+   const start=time+.085;
+   [72,76,79,84,88].forEach((pitch,i)=>{
+    const onset=start+i*.061;
+    tone(pitch,onset,.34,.029);
+    tone(pitch+12,onset,.16,.0055);
    });
+   const resolve=start+.31;
+   tone(48,resolve,.49,.019,'triangle');
+   [60,64,67,71].forEach((pitch,i)=>tone(pitch,resolve+i*.011,.60-i*.035,.013));
+   [91,95,96].forEach((pitch,i)=>tone(pitch,resolve+.095+i*.063,.28-i*.027,.009-i*.0018));
   }else tone([76,79,81][cardIndex]||76,time+.06,.19,.029);
  };
 }
