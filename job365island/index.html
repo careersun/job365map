@@ -2517,9 +2517,10 @@ function renderReveal(R,rk){
    tile.setAttribute('aria-label','已翻開：'+top[i].j.title);
    tile.setAttribute('aria-disabled','true');
    actions.hidden=false;
-   playFlipSound(i);
+   const allRevealed=P.querySelectorAll('.fc.on').length===top.length;
+   playFlipSound(i,allRevealed);
    flipFx(tile);
-   if(P.querySelectorAll('.fc.on').length===top.length){
+   if(allRevealed){
     if(!RDM())setTimeout(()=>{if(tile.isConnected)confetti()},500);
     const compare=P.querySelector('#reveal-compare');
     if(compare)compare.hidden=false;
@@ -2784,7 +2785,7 @@ function wireIslandAudio(){
  const observer=new MutationObserver(syncVolume);
  dialogs.forEach(dialog=>{if(dialog)observer.observe(dialog,{attributes:true,attributeFilter:['open']})});
  document.addEventListener('visibilitychange',syncVolume);
- return cardIndex=>{
+ return (cardIndex,allRevealed)=>{
   if(!enabled||audio?.state!=='running'||document.hidden)return;
   const time=audio.currentTime;
   const swish=audio.createBufferSource(),filter=audio.createBiquadFilter(),level=audio.createGain();
@@ -2793,7 +2794,13 @@ function wireIslandAudio(){
   level.gain.exponentialRampToValueAtTime(.1,time+.022);
   level.gain.exponentialRampToValueAtTime(.0001,time+.095);
   swish.connect(filter);filter.connect(level);level.connect(master);swish.start(time);
-  tone([76,79,81][cardIndex]||76,time+.06,.19,.029);
+  if(allRevealed){
+   [76,79,84,88].forEach((pitch,i)=>{
+    const onset=time+.10+i*.073;
+    tone(pitch,onset,.40,.035);
+    tone(pitch+12,onset,.19,.009);
+   });
+  }else tone([76,79,81][cardIndex]||76,time+.06,.19,.029);
  };
 }
 const playFlipSound=wireIslandAudio();
