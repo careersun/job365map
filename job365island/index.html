@@ -762,6 +762,23 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
 .home-quiz{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;margin:0;color:var(--mute);font-size:.875rem}
 .panel .home-extras .home-game{margin-top:8px}
 @media(max-width:600px){.home-context .lnk,.home-quiz .lnk{min-height:44px}}
+
+.arcade-menu{display:grid;gap:8px;margin-top:14px}
+.arcade-menu button{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:10px;padding:10px 12px;border:1px solid #cfdae7;border-radius:12px;background:#f8fbfe;color:#20364d;font:inherit;text-align:start}
+.arcade-menu b,.arcade-menu small{display:block}
+.arcade-menu small{color:#53677d}
+.arcade-menu button:hover,.arcade-menu button:focus-visible{border-color:#527fa9}
+.arcade-field{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.65;border-radius:14px;touch-action:none}
+.arcade-water{background:repeating-linear-gradient(167deg,#a8ddea 0 15px,#b9e6ed 17px 18px,#a8ddea 22px 33px)}
+.arcade-kitchen{background:linear-gradient(#fff2d8,#ead2a9)}
+.arcade-piece{position:absolute;transform:translate(-50%,-50%);font-size:1.55rem;pointer-events:none}
+.arcade-boat,.arcade-tray{z-index:2;font-size:2rem;filter:drop-shadow(0 2px 2px #30404d55)}
+.arcade-boat::after{content:"";position:absolute;inset:54% -6px -4px;border-bottom:2px solid #fff9;border-radius:50%}
+.arcade-dock{background:#f5dfb8;border-radius:8px;padding:2px 7px}
+.arcade-directions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.arcade-directions button{min-height:44px;padding:0 9px;border:1px solid #cfdae7;border-radius:8px;background:#fff;color:#204c75;font:inherit;font-size:.84rem}
+.message-card{display:grid;gap:4px;align-content:center;text-align:center;min-height:110px;background:#edf4fc;border-radius:12px;padding:12px;touch-action:pan-y;user-select:none}
+.message-card small{color:#53677d}
 </style>
 </head>
 <body>
@@ -788,6 +805,17 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
   <button class="nb nf" id="nf" type="button" hidden><span>下一步</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </main>
 <dialog class="intro" id="intro" aria-labelledby="introH"></dialog>
+<dialog class="intro island-break" id="arcade-menu" aria-labelledby="arcade-title">
+ <form method="dialog"><button class="ix" aria-label="關閉小遊戲選單">×</button></form>
+ <h2 id="arcade-title">島上小遊戲</h2>
+ <div class="arcade-menu">
+  <button data-game="ferry"><span aria-hidden="true">⛴️</span><span><b>下班渡輪</b><small>開船接三位島民，再靠岸</small></span></button>
+  <button data-game="messages"><span aria-hidden="true">💬</span><span><b>下班前五分鐘</b><small>把訊息分成現在處理和明天再說</small></span></button>
+  <button data-game="bento"><span aria-hidden="true">🍱</span><span><b>便當平衡挑戰</b><small>移動托盤，接住三樣配菜</small></span></button>
+  <button data-game="boss"><span aria-hidden="true">📦</span><span><b>老闆又來了</b><small>看準紙箱，敲一下</small></span></button>
+ </div>
+</dialog>
+<dialog class="intro island-break" id="arcade-play" aria-labelledby="arcade-play-title"></dialog>
 <dialog class="intro island-break" id="island-break" aria-labelledby="break-title">
  <form method="dialog"><button class="ix" aria-label="關閉小遊戲" autofocus>×</button></form>
  <h2 id="break-title">老闆又來了</h2>
@@ -804,7 +832,7 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
   <button type="button"><span class="game-crate" aria-hidden="true"></span></button>
  </div>
  <p class="break-note" role="status"></p>
- <div class="game-actions"><form method="dialog"><button class="btn ghost">回到職缺島</button></form><button class="btn ghost" id="game-replay" type="button" hidden>再玩一次</button></div>
+ <div class="game-actions"><form method="dialog"><button class="btn ghost">回到職缺島</button></form><button class="btn ghost" id="boss-back" type="button">其他遊戲</button><button class="btn ghost" id="game-replay" type="button" hidden>再玩一次</button></div>
 </dialog>
 <button class="bag" id="bag" type="button"></button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1444,7 +1472,7 @@ function initScene(){
  const distance=()=>cam.position.distanceTo(ctl.target);
  const tools=document.getElementById('map-controls');
  tools.hidden=false;
- document.getElementById('map-game').onclick=openIslandBreak;
+ document.getElementById('map-game').onclick=openArcade;
  document.getElementById('map-in').onclick=()=>zoomTo(distance()*.8);
  document.getElementById('map-out').onclick=()=>zoomTo(distance()/ .8);
  document.getElementById('map-reset').onclick=()=>{
@@ -2102,7 +2130,7 @@ function jobHours(hours){
 function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="job-facts"><span class="pay">${esc(j.salary)}</span><span>${esc(j.city)}</span><span>${esc(j.shift||({day:'日班',night:'夜班',eve:'晚班',rot:'中班／輪班'}[j.sh]||''))}</span><span>${esc(jobHours(j.hours))}</span><span>${esc(j.rest)}</span></div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>${esc(j.ind)}${j.ind?'・':''}職缺編號 ${esc(j.id)}</div><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'職缺未註明，可先問顧問')}</div><div class="job-actions">${/^J\d+$/.test(j.id)?`<a class="job-action job-action-detail" href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener"><span>看完整職缺</span><span aria-hidden="true">↗</span></a>`:''}<div class="job-contact"><button type="button" class="job-action copy-job" data-job="${esc(k)}">複製詢問內容</button><a class="job-action job-action-line" href="https://lin.ee/oX4esly">用 LINE 詢問</a></div><small class="copy-status" role="status"></small></div></details></article>`}
 function renderStart(){
  step=-1;ans={};W.regionBrowse=null;setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
- P.innerHTML=`<div class="island-home"><div class="home-intro"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職，或點地圖上的建築看職類。</p><p class="home-context"><span>找工作、問顧問都免費</span><button class="lnk" id="ab" type="button">認識我們</button></p></div><div class="home-regions"><p class="home-count">共 <strong>${JOBS.length.toLocaleString('zh-TW')}</strong> 個招募中職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0} 個職缺</small></button>`).join('')}</div></div><div class="home-extras"><p class="home-quiz"><span>還不確定想做哪一行？</span><button class="lnk" id="qz2" type="button">做 30 秒職場性格快測</button></p><button class="home-game" id="home-break" type="button"><span class="home-game-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8a4 4 0 0 1 3.9 3.2l.8 3.8a2.2 2.2 0 0 1-3.7 2l-2-2.1H9L7 17a2.2 2.2 0 0 1-3.7-2l.8-3.8A4 4 0 0 1 8 8Z"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></span><span class="home-game-copy"><b>老闆又來了</b><small>休息一下，玩個小遊戲</small></span><span class="home-game-arrow" aria-hidden="true">›</span></button><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div></div>`;
+ P.innerHTML=`<div class="island-home"><div class="home-intro"><h1>你想在哪裡上班？</h1><p class="lead">選地區看正職，或點地圖上的建築看職類。</p><p class="home-context"><span>找工作、問顧問都免費</span><button class="lnk" id="ab" type="button">認識我們</button></p></div><div class="home-regions"><p class="home-count">共 <strong>${JOBS.length.toLocaleString('zh-TW')}</strong> 個招募中職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0} 個職缺</small></button>`).join('')}</div></div><div class="home-extras"><p class="home-quiz"><span>還不確定想做哪一行？</span><button class="lnk" id="qz2" type="button">做 30 秒職場性格快測</button></p><button class="home-game" id="home-break" type="button"><span class="home-game-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8a4 4 0 0 1 3.9 3.2l.8 3.8a2.2 2.2 0 0 1-3.7 2l-2-2.1H9L7 17a2.2 2.2 0 0 1-3.7-2l.8-3.8A4 4 0 0 1 8 8Z"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></span><span class="home-game-copy"><b>島上小遊戲</b><small>開渡輪、接便當，休息一下</small></span><span class="home-game-arrow" aria-hidden="true">›</span></button><div class="scam"><p><strong>我們不會要你付錢或交證件。</strong></p><p>有疑問請打 <a href="tel:035643252">03-5643252</a><span>（09:00–17:45）</span></p></div></div></div>`;
  P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;P.querySelector('#home-break').onclick=openIslandBreak;
 }
@@ -2266,7 +2294,124 @@ function pop(el,txt){const r=el.getBoundingClientRect(),s=document.createElement
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=document.createElement('div'),C=['#1b5196','#de7542','#f6c443','#55b4a9','#8eaedb'];box.className='cf';for(let i=0;i<46;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;background:${C[i%5]};animation-delay:${(Math.random()*.35).toFixed(2)}s;animation-duration:${(1.5+Math.random()).toFixed(2)}s;--x:${Math.round((Math.random()-.5)*180)}px;--r:${Math.round(Math.random()*720)}deg`;box.appendChild(s)}document.body.appendChild(box);setTimeout(()=>box.remove(),3000)}
 /* 翻牌特效：牌的正中央迸出光圈和亮片 */
 function flipFx(el){if(RDM())return;const r=el.getBoundingClientRect(),b=document.createElement('div'),C=['#f6c443','#de7542','#ffffff','#1b5196','#ffd2b8'];b.className='fx';b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.top+r.height/2)+'px';let h='<b></b>';for(let i=0;i<20;i++){const a=i/20*Math.PI*2,d=80+Math.random()*70;h+=`<i style="--c:${C[i%5]};--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px"></i>`}b.innerHTML=h;document.body.appendChild(b);setTimeout(()=>b.remove(),1700)}
-function openIslandBreak(){
+function openArcade(){
+ const menu=document.getElementById('arcade-menu');
+ menu.querySelectorAll('[data-game]').forEach(button=>button.onclick=()=>{
+  menu.close();
+  if(button.dataset.game==='boss'){playBoss();return}
+  playArcade(button.dataset.game);
+ });
+ if(!menu.open)menu.showModal();
+}
+function playArcade(game){
+ const dialog=document.getElementById('arcade-play');
+ const title={ferry:'下班渡輪',messages:'下班前五分鐘',bento:'便當平衡挑戰'}[game];
+ const instructions={
+  ferry:'點水面或按方向鍵開船，沿途接三位島民，再停進碼頭。',
+  messages:'往左滑「明天再說」，往右滑「現在處理」。按鈕也能操作。',
+  bento:'開始後左右移動托盤，接住雞腿、滷蛋和青菜。漏接會再掉一次。'
+ }[game];
+ dialog.innerHTML=`<form method="dialog"><button class="ix" aria-label="關閉遊戲">×</button></form><h2 id="arcade-play-title">${title}</h2><p class="game-intro">${instructions}</p><div class="arcade-body"></div><p class="break-note" role="status"></p><div class="game-actions"><button class="btn ghost arcade-back" type="button">其他遊戲</button><button class="btn ghost arcade-replay" type="button" hidden>再玩一次</button></div>`;
+ const body=dialog.querySelector('.arcade-body'),status=dialog.querySelector('[role=status]'),replay=dialog.querySelector('.arcade-replay');
+ let frame=0;
+ const stop=()=>cancelAnimationFrame(frame);
+ dialog.onclose=stop;
+ dialog.onkeydown=null;
+ dialog.querySelector('.arcade-back').onclick=()=>{stop();dialog.close();openArcade()};
+ replay.onclick=()=>{stop();playArcade(game)};
+ if(!dialog.open)dialog.showModal();
+ const complete=text=>{status.textContent=text;replay.hidden=false};
+ if(game==='messages'){
+  const messages=[
+   ['主管','這版已經定稿了。'],
+   ['主管','我只有一個小建議。'],
+   ['同事','下班吃什麼？現在投票。'],
+   ['會議通知','五分鐘的會議，預計一小時。'],
+   ['行事曆','下班時間到。']
+  ];
+  let index=0,later=0;
+  body.innerHTML='<div class="message-card"><small></small><strong></strong></div><div class="arcade-directions"><button type="button">← 明天再說</button><button type="button">現在處理 →</button></div>';
+  const card=body.firstElementChild,[left,right]=body.querySelectorAll('button');
+  const show=()=>{card.querySelector('small').textContent=messages[index][0];card.querySelector('strong').textContent=messages[index][1]};
+  const decide=defer=>{
+   if(index>=messages.length)return;
+   if(defer)later++;
+   index++;
+   if(index===messages.length){
+    card.querySelector('small').textContent='通知已處理';
+    card.querySelector('strong').textContent='電腦現在可以關了。';
+    left.disabled=right.disabled=true;
+    complete(`今天處理 ${index-later} 則，${later} 則留給明天。`);
+   }else{status.textContent=defer?'已放到明天。':'已處理。';show();}
+  };
+  left.onclick=()=>decide(true);right.onclick=()=>decide(false);
+  let from=null;
+  card.onpointerdown=e=>{from=e.clientX;card.setPointerCapture(e.pointerId)};
+  card.onpointerup=e=>{if(from!=null&&Math.abs(e.clientX-from)>24)decide(e.clientX<from);from=null};
+  card.onpointercancel=()=>{from=null};
+  dialog.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();decide(e.key==='ArrowLeft')}};
+  show();return;
+ }
+ const ferry=game==='ferry';
+ body.innerHTML=`<div class="arcade-field ${ferry?'arcade-water':'arcade-kitchen'}" aria-hidden="true"></div><div class="arcade-directions">${ferry?'<button type="button" data-d="-1">← 左</button><button type="button" data-d="1">右 →</button><button type="button" data-v="-1">↑ 前進</button><button type="button" data-v="1">↓ 後退</button>':'<button type="button" data-d="-1">← 向左</button><button type="button" data-d="1">向右 →</button><button type="button" class="arcade-start">開始接便當</button>'}</div>`;
+ const field=body.firstElementChild;
+ const piece=(symbol,kind)=>{
+  const node=document.createElement('span');node.className='arcade-piece '+kind;node.textContent=symbol;field.appendChild(node);return node;
+ };
+ const at=(node,x,y)=>{node.style.left=x+'%';node.style.top=y+'%'};
+ const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+ let x=50,y=80,goalX=x,goalY=y,done=false,last=0;
+ const player=piece(ferry?'⛴️':'🥣',ferry?'arcade-boat':'arcade-tray');
+ const aim=e=>{const bounds=field.getBoundingClientRect();goalX=clamp((e.clientX-bounds.left)/bounds.width*100,8,92);if(ferry)goalY=clamp((e.clientY-bounds.top)/bounds.height*100,9,90)};
+ field.onpointerdown=e=>{field.setPointerCapture(e.pointerId);aim(e)};
+ field.onpointermove=e=>{if(field.hasPointerCapture(e.pointerId))aim(e)};
+ const steer=(dx,dy)=>{goalX=clamp(goalX+dx,8,92);if(ferry)goalY=clamp(goalY+dy,9,90)};
+ body.querySelectorAll('[data-d],[data-v]').forEach(button=>button.onclick=()=>steer(Number(button.dataset.d||0)*14,Number(button.dataset.v||0)*14));
+ dialog.onkeydown=e=>{
+  const keys={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]};
+  const direction=keys[e.key];if(direction&&(ferry||direction[0])){e.preventDefault();steer(...direction)}
+ };
+ let update;
+ if(ferry){
+  const stops=[[18,59],[73,48],[42,24]].map(([x,y])=>{
+   const marker=piece('🧍','arcade-passenger');at(marker,x,y);return {x,y,marker};
+  });
+  const dock=piece('⚓','arcade-dock');at(dock,84,15);
+  let picked=0;
+  status.textContent='已接 0 / 3 位島民';
+  update=()=>{
+   stops.forEach(stop=>{if(!stop.marker.hidden&&Math.hypot(x-stop.x,y-stop.y)<10){stop.marker.hidden=true;picked++;status.textContent=picked===3?'三位都上船了，開到右上角碼頭。':`已接 ${picked} / 3 位島民`;}});
+   if(picked===3&&Math.hypot(x-84,y-15)<10){done=true;complete('最後一位島民說：「等等，我電腦好像沒關。」');}
+  };
+ }else{
+  const food=['🍗','🥚','🥦'], falling=piece(food[0],'arcade-food');
+  let started=false, caught=0, fallY=0, foodX=27;
+  const next=()=>{fallY=8;foodX=[27,72,45][caught];falling.textContent=food[caught];at(falling,foodX,fallY)};
+  const start=body.querySelector('.arcade-start');
+  start.onclick=()=>{started=true;start.hidden=true;falling.hidden=false;next();status.textContent='已接 0 / 3 樣配菜'};
+  falling.hidden=true;y=goalY=87;
+  update=dt=>{
+   if(!started)return;
+   fallY+=dt*44;at(falling,foodX,fallY);
+   if(fallY<84)return;
+   if(Math.abs(x-foodX)<15){
+    caught++;
+    if(caught===3){done=true;falling.hidden=true;complete('便當裝好了！今天也要記得吃飯。');return}
+    status.textContent=`已接 ${caught} / 3 樣配菜`;
+   }else status.textContent='漏接了，這樣配菜再來一次。';
+   next();
+  };
+ }
+ const loop=time=>{
+  const dt=last?Math.min((time-last)/1000,.05):0;last=time;
+  const ease=1-Math.exp(-dt*(ferry?5:13));
+  x+=(goalX-x)*ease;y+=(goalY-y)*ease;at(player,x,y);update(dt);
+  if(!done&&dialog.open)frame=requestAnimationFrame(loop);
+ };
+ frame=requestAnimationFrame(loop);
+}
+
+function playBoss(){
  const dialog=document.getElementById('island-break');
  const lines=['這個很快吧？','下班前給我就好。','我只改一個小地方。','我們開個五分鐘的會。','對了，還有一件事。'];
  const message=dialog.querySelector('.break-note'), replay=dialog.querySelector('#game-replay');
@@ -2274,6 +2419,7 @@ function openIslandBreak(){
  const boss=figSvg(CONS[6].o,{bust:1,w:58,h:59,cls:'game-boss'});
  let hits=0,target=Math.floor(Math.random()*cells.length),impactTimer=0;
  dialog.onclose=()=>clearTimeout(impactTimer);
+ dialog.querySelector('#boss-back').onclick=()=>{clearTimeout(impactTimer);dialog.close();openArcade()};
  const draw=()=>{
   const done=hits===lines.length;
   cells.forEach((cell,i)=>{
