@@ -1782,6 +1782,7 @@ function initScene(){
  W.me=new T.Group();W.me.scale.setScalar(1/1.5);W.me.position.set(0,.25,-.7);W.boat.add(W.me);redrawMe();W.from=new T.Vector3(ME_AT.office[0],G,ME_AT.office[1]);W.to=null;
  W.greeter=new T.Group();W.greeter.add(spriteFig(CONS[8].o,2.4));W.greeter.userData.cons='c9';W.cons.push(W.greeter);W.greeter.position.set(CONS[8].at[0],G,CONS[8].at[1]);W.greeter.rotation.y=Math.atan2(36-CONS[8].at[0],44-CONS[8].at[1]);sc.add(W.greeter);
  buildWalkers(sc,PL);
+ W.arrivalCrowd=buildArrivalCrowd(sc,lo);
  // 名牌
  const box=document.getElementById('lbls');
  const ICON={fab:'M3 20V10l5 3V10l5 3V5h4v15zM3 20h18',eng:'M4 16a8 8 0 0116 0zM3 16h18v2.5H3zM12 8v4',off:'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16',food:'M3 11h18a9 9 0 01-18 0zM8 3v5M12 2.5v5.5M16 3v5',mkt:'M5 8h14l-1.2 12H6.2zM9 8a3 3 0 016 0',top:'M6 21V3.5M6 4h11l-2.5 4 2.5 4H6',garage:'M3.5 15l2.2-5.5h12.6l2.2 5.5v3.5H3.5zM7.5 18.5v2M16.5 18.5v2M3.5 15h17',office:'M4 11l8-7 8 7v9H4zM10 20v-5h4v5'};
@@ -1844,7 +1845,7 @@ function initScene(){
   const par=parProgress(),sceneEl=document.getElementById('scene');const shift=par.y?`translate3d(0,${(par.y*.5).toFixed(1)}px,0)`:'';if(shift!==sceneShift){sceneEl.style.transform=shift;sceneShift=shift;}
   const zm=1-.22*par.p,vo=Math.round(34*par.p);if(Math.abs(cam.zoom-zm)>.001||W.vo!==vo){cam.zoom=zm;W.vo=vo;const sw=st.clientWidth,sh=st.clientHeight;if(vo)cam.setViewOffset(sw,sh,0,-vo,sw,sh);else cam.clearViewOffset();cam.updateProjectionMatrix()}
   ctl.autoRotate=!calm&&!W.manualView&&!P.firstElementChild?.matches('.region-results,.zone-results')&&step==-1&&!W.goal&&!W.arr&&!W.hov&&performance.now()-W.lastIn>6000;
-  animIsland(t,dt,calm);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);if(!W.shown){W.shown=1;hideLoad()}
+  animIsland(t,dt,calm);W.arrivalCrowd?.(t);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);if(!W.shown){W.shown=1;hideLoad()}
   const w=st.clientWidth,h=st.clientHeight,L=[];for(const id in W.lbl){const dd=W.anchor[id].distanceTo(cam.position);tmp.copy(W.anchor[id]).project(cam);const el=W.lbl[id],X=(tmp.x*.5+.5)*w;L.push({el,x:X,px:X,y:(-tmp.y*.5+.5)*h,z:tmp.z,dd,bw:el.offsetWidth,bh:el.offsetHeight})}
   /* v20：離鏡頭越遠的名牌縮得越小（最多小20%），拉出前後距離感 */{const V=L.filter(o=>o.z<=1).map(o=>o.dd),a=Math.min(...V),b=Math.max(...V);L.forEach(o=>o.sc=V.length?1.04-.2*Math.min(1,Math.max(0,(o.dd-a)/Math.max(8,b-a))):1)}
   const layoutKey=[w,h,scrollY,st.className,P.firstElementChild?.className].join('|');
@@ -2012,6 +2013,67 @@ function bakeFig(o){const T=W.T,K=W.bk||(W.bk={}),key=JSON.stringify(o);if(K[key
   if(geo.index)geo.index.array.forEach(v=>b.I.push(v+b.off));else for(let i=0;i<p.count;i++)b.I.push(i+b.off);b.off+=p.count;geo.dispose()});
  const mk=b=>{const x=new T.BufferGeometry();x.setAttribute('position',new T.Float32BufferAttribute(b.P,3));x.setAttribute('normal',new T.Float32BufferAttribute(b.N,3));x.setAttribute('color',new T.Float32BufferAttribute(b.C,3));x.setIndex(b.I);x.computeBoundingSphere();return x};
  return K[key]={body:mk(B.body),limbs:Object.keys(B).filter(k=>k!='body').map(k=>({k,geo:mk(B[k]),p:B[k].pv.position.clone(),rz:B[k].pv.rotation.z}))}}
+function buildArrivalCrowd(scene,compact){
+ const T=W.T,still=RDM();
+ const looks=[
+  {hair:'short',hc:'#30251f',sk:'#e3ad80',shirt:'#447b9d',pants:'#435369'},
+  {hair:'bob',hc:'#493023',sk:'#e6b692',shirt:'#cd7857',pants:'#49505b'},
+  {hair:'cap',hc:'#394751',sk:'#be8663',shirt:'#5e8c77',pants:'#51495a'}
+ ];
+ const coast=[[-15,10],[-12,13],[-9,16],[-5,17],[-2,18],[8,16],[11,14],[15,10],[17,5],[-18,4],[-16,-8],[12,-13]];
+ const groups=[];
+ coast.forEach(([x,z],i)=>{
+  if(compact&&i%2)return;
+  groups.push({x,z});
+  if(!compact&&i%3!==1)groups.push({x:x*.96+.6,z:z*.96-.6});
+ });
+ const walkers=compact?4:7;
+ for(let i=0;i<walkers;i++)groups.push({pier:i/walkers});
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});
+ const pose=new T.Object3D(),limbPose=new T.Object3D();
+ const batches=looks.map((look,style)=>{
+  const baked=bakeFig(look),positions=[],normals=[],colors=[],indices=[];
+  const merge=geo=>{
+   const offset=positions.length/3;
+   for(const [dest,name] of [[positions,'position'],[normals,'normal'],[colors,'color']]){
+    for(const n of geo.getAttribute(name).array)dest.push(n);
+   }
+   for(const n of geo.index.array)indices.push(n+offset);
+  };
+  merge(baked.body);
+  baked.limbs.forEach(limb=>{
+   limbPose.position.copy(limb.p);limbPose.rotation.set(0,0,limb.rz);limbPose.updateMatrix();
+   const geo=limb.geo.clone().applyMatrix4(limbPose.matrix);merge(geo);geo.dispose();
+  });
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);
+  const people=groups.filter((_,i)=>i%looks.length===style);
+  const mesh=new T.InstancedMesh(geometry,material,people.length);
+  mesh.frustumCulled=false;scene.add(mesh);
+  return {mesh,people};
+ });
+ let last=-1;
+ const draw=time=>{
+  const tick=Math.floor(time*18);if(last===tick)return;last=tick;
+  batches.forEach(({mesh,people})=>{
+   people.forEach((person,i)=>{
+    const onPier=person.pier!=null,walk=onPier?(person.pier+time*.075)%1:0;
+    const z=onPier?24.1-walk*5.3:person.z;
+    const x=onPier?4+(i%2?.18:-.16):person.x;
+    const ramp=onPier?Math.max(0,Math.min(1,(19.4-z)/1.3))*.3:0;
+    pose.position.set(x,onPier?.64+ramp+(still?0:Math.abs(Math.sin(time*8+i))*.028):1,z);
+    pose.rotation.set(0,onPier?Math.PI:Math.atan2(-x,-z)+.4,0);
+    pose.scale.setScalar(.58+(i%3)*.035);pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix);
+   });
+   mesh.instanceMatrix.needsUpdate=true;
+  });
+ };
+ draw(0);
+ return still?null:draw;
+}
 function buildWalkers(sc,PL){const T=W.T,G=1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,few=MOB.matches||matchMedia('(pointer:coarse)').matches;
  let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
  /* 障礙物：場景裡站在地面上的東西（建築、樹、攤位、車…），加上顧問站的位置 */
