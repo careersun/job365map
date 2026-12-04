@@ -2243,7 +2243,20 @@ function renderQ(){
  const q=Q[step],cur=ans[q.k];if(ans.reg)markZones(narrowed()?results():null);if(q.custom)return renderHome();
  P.innerHTML=`${qBar()}<h2>${q.q}</h2>${q.multi?'<p class="lead">可以選好幾個</p>':''}<div class="opts">${q.o.map(([v,t,s])=>`<button class="opt" data-v="${v}" aria-pressed="${q.multi?(cur||[]).includes(String(v)):String(cur)==String(v)}"><span>${t}</span>${s?`<small>${s}</small>`:''}</button>`).join('')}</div><div class="row${q.multi?' stk':' qp'}"><button class="btn ghost" id="prev">上一步</button>${q.multi?`<button class="btn" id="next">${step==Q.length-1?'看配對結果':'下一題'}</button>`:''}</div>`;
  P.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
-  if(q.multi){const X=q.k=='zone'?'any':'none';let a=ans[q.k]||[];if(v==X)a=[X];else{a=a.filter(x=>x!=X);a=a.includes(v)?a.filter(x=>x!=v):[...a,v]}ans[q.k]=a;pop(b,`剩${results().length}個職缺符合`);renderQ();if(q.k=='zone'&&v!=X)walk(v)}
+  if(q.multi){const X=q.k=='zone'?'any':'none';let a=ans[q.k]||[];if(v==X)a=[X];else{a=a.filter(x=>x!=X);a=a.includes(v)?a.filter(x=>x!=v):[...a,v]}ans[q.k]=a;
+   if(q.k==='zone'){
+    const matches=results();
+    if(ans.reg)markZones(narrowed()?matches:null);
+    P.querySelectorAll('.opt').forEach(option=>option.setAttribute('aria-pressed',String(a.includes(option.dataset.v))));
+    P.querySelector('.cnt b').textContent=matches.length;
+    const current=NAV[NAV.length-1];
+    if(current?.k==='q'+step)current.a=snapA();
+    pop(b,`剩${matches.length}個職缺符合`);
+    if(v!==X&&a.includes(v))walk(v);
+   }else{
+    pop(b,`剩${results().length}個職缺符合`);
+    renderQ();
+   }}
   else{if(q.k=='reg'&&ans.reg!=v)delete ans.home;ans[q.k]=q.k=='pay'?+v:v;pop(b,`剩${results().length}個職缺符合`);next()}});
  P.querySelector('#prev').onclick=()=>{const s=step;navPrev(s?'q'+(s-1):'avatar',()=>{if(s)step--,renderQ();else renderAvatar()})};
  const n=P.querySelector('#next');if(n)n.onclick=()=>{if(!(ans[q.k]||[]).length)ans[q.k]=[q.k=='zone'?'any':'none'];next()};
@@ -2722,9 +2735,9 @@ function wireIslandAudio(){
   if(next<audio.currentTime)next=audio.currentTime+.03;
   while(next<audio.currentTime+.18){
    const chord=notes[Math.floor(step/8)%4],offset=step%8;
-   if(offset===0||offset===4)tone(chord[0]-(offset===0?12:5),next,.65,.025,'triangle');
-   if(offset===1||offset===5)chord.slice(1).forEach((pitch,i)=>tone(pitch+12,next+i*.018,.56,.009,'sine'));
-   if(offset===2||offset===4||offset===7)tone(melody[Math.floor(step/8)%4][[2,4,7].indexOf(offset)],next,.44,.016,'sine');
+   if(offset===0||offset===4)tone(chord[0]-(offset===0?12:5),next,.65,.038,'triangle');
+   if(offset===1||offset===5)chord.slice(1).forEach((pitch,i)=>tone(pitch+12,next+i*.018,.56,.014,'sine'));
+   if(offset===2||offset===4||offset===7)tone(melody[Math.floor(step/8)%4][[2,4,7].indexOf(offset)],next,.44,.025,'sine');
    next+=stepLength;step=(step+1)%32;
   }
  };
@@ -2738,7 +2751,7 @@ function wireIslandAudio(){
    samples[i]=noise*(.42+.28*Math.sin(i/samples.length*Math.PI*2))*Math.min(1,i/900,(samples.length-1-i)/900);
   }
   waves=audio.createBufferSource();waves.buffer=buffer;waves.loop=true;
-  const volume=audio.createGain();volume.gain.value=.029;
+  const volume=audio.createGain();volume.gain.value=.009;
   waves.connect(volume);volume.connect(master);waves.start();
  };
  const update=()=>{
