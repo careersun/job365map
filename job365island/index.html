@@ -119,7 +119,7 @@ summary{cursor:pointer;color:var(--blue2);font-weight:500;min-height:32px;displa
 .ship-z button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--blue2);font-size:15px}
 @media(max-width:900px){.dn{bottom:26px}.hint{max-width:calc(100% - 170px)}}
 @media(max-width:600px){.dn{font-size:13px;min-height:36px;padding:0 11px}}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}:root{--full:min(70svh,640px);--keep:min(42svh,380px)}.stage{top:calc(var(--keep) - var(--full));height:var(--full);min-height:0;max-height:none;z-index:3;touch-action:pan-y}.stage::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:16px;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -4px 12px rgba(12,40,80,.14);pointer-events:none}.hint{bottom:26px}.panel{border-left:0;min-height:0;scroll-margin-top:calc(var(--keep) - 10px)}.list{max-height:none}.office{grid-template-columns:minmax(0,1fr)}.hut{display:none}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}:root{--full:min(70svh,640px);--keep:min(42svh,380px)}.stage{top:calc(var(--keep) - var(--full));height:var(--full);min-height:0;max-height:none;z-index:3;touch-action:none}.stage::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:16px;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -4px 12px rgba(12,40,80,.14);pointer-events:none}.hint{bottom:26px}.panel{border-left:0;min-height:0;scroll-margin-top:calc(var(--keep) - 10px)}.list{max-height:none}.office{grid-template-columns:minmax(0,1fr)}.hut{display:none}}
 @media(max-width:600px){header{padding:12px var(--edge)}.brand small{display:none}.hint{font-size:12px}.lbl{font-size:12px;padding:3px 9px;gap:4px;border-width:1.5px;box-shadow:0 2px 0 #383636}.lbl svg{display:none}.lbl b{min-width:20px;height:20px;font-size:12px;margin-right:-5px}}
 /* v2：毛玻璃 HUD、護照、顧問、背包 */
 .hud{position:absolute;z-index:5;pointer-events:none}.hud>*{pointer-events:auto}
@@ -402,6 +402,27 @@ dialog.intro .row{justify-content:center}
 .lbl.ship{padding:2px 3px 2px 8px;font-size:11.5px;border:0;border-radius:9px;background:rgba(255,255,255,.72);color:#1b5196;box-shadow:0 3px 10px rgba(12,40,80,.16)}.lbl.ship b{min-width:18px;height:18px;padding:0 4px;border-radius:6px;background:transparent;color:#55607a;font-size:11px}
 .lbl.ship:hover,.lbl.ship.on{background:#de7542;color:#fff}.lbl.ship:hover b,.lbl.ship.on b{color:#fff}
 @media(max-width:600px){.lbl{font-size:12.5px;padding:3px 3px 3px 9px;gap:4px;box-shadow:0 1px 2px rgba(12,40,80,.12),0 6px 14px -4px rgba(12,40,80,.28)}.lbl b{min-width:19px;height:19px;font-size:11.5px;margin:0;border-radius:7px}.lbl.sm{padding:3px 8px;font-size:12px}.lbl.isle{font-size:12px;padding:3px 3px 3px 8px}.lbl.ship{font-size:11px}}
+
+/* v22：載入動畫蓋住整個舞台（含右上按鈕），第一格畫面出來後淡出；手機右上／左上按鈕跟著畫面可見區頂端走，剛打開時在天空，不擋小島 */
+.ld{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(180deg,#e4f2fb 0%,#f6fbfe 100%);transition:opacity .5s ease,visibility .5s}
+.ld.out{opacity:0;visibility:hidden}
+.ld-in{display:grid;justify-items:center;gap:10px;width:min(260px,70%)}
+.ld-art{width:100%;height:auto;overflow:hidden}
+.ld-t{margin:0;color:#1b5196;font-weight:700;font-size:15px;letter-spacing:.02em}
+.ld-bar{width:140px;height:6px;border-radius:6px;background:#d6e7f4;overflow:hidden}.ld-bar i{display:block;width:40%;height:100%;border-radius:6px;background:#de7542;animation:ldb 1.3s ease-in-out infinite}
+.ld-isl{animation:ldf 2.4s ease-in-out infinite;transform-origin:110px 100px}
+.ld-wv{animation:ldw 2s linear infinite}.ld-wv2{animation-duration:3s;animation-direction:reverse}
+.ld-boat{animation:ldboat 6s linear infinite}
+.ld-cl{animation:ldc 9s ease-in-out infinite alternate}.ld-cl2{animation:ldc 7s ease-in-out infinite alternate-reverse}
+.ld-w{animation:ldwin 1.6s steps(1) infinite}.ld-w2{animation-delay:.4s}.ld-w3{animation-delay:.8s}
+@keyframes ldf{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+@keyframes ldw{to{transform:translateX(28px)}}
+@keyframes ldboat{0%{transform:translate(-20px,127px)}100%{transform:translate(230px,127px)}}
+@keyframes ldc{to{transform:translateX(14px)}}
+@keyframes ldwin{0%,60%{fill:#fff}61%,100%{fill:#ffd36b}}
+@keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.ld *{animation:none!important}}
+@media(max-width:900px){.stage .hud.tl,.stage .hud.tr{top:var(--hudT,10px)}}
 </style>
 </head>
 <body>
@@ -413,12 +434,12 @@ dialog.intro .row{justify-content:center}
   <div class="stage" id="stage">
     <div class="nsky" aria-hidden="true"></div>
     <div class="scene" id="scene">
-    <div class="loading" id="loading">小島載入中…</div>
-    <div class="lbls" id="lbls"></div>
+        <div class="lbls" id="lbls"></div>
     <div class="fb" id="fb"></div>
     </div>
     <div class="hint" id="hint"></div>
-    <button class="gd" id="gd" type="button" hidden><span>往下滑，選你想上班的地區</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+    <div class="ld" id="loading" role="status" aria-live="polite"><div class="ld-in"><svg class="ld-art" viewBox="0 0 220 150" aria-hidden="true"><g class="ld-cl"><ellipse cx="40" cy="26" rx="16" ry="6" fill="#fff"/><ellipse cx="52" cy="22" rx="11" ry="7" fill="#fff"/></g><g class="ld-cl2"><ellipse cx="176" cy="38" rx="13" ry="5" fill="#fff"/><ellipse cx="186" cy="35" rx="9" ry="6" fill="#fff"/></g><g class="ld-isl"><ellipse cx="110" cy="104" rx="66" ry="14" fill="#c9e3f3"/><path d="M50 98c4-14 22-22 60-22s56 8 60 22c-8 8-30 12-60 12s-52-4-60-12z" fill="#7cc58f"/><path d="M50 98c8 8 30 12 60 12s52-4 60-12l-2 7c-8 7-30 11-58 11s-50-4-58-11z" fill="#e9d3a8"/><rect x="96" y="58" width="22" height="30" rx="3" fill="#1b5196"/><rect x="101" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="109" y="64" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w2"/><rect x="101" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w ld-w3"/><rect x="109" y="73" width="5" height="5" rx="1" fill="#fff" class="ld-w"/><rect x="122" y="70" width="16" height="18" rx="3" fill="#de7542"/><path d="M120 71l10-9 10 9z" fill="#c75f2f"/><rect x="78" y="74" width="3" height="14" fill="#8a6a43"/><circle cx="79.5" cy="72" r="8" fill="#4fae6c"/><rect x="146" y="78" width="3" height="10" fill="#8a6a43"/><circle cx="147.5" cy="76" r="6" fill="#4fae6c"/></g><path class="ld-wv" d="M-28 124q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#9fcbe6" stroke-width="3" stroke-linecap="round"/><g class="ld-boat"><path d="M0 0h18l-3 5H3z" fill="#1b5196"/><rect x="7" y="-9" width="2" height="9" fill="#383636"/><path d="M9.5-9l6 7h-6z" fill="#de7542"/></g><path class="ld-wv ld-wv2" d="M-28 136q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#c4e0f1" stroke-width="3" stroke-linecap="round"/></svg><p class="ld-t">小島正在浮出海面</p><div class="ld-bar"><i></i></div></div></div>
+        <button class="gd" id="gd" type="button" hidden><span>往下滑，選你想上班的地區</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     <div class="hud tl" id="pass"></div>
     <div class="hud tr"><button class="hb" id="qz" type="button" aria-label="30秒職場性格快測"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 15.3 7 18l1.1-5.5L4 8.7 9.6 8z"/></svg><span>30秒職場性格快測</span></button><button class="hb" id="tm" type="button" aria-label="專業顧問團隊"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6M15 14.6c2.8-.4 5 1.2 5.8 4.6"/></svg><span>專業顧問團隊</span></button><button class="dn" id="dn" type="button" hidden></button><div class="rp" id="rp" hidden><i></i><span><span class="rl">目前地區：</span><b id="rpn"></b></span><button type="button" id="rpx" aria-label="清除地區篩選">✕</button></div></div>
   </div>
@@ -1054,20 +1075,20 @@ function initScene(){
  let R;try{if(!window.THREE||!THREE.OrbitControls)throw 0;R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){fallback();return}
  const T=THREE,G=1;W.ok=true;W.T=T;
  const lo=MOB.matches||matchMedia('(pointer:coarse)').matches;W.lo=lo;const old=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2;R.setPixelRatio(Math.min(devicePixelRatio,lo?(old?1.25:1.5):2));R.shadowMap.enabled=true;R.shadowMap.type=lo?T.PCFShadowMap:T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.NoToneMapping;
- document.getElementById('scene').prepend(R.domElement);document.getElementById('loading').remove();
+ document.getElementById('scene').prepend(R.domElement);
  const sc=new T.Scene();sc.fog=new T.Fog(0xd4e4f0,210,420);
  const cam=new T.PerspectiveCamera(30,1,.1,400);cam.position.set(36,34,44);
  const ctl=new T.OrbitControls(cam,R.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.08,enablePan:false,minDistance:12,maxDistance:165,minPolarAngle:.45,maxPolarAngle:1.2,rotateSpeed:.6});ctl.target.set(0,1.5,0);
  ctl.addEventListener('start',()=>{W.goal=null;W.follow=false;W.lastIn=performance.now();ctl.autoRotate=false});ctl.autoRotateSpeed=.4;W.lastIn=performance.now()-3500;
- /* 觸控：單指上下滑交給瀏覽器捲動頁面，左右拖曳才轉島；兩指捏合交給 OrbitControls 縮放小島；滑鼠滾輪不縮放，直接捲頁面 */
- R.domElement.style.touchAction='pan-y';
+ /* v22 觸控：單指往任何方向拖都轉島（左右繞一圈、上下調俯仰角），不再帶動頁面；兩指捏合縮放；捲頁面改用島下方的面板或「往下滑」膠囊。滑鼠滾輪不縮放，直接捲頁面 */
+ R.domElement.style.touchAction='none';
  st.addEventListener('wheel',e=>e.stopPropagation(),{capture:true,passive:true});
- {let tg=null;const Y=new T.Vector3(0,1,0),off=new T.Vector3();
+ {let tg=null;const Y=new T.Vector3(0,1,0),off=new T.Vector3(),SP=new T.Spherical();
   const pd=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);let pz=null;
   st.addEventListener('touchstart',e=>{if(!MOB.matches)return;e.stopPropagation();if(e.touches.length>1){tg=null;pz={d:pd(e),r:cam.position.distanceTo(ctl.target)};W.goal=null;W.follow=false;ctl.autoRotate=false;return}if(e.target.closest('.hud'))return;const p=e.touches[0];tg={x:p.clientX,y:p.clientY,lx:p.clientX,m:0}},{capture:true,passive:true});
   st.addEventListener('touchmove',e=>{if(!MOB.matches)return;e.stopPropagation();if(e.touches.length>1){if(!pz)return;const r=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,pz.r*pz.d/Math.max(1,pd(e))));off.copy(cam.position).sub(ctl.target).setLength(r);cam.position.copy(ctl.target).add(off);W.lastIn=performance.now();return}if(!tg)return;const p=e.touches[0],dx=p.clientX-tg.x,dy=p.clientY-tg.y;
-   if(!tg.m){if(Math.hypot(dx,dy)<8)return;tg.m=Math.abs(dx)>Math.abs(dy)*1.1?'r':'s';if(tg.m=='r'){W.goal=null;W.follow=false;ctl.autoRotate=false}tg.lx=p.clientX}
-   if(tg.m=='r'){const a=2*Math.PI*(p.clientX-tg.lx)/st.clientHeight*ctl.rotateSpeed;off.copy(cam.position).sub(ctl.target).applyAxisAngle(Y,-a);cam.position.copy(ctl.target).add(off);tg.lx=p.clientX;W.lastIn=performance.now()}},{capture:true,passive:true});
+   if(!tg.m){if(Math.hypot(dx,dy)<8)return;tg.m='r';if(tg.m=='r'){W.goal=null;W.follow=false;ctl.autoRotate=false}tg.lx=p.clientX;tg.ly=p.clientY}
+   if(tg.m=='r'){const h=st.clientHeight,k=2*Math.PI/h*ctl.rotateSpeed;off.copy(cam.position).sub(ctl.target);SP.setFromVector3(off);SP.theta-=k*(p.clientX-tg.lx);SP.phi=Math.min(ctl.maxPolarAngle,Math.max(ctl.minPolarAngle,SP.phi-k*(p.clientY-tg.ly)));off.setFromSpherical(SP);cam.position.copy(ctl.target).add(off);tg.lx=p.clientX;tg.ly=p.clientY;W.lastIn=performance.now()}},{capture:true,passive:true});
   st.addEventListener('touchend',e=>{if(!MOB.matches)return;e.stopPropagation();if(e.touches.length<2)pz=null;if(!e.touches.length)tg=null},{capture:true,passive:true})}
  W.hemi=new T.HemisphereLight(0xf2f6fb,0xc6d3e1,.7);sc.add(W.hemi);W.win={};W.night=0;W.nk=0;W.mv=[];
  const sun=new T.DirectionalLight(0xfff4e6,.86);sun.position.set(18,36,14);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:110});sun.shadow.mapSize.set(W.lo?1024:2048,W.lo?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sc.add(sun);W.sun=sun;
@@ -1264,7 +1285,7 @@ function initScene(){
   const par=parProgress(),sceneEl=document.getElementById('scene');sceneEl.style.transform=par.y?`translate3d(0,${(par.y*.5).toFixed(1)}px,0)`:'';
   const zm=1-.22*par.p,vo=Math.round(34*par.p);if(Math.abs(cam.zoom-zm)>.001||W.vo!==vo){cam.zoom=zm;W.vo=vo;const sw=st.clientWidth,sh=st.clientHeight;if(vo)cam.setViewOffset(sw,sh,0,-vo,sw,sh);else cam.clearViewOffset();cam.updateProjectionMatrix()}
   ctl.autoRotate=!calm&&step==-1&&!W.goal&&!W.arr&&!W.hov&&performance.now()-W.lastIn>6000;
-  animIsland(t,dt,calm);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);
+  animIsland(t,dt,calm);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);if(!W.shown){W.shown=1;hideLoad()}
   const w=st.clientWidth,h=st.clientHeight,L=[];for(const id in W.lbl){const dd=W.anchor[id].distanceTo(cam.position);tmp.copy(W.anchor[id]).project(cam);const el=W.lbl[id],X=(tmp.x*.5+.5)*w;L.push({el,x:X,px:X,y:(-tmp.y*.5+.5)*h,z:tmp.z,dd,bw:el.offsetWidth,bh:el.offsetHeight})}
   /* v20：離鏡頭越遠的名牌縮得越小（最多小20%），拉出前後距離感 */{const V=L.filter(o=>o.z<=1).map(o=>o.dd),a=Math.min(...V),b=Math.max(...V);L.forEach(o=>o.sc=V.length?1.04-.2*Math.min(1,Math.max(0,(o.dd-a)/Math.max(8,b-a))):1)}
   let HR=null;{const sr=st.getBoundingClientRect();HR=[...document.querySelectorAll('.hud>*,.hint:not(.fade),.gd')].map(e=>e.getBoundingClientRect()).filter(b=>b.width).map(b=>({l:b.left-sr.left,r:b.right-sr.left,t:b.top-sr.top,b:b.bottom-sr.top}))}const SY=par.y*.5;W.bTop=(MOB.matches?Math.max(SY,...HR.filter(r=>r.t<h*.5).map(r=>r.b-SY)):0)+6;
@@ -1533,7 +1554,8 @@ function snapMv(){W.mv.slice().forEach(m=>{const i=W.mv.indexOf(m);if(i<0)return
 function snapRot(){(W.cons||[]).concat(W.me?[W.me]:[]).forEach(o=>{const r=o.userData.ry;if(r!=null){o.rotation.y=r;o.userData.ry=null}})}
 /* 走到之後：你和這一區的顧問轉身面對面 */
 function meet(){if(!W.ok)return;const id=W.meetId||(W.arrZone?(CONS.find(c=>c.z==W.arrZone)||{}).id:'c10'),g=(W.cons||[]).find(x=>x.userData.cons==id);if(!g)return;const a=W.me.position,b=g.position;W.me.userData.ry=Math.atan2(b.x-a.x,b.z-a.z);g.userData.ry=Math.atan2(a.x-b.x,a.z-b.z);W.meetG=g}
-function fallback(){const f=document.getElementById('fb');document.getElementById('loading').textContent='';f.style.display='grid';f.innerHTML=ZONES.map(z=>`<button data-z="${z.id}">${z.name}</button>`).join('')+'<button data-z="office">日玖國際</button>';f.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.z=='office'?openOffice():openZone(b.dataset.z));document.getElementById('hint').textContent='點選想逛的區域';W.fb=1}
+function hideLoad(){const l=document.getElementById('loading');if(!l||l.classList.contains('out'))return;l.classList.add('out');setTimeout(()=>l.remove(),600)}
+function fallback(){const f=document.getElementById('fb');hideLoad();f.style.display='grid';f.innerHTML=ZONES.map(z=>`<button data-z="${z.id}">${z.name}</button>`).join('')+'<button data-z="office">日玖國際</button>';f.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.z=='office'?openOffice():openZone(b.dataset.z));document.getElementById('hint').textContent='點選想逛的區域';W.fb=1}
 
 /* ---------- 配對 ---------- */
 function score(j){
@@ -1779,6 +1801,7 @@ P.addEventListener('click',e=>{const b=e.target.closest('.sv');if(!b)return;cons
  P.querySelectorAll('.sv').forEach(x=>{if(x.dataset.id==k){x.setAttribute('aria-pressed',SAVED.has(k));x.querySelector('span').textContent=SAVED.has(k)?'已放進背包':'放進背包'}});updBag()});
 document.getElementById('bag').onclick=renderBag;
 /* 手機：背包收進小島右上角那一排按鈕，不會蓋到面板裡的按鈕 */
+{const st=document.getElementById('stage');let hr=0;const hudT=()=>{hr=0;if(!MOB.matches){st.style.removeProperty('--hudT');return}const r=st.getBoundingClientRect();st.style.setProperty('--hudT',Math.round(Math.max(0,-r.top)+10)+'px')},hq=()=>{if(!hr)hr=requestAnimationFrame(hudT)};addEventListener('scroll',hq,{passive:true});addEventListener('resize',hq);MOB.addEventListener?MOB.addEventListener('change',hq):MOB.addListener(hq);hudT()}
 const placeBag=()=>{const tr=document.querySelector('.hud.tr'),b=document.getElementById('bag');if(b.parentNode!==tr)tr.appendChild(b)};placeBag();MOB.addEventListener?MOB.addEventListener('change',placeBag):MOB.addListener(placeBag);
 initScene();renderStart();setNote();loadLive();wireHud();gdWire();
 document.getElementById('crew').innerHTML=[CONS[8],CONS[0],CONS[4]].map((c,i)=>figSvg(c.o,{w:48,h:80,x:8+i*46,y:28})).join('');
