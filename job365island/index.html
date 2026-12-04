@@ -554,8 +554,7 @@ dialog.intro .row{justify-content:center}
  .reveal-secondary{justify-content:space-between;gap:0 8px}
  .reveal-secondary .lnk{padding:0;font-size:.86rem}
  .region-results .list,.zone-results .list{gap:0}
- .region-results .job,.zone-results .job{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
- .region-results .job+.job,.zone-results .job+.job{margin:0}
+ .region-results .job,.zone-results .job{min-width:0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
  .region-results .job h3,.zone-results .job h3{line-height:1.35}
  .region-results .job .sv,.zone-results .job .sv{min-height:44px;border:0;background:transparent;padding:0 4px}
  .region-results .job .sv[aria-pressed=true],.zone-results .job .sv[aria-pressed=true]{background:light-dark(#eaf1f9,#234567)}
@@ -599,7 +598,7 @@ dialog.intro .row{justify-content:center}
  .panel .island-home .regs{margin-inline:0}
  .panel .island-home .regs button{padding-inline:12px;align-content:center}
  .panel .island-home .regs button b{font-size:1rem;line-height:1.4;font-weight:700}
- .panel :is(.region-results,.zone-results) .list{margin-inline:0;padding-inline:0}
+ .panel :is(.region-results,.zone-results) .list{grid-template-columns:minmax(0,1fr);margin-inline:0;padding-inline:0}
  .panel :is(.region-results,.zone-results) .job .jt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
  .panel :is(.region-results,.zone-results) .job .jt h3{padding-block:6px}
  .panel .region-filters label{text-align:start}
