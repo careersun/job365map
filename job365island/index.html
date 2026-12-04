@@ -423,6 +423,21 @@ dialog.intro .row{justify-content:center}
 @keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){.ld *{animation:none!important}}
 @media(max-width:900px){.stage .hud.tl,.stage .hud.tr{top:var(--hudT,10px)}}
+/* Region browsing and map emphasis */
+#region-match { min-height: 44px; }
+.region-kicker { color: var(--mute); font-size: .82rem; font-weight: 700; }
+.region-results h2 { margin: 6px 0; }
+.region-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+.region-actions p { margin:0; color:var(--mute); }
+.region-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.region-filters label { display:grid; gap:4px; color:var(--mute); font-size:.85rem; font-weight:700; }
+.region-filters select { min-width:0; width:100%; min-height:44px; border:1px solid var(--line); border-radius:10px; padding:0 6px; color:var(--ink); background:var(--card); font:inherit; }
+.region-results .list { max-height:none; overflow:visible; }
+.panel:has(.regs,.region-results) { background:light-dark(#fbfaf7,#0c1626); }
+.regs button { border-width:1px; }
+#qz { background:light-dark(rgba(255,255,255,.78),rgba(16,30,58,.72));color:light-dark(#1b5196,#eef3fb); }
+@media (min-width:901px) { .nb { position:relative; top:auto; } }
+@media (max-width:360px) { .region-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
 </head>
 <body>
@@ -724,7 +739,7 @@ async function loadLive(){try{
  if(list.length<10)return;
  JOBS=list;LIVE=true;W.jv=(W.jv||0)+1;setNote();if(W.ok&&W.buildShips){W.buildShips();applyNight()}
  /* 只重畫目前這一頁，不跳去別頁；翻牌中不打斷，其他頁只更新島上的數字 */
- {const k=NAV.length?NAV[NAV.length-1].k:'';if(k=='start'&&P.querySelector('.regs'))liveRedraw(renderStart);else if(k=='result'&&!P.querySelector('.flipwrap'))liveRedraw(renderResult);else if(/^q\d+$/.test(k)&&step>=0&&step<Q.length)liveRedraw(renderQ);else{markZones(step>=Q.length||narrowed()?results():null,1);liveSub(k)}}
+ {const k=NAV.length?NAV[NAV.length-1].k:'';if(k=='start'&&P.querySelector('.regs'))liveRedraw(renderStart);else if(k.startsWith('region:'))liveRedraw(()=>NAV[NAV.length-1].r());else if(k=='result'&&!P.querySelector('.flipwrap'))liveRedraw(renderResult);else if(/^q\d+$/.test(k)&&step>=0&&step<Q.length)liveRedraw(renderQ);else{markZones(step>=Q.length||narrowed()?results():null,1);liveSub(k)}}
 }catch(e){console.info('職缺島：讀不到最新職缺表，先用內建資料',e)}}
 /* v18：新職缺表進來時，正在看的那一頁用同一個 NAV key 原地重畫（navRec 只換掉最上面那筆，不多疊一層、不清 FWD）。
    W.live 期間不走路、不動鏡頭、不捲到面板；捲動位置、展開的職缺、「看全部」清單盡量保持原樣 */
@@ -1531,7 +1546,7 @@ function chibi(o){
  return g;
 }
 function redrawMe(){if(!W.ok)return;W.me.clear();W.me.add(spriteFig(meFig(ME),2.3));if(W.sail)W.sail.material.color.set(ME.shirt).convertSRGBToLinear()}
-function focusOn(x,y,z,d){if(!W.ok)return;if(!W.snap&&!W.camMark)W.camMark=camNow();W.goal={t:new W.T.Vector3(x,y,z),d};if(W.snap)camJump()}
+function focusOn(x,y,z,d){if(!W.ok)return;if(!W.snap&&!W.camMark)W.camMark=camNow();W.goal={t:new W.T.Vector3(x,y,z),d};if(W.snap||RDM())camJump()}
 function overview(){focusOn(-2.4,1.5,1.9,FAR())}
 /* 你的船開進碼頭：船靠岸 → 走上碼頭 → 專員迎接 */
 function mv(o,pts,sp,done){W.mv=W.mv.filter(m=>m.o!==o);W.mv.push({o,pts:pts.map(a=>new W.T.Vector3(a[0],a[1],a[2])),i:0,sp,done})}
@@ -1575,11 +1590,40 @@ function score(j){
 function card(j,r){const k=keyOf(j),sv=SAVED.has(k);return`<article class="job">${r?`<span class="fit">符合度${r.s}%</span>`:''}<div class="jt"><h3>${esc(j.title)}</h3><button class="sv" type="button" data-id="${esc(k)}" aria-pressed="${sv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${sv?'已放進背包':'放進背包'}</span></button></div><div class="meta">${esc(j.ind)}・${esc(j.city)}・職缺編號 ${esc(j.id)}</div><div class="meta"><span class="pay">${esc(j.salary)}</span>　${esc(j.hours)}　${esc(j.rest)}</div>${r&&(r.why.length||r.warn.length)?`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}${r.warn.map(w=>`<span class="warn">${esc(w)}</span>`).join('')}</div>`:''}<details><summary>看福利和條件</summary><div>福利：${esc(j.ben.replace(/，/g,'、'))}</div><div>條件：${esc(j.info||'沒有特別要求，可以直接問專業顧問')}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 16px">${/^J\d+$/.test(j.id)?`<a href="https://job365hire.com.tw/job365map/jobs/${esc(j.id)}.html" target="_blank" rel="noopener">看完整職缺內容</a>`:''}<a href="https://lin.ee/oX4esly">用 LINE 問這個職缺（報編號 ${esc(j.id)}）</a></div></details></article>`}
 function renderStart(){
  step=-1;ans={};setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}const rc={};JOBS.forEach(j=>rc[j.reg]=(rc[j.reg]||0)+1);
- P.innerHTML=`<span class="kick"><i></i>JOB365中基層獵才</span><h1>選你想上班的地區</h1><p class="lead">專業顧問依你的通勤、班別和期望薪資，推薦合適的正職。求職全程免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><ol class="st3" aria-label="總共3步，現在是第1步"><li class="on" aria-current="step"><i>1</i>選地區</li><li><i>2</i>回答幾題</li><li><i>3</i>看推薦職缺</li></ol><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p class="alt">也可以直接點島上的建築逛逛</p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p>`;
- P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ans={reg:b.dataset.r};markZones(null);renderAvatar()});
+ P.innerHTML=`<span class="kick"><i></i>JOB365中基層獵才</span><h1>選你想上班的地區</h1><p class="lead">專業顧問依你的通勤、班別和期望薪資，推薦合適的正職。求職全程免費。<button class="lnk" id="ab" type="button">認識我們</button></p><p class="tl">日玖國際旗下・30年以上人資經驗・現在有${JOBS.length}個職缺</p><div class="regs">${Q[0].o.map(([v,t])=>`<button type="button" data-r="${v}"><b>${t}</b><small>${rc[v]||0}個職缺</small></button>`).join('')}</div><p class="lead" style="margin:14px 0 0">還不確定想做哪一行？<button class="lnk" id="qz2" type="button">先做30秒職場性格快測</button></p><p class="alt">也可以直接點島上的建築逛逛</p><p class="scam">我們不會要你先付錢或交證件，有疑問請打 <a href="tel:035643252">03-5643252</a>（09:00–17:45）。</p>`;
+ P.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{openRegion(b.dataset.r,{})});
  P.querySelector('#qz2').onclick=()=>renderQuiz(0);P.querySelector('#ab').onclick=openIntro;
 }
 /* 介紹小視窗：只在按「認識我們」時打開（v19 起打開頁面不再自動跳出）；服務流程放在日玖國際那一頁 */
+function openRegion(region, filters = {}) {
+ step = -1;
+ if (ans.reg !== region) ans = {reg: region};
+ markZones(null);
+ clearOn();
+ if (!W.live && !NAVR) overview();
+ const jobs = JOBS.filter(j => j.reg === region);
+ const choices = key => [...new Set(jobs.map(j => j[key]).filter(Boolean))];
+ const select = (key, label, options) => `<label>${label}<select name="${key}"><option value="">不限</option>${options.map(([value, name]) => `<option value="${esc(value)}" ${filters[key] === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
+ P.innerHTML = `<section class="region-results"><span class="region-kicker">地區職缺</span><h2>${esc(REGN[region])}</h2><div class="region-actions"><p id="region-count" role="status"></p><button class="btn ghost" id="region-match" type="button">幫我配對</button></div><div class="region-filters">${select('shift','班別',choices('shift').map(v => [v,v]))}${select('pay','月薪', [['35000','35,000 元以上'],['40000','40,000 元以上'],['50000','50,000 元以上']])}${select('rest','休假',choices('rest').map(v => [v,v]))}</div><div class="list" id="region-jobs"></div></section>`;
+ const controls = [...P.querySelectorAll('.region-filters select')];
+ const apply = () => {
+   for (const control of controls) filters[control.name] = control.value;
+   const matches = jobs.filter(j => (!filters.shift || j.shift === filters.shift) &&
+     (!filters.pay || (j.pay && !j.pay.h && j.pay.v >= Number(filters.pay))) &&
+     (!filters.rest || j.rest === filters.rest));
+   P.querySelector('#region-count').textContent = `顯示 ${matches.length} / ${jobs.length} 個職缺`;
+   P.querySelector('#region-jobs').innerHTML = matches.length ? matches.map(j => card(j,null)).join('') : '<p class="empty">目前沒有符合這些篩選條件的職缺。試試調整班別、月薪或休假。</p>';
+ };
+ controls.forEach(control => control.addEventListener('change',apply));
+ P.querySelector('#region-match').onclick = () => {
+   step = 1;
+   W.pw = 0;
+   W.rv = null;
+   renderQ();
+ };
+ apply();
+ toPanel();
+}
 function openIntro(){const d=document.getElementById('intro');if(!d)return;
  d.innerHTML=`<button class="ix" type="button" aria-label="關閉">×</button><span class="kick"><i></i><span class="kb">JOB365中基層獵才・</span>日玖國際旗下團隊</span><h2 id="introH"><span class="nw">依你的需求，</span><span class="nw">推薦合適的正職</span></h2><p class="lead">日玖國際1991年成立。專業顧問會先問你的通勤、班別和期望薪資，再從合作企業的職缺裡挑出適合你的。</p><div class="facts big"><div><b>30<i>+</i></b><span>年人資經驗</span></div><div><b>3000<i>+</i></b><span>次求職諮詢</span></div><div><b>300<i>+</i></b><span>家合作企業</span></div><div><b>${JOBS.length}</b><span>個招募中職缺</span></div></div><div class="row"><button class="btn" id="igo" type="button">開始選地區</button></div>`;
  /* 關視窗會觸發 history.back()，瀏覽器可能把捲動位置還原；所以等 popstate 之後才捲動（W.ap），0.5秒沒等到就直接捲 */
@@ -1665,7 +1709,7 @@ function openZone(id,soft){
  P.innerHTML=`${backBtn()}<h2>${o.name}</h2><p class="lead" style="margin:0">${o.desc}。${done?`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個符合你的條件。`:`這一區${isleNow()?`在${isleNow().sub}`:''}有${all.length}個職缺。`}${ntx}</p>${consBlock(id)}${picks(all)}<div class="lab">這區的小日常</div><div class="bub" style="margin-top:0"><span id="say">${esc(DAY[id][0])}</span><button id="more" type="button">再聊一句</button></div><p class="visit">${VISITED.size==ZONES.length?`${ZONES.length}區的島民都聊過了`:`已經和<b>${VISITED.size}</b>區的島民聊過，還有${ZONES.length-VISITED.size}區沒去`}</p><div class="list">${all.length?all.map(x=>card(x.j,x.r)).join(''):'<p class="empty">這一區目前沒有符合你條件的職缺，可以去其他亮起來的區看看。</p>'}</div>${done?'':'<div class="row"><button class="btn" id="go">想知道哪些最適合我？開始配對</button></div>'}`;
  wireBack();const g=P.querySelector('#go');if(g)g.onclick=renderAvatar;
  let di=0;P.querySelector('#more').onclick=e=>{di=(di+1)%DAY[id].length;P.querySelector('#say').textContent=DAY[id][di];e.target.textContent=di==DAY[id].length-1?'從頭再聽一次':'再聊一句'};
- if(!soft&&!W.live&&innerWidth<900)P.scrollIntoView({behavior:'smooth',block:'start'});
+ if(!soft&&!W.live&&innerWidth<900)P.scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
 }
 function setHint(){if(W.fb)return;const hn=document.getElementById('hint'),h0=hn.innerHTML;if(W.night)hn.innerHTML='<b>下班後偷偷看機會？</b>先把喜歡的職缺放進背包，專業顧問明天 09:00 起回你<br><small>亮燈的建築有夜班職缺</small>';else hn.textContent=W.hasList?'橘色亮起來的區有適合你的職缺，點進去看':W.flt?`藍色亮起來的區有${W.flt.name}的職缺，點進去看`:HINT();
  /* 手機：提示換了內容才重新出現，幾秒後淡出，讓出島的下半部 */
@@ -1680,7 +1724,7 @@ function syncFlt(){if(ans.reg){if(!W.flt||W.flt.src!='ans'||W.flt.regs[0]!=ans.r
 function updPill(){const el=document.getElementById('rp');if(!el)return;const f=W.flt;el.hidden=!f;if(f){document.getElementById('rpn').textContent=f.name;document.getElementById('rpx').setAttribute('aria-label','清除地區篩選：'+f.name)}}
 /* 只有按膠囊的 ✕ 或「回到開頭」才清除地區 */
 function clearFlt(){if(ans.reg){delete ans.reg;delete ans.home}setFlt(null);markZones(W.res?results():null,1);clearOn();refreshPanel()}
-function refreshPanel(){if(P.querySelector('#again')){W.rv=JSON.stringify(ans);renderResult()}else if(W.pz&&P.querySelector('#say'))openZone(W.pz,1);else if(P.querySelector('.ship-z [data-r]'))step>=Q.length?renderResult():step>=0?renderQ():renderStart();else if(step>=0&&step<Q.length&&P.querySelector('.cnt'))renderQ()}
+function refreshPanel(){if(P.querySelector('.region-results'))renderStart();else if(P.querySelector('#again')){W.rv=JSON.stringify(ans);renderResult()}else if(W.pz&&P.querySelector('#say'))openZone(W.pz,1);else if(P.querySelector('.ship-z [data-r]'))step>=Q.length?renderResult():step>=0?renderQ():renderStart();else if(step>=0&&step<Q.length&&P.querySelector('.cnt'))renderQ()}
 /* 渡輪：u＝0停在小島旁，u＝1停在日玖碼頭 */
 function fPlace(f,u,dt,rev){u=Math.max(0,Math.min(1,u));const s=u*f.L,P=f.P,C=f.C;let i=1;while(i<C.length-1&&C[i]<s)i++;const a=P[i-1],b=P[i],k=Math.min(1,(s-C[i-1])/Math.max(1e-6,C[i]-C[i-1]));f.g.position.x=a.x+(b.x-a.x)*k;f.g.position.z=a.z+(b.z-a.z)*k;const ry=Math.atan2(b.x-a.x,b.z-a.z)+(rev?Math.PI:0);if(dt==null)f.g.rotation.y=ry;else{const d=((ry-f.g.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;f.g.rotation.y+=d*Math.min(1,dt*6)}f.u=u}
 function ferryTo(id,done){if(!W.ok||!W.fer){if(done)done();return}if(W.crate){W.crate.visible=false;W.crA=null}const tk=++W.fTok,calm=RDM()||W.snap;let now=0;W.fer.forEach(f=>{const to=f.id==id?1:0;f.ln.material=to?W.fLa:W.fLm;if(calm){f.an=null;fPlace(f,to);if(to)now=1;return}if(!f.an&&Math.abs(f.u-to)<.001){if(to)now=1;return}f.an={from:f.u,to,t:0,d:Math.max(.5,2.6*Math.abs(to-f.u)),done:to&&done?()=>{if(tk==W.fTok)done()}:null}});if(now&&done)done()}
@@ -1789,7 +1833,7 @@ function gdUpd(){const g=document.getElementById('gd'),st=document.getElementByI
  if(st.classList.contains('st0')!==at){st.classList.toggle('st0',at);if(!at){W.hS=0;setHint()}}}
 let gdRaf=0;const gdTick=()=>{if(!gdRaf)gdRaf=requestAnimationFrame(()=>{gdRaf=0;gdUpd()})};
 function gdWire(){document.getElementById('gd').onclick=()=>{W.gdS=1;gdUpd();toPanel()};addEventListener('scroll',gdTick,{passive:true});addEventListener('resize',gdTick);MOB.addEventListener?MOB.addEventListener('change',gdTick):MOB.addListener(gdTick);gdUpd()}
-renderStart=NW(renderStart,()=>'start');renderAvatar=NW(renderAvatar,()=>'avatar');renderQ=NW(renderQ,()=>'q'+step);renderResult=NW(renderResult,()=>'result');
+openRegion=NW(openRegion,region=>'region:'+region,(region,filters={})=>()=>openRegion(region,filters));renderStart=NW(renderStart,()=>'start');renderAvatar=NW(renderAvatar,()=>'avatar');renderQ=NW(renderQ,()=>'q'+step);renderResult=NW(renderResult,()=>'result');
 openZone=NW(openZone,id=>'z:'+id);openCons=NW(openCons,id=>'c:'+id);isleP=NW(isleP,s=>'i:'+s.id,s=>()=>openIsle(s.id));openShip=NW(openShip,k=>'s:'+k);openOffice=NW(openOffice,()=>'office');
 renderTeam=NW(renderTeam,()=>'team');renderQuiz=NW(renderQuiz,(i=0)=>'qz'+i);renderPassPanel=NW(renderPassPanel,()=>'pass');renderBag=NW(renderBag,()=>'bag');handOff=NW(handOff,()=>'hand');
 NB.onclick=navBackUser;NF.onclick=()=>navFwd();P.tabIndex=-1;
