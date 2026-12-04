@@ -486,7 +486,7 @@ dialog.intro .row{justify-content:center}
 @media(pointer:coarse){.map-controls button{min-width:44px;min-height:44px}}
 .stage:has(.map-controls:not([hidden])) .hint{bottom:60px}
 @media(max-width:900px){
- .stage,.stage canvas{touch-action:pan-y!important}
+ .stage,.stage .scene,.stage .scene canvas,.stage .lbl{touch-action:pan-y!important}
  .map-controls:not([hidden]){bottom:22px;left:10px}
  .stage.gdv .map-controls:not([hidden]){bottom:78px}
  .stage:has(.map-controls:not([hidden])) .hint{display:none}
@@ -651,6 +651,15 @@ dialog.intro .row{justify-content:center}
 .stage.night .lbl.office-sign{color:#fff;border-color:#c9d9ec;box-shadow:0 3px 10px rgb(0 0 0 / 36%),inset 0 -2px #f1f7ff,0 0 11px rgb(241 247 255 / 36%)}
 .stage.night .lbl.office-sign svg{color:#f1f7ff}
 @media(max-width:600px){.stage .lbl.office-sign{padding:5px 8px;font-size:13px}}
+
+@media(pointer:coarse){.stage,.stage .scene,.stage .scene canvas,.stage .lbl{touch-action:pan-y!important}}
+@media(max-width:600px){
+ .panel :is(.region-results,.zone-results) .list{gap:10px}
+ .panel :is(.region-results,.zone-results) .job{margin:0;padding:12px 13px 10px;border:1px solid light-dark(#dce5f0,#314762);border-radius:13px;background:light-dark(#fff,#152238)}
+ .panel :is(.region-results,.zone-results) .job details{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+ .panel :is(.region-results,.zone-results) .job .jt{gap:6px}
+ .panel :is(.region-results,.zone-results) .job .sv{font-size:.8125rem}
+}
 </style>
 </head>
 <body>
@@ -1354,42 +1363,68 @@ function initScene(){
   zoomTo(distance()*Math.exp(delta*.002));
  },{passive:false});
 
- // On touch screens, a vertical swipe remains native page scrolling.
+
+ // Capture touch pointers above the canvas controls. The browser owns vertical scrolling.
  const scene=document.getElementById('scene');
- let drag=null,pinch=null;
- const spread=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
- scene.addEventListener('touchstart',event=>{
-  if(event.touches.length===2){
+ const pointers=new Map();
+ let drag=null,pinch=null,usedGesture=false;
+ const spread=()=>{
+  const [first,second]=pointers.values();
+  return Math.hypot(first.x-second.x,first.y-second.y);
+ };
+ scene.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch')return;
+  const point={x:event.clientX,y:event.clientY};
+  pointers.set(event.pointerId,point);
+  if(pointers.size===1){
+   usedGesture=false;
+   drag={id:event.pointerId,...point,rotating:false};
+   pinch=null;
+  }else if(pointers.size===2){
    drag=null;
-   pinch={spread:spread(event.touches),distance:distance()};
-  }else if(event.touches.length===1){
-   const touch=event.touches[0];
-   drag={x:touch.clientX,y:touch.clientY,rotating:false};
+   usedGesture=true;
+   pinch={spread:spread(),distance:distance()};
+   stopCamera();
   }
- },{passive:true});
- scene.addEventListener('touchmove',event=>{
-  if(event.touches.length===2&&pinch){
-   if(event.cancelable)event.preventDefault();
-   zoomTo(pinch.distance*pinch.spread/Math.max(1,spread(event.touches)));
+ },true);
+ scene.addEventListener('pointermove',event=>{
+  if(!pointers.has(event.pointerId))return;
+  pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(pointers.size===2&&pinch){
+   zoomTo(pinch.distance*pinch.spread/Math.max(1,spread()));
    return;
   }
-  if(event.touches.length!==1||!drag)return;
-  const touch=event.touches[0], dx=touch.clientX-drag.x,dy=touch.clientY-drag.y;
+  if(pointers.size!==1||drag?.id!==event.pointerId)return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
   if(!drag.rotating){
-   if(Math.abs(dy)>=9&&Math.abs(dy)>=Math.abs(dx)){drag=null;return;}
-   if(Math.abs(dx)<9||Math.abs(dx)<=Math.abs(dy))return;
+   if(Math.abs(dy)>=8&&Math.abs(dy)>=Math.abs(dx)){drag=null;return;}
+   if(Math.abs(dx)<6||Math.abs(dx)<=Math.abs(dy))return;
    drag.rotating=true;
+   usedGesture=true;
   }
-  if(event.cancelable)event.preventDefault();
   stopCamera();
   spherical.setFromVector3(offset.copy(cam.position).sub(ctl.target));
   spherical.theta-=dx*2*Math.PI/Math.max(1,st.clientWidth);
   cam.position.copy(ctl.target).add(offset.setFromSpherical(spherical));
-  drag.x=touch.clientX;
- },{passive:false});
- const endTouch=()=>{drag=null;pinch=null};
- scene.addEventListener('touchend',endTouch,{passive:true});
- scene.addEventListener('touchcancel',endTouch,{passive:true});
+  ctl.update();
+  drag.x=event.clientX;
+ },true);
+ const endTouch=event=>{
+  pointers.delete(event.pointerId);
+  pinch=null;
+  drag=null;
+  if(event.type==='pointerup'&&usedGesture&&event.pointerType==='touch'){
+   event.preventDefault();
+  }
+ };
+ scene.addEventListener('pointerup',endTouch,true);
+ scene.addEventListener('pointercancel',endTouch,true);
+ scene.addEventListener('click',event=>{
+  if(!usedGesture||event.detail===0)return;
+  usedGesture=false;
+  event.preventDefault();
+  event.stopPropagation();
+ },true);
  W.hemi=new T.HemisphereLight(0xf2f6fb,0xc6d3e1,.7);sc.add(W.hemi);W.win={};W.night=0;W.nk=0;W.mv=[];
  const sun=new T.DirectionalLight(0xfff4e6,.86);sun.position.set(18,36,14);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:110});sun.shadow.mapSize.set(W.lo?1024:2048,W.lo?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sc.add(sun);W.sun=sun;
  const MC={},M=(hex,o={})=>{const k=hex+JSON.stringify(o);return MC[k]||(MC[k]=new T.MeshStandardMaterial(Object.assign({color:new T.Color(hex).convertSRGBToLinear(),roughness:.78,metalness:0},o)))};
@@ -1635,7 +1670,7 @@ function initScene(){
  R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
  /* 手機上下滑時瀏覽器接手捲動，補一個 pointerup 讓轉動狀態結束 */
  R.domElement.addEventListener('pointercancel',e=>{down=null;R.domElement.ownerDocument.dispatchEvent(new PointerEvent('pointerup',{pointerId:e.pointerId,pointerType:e.pointerType,bubbles:true}))});
- R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const ch=consHit();if(ch){W.chov=ch;setTimeout(()=>{if(W.chov==ch)W.chov=null},3000);openCons(ch);return}const h=ray.intersectObjects(W.groups,true)[0];if(!h){const wh=W.wkMeshes&&ray.intersectObjects(W.wkMeshes,false)[0];if(wh)walkerSay(wh.object.userData.wk);return}let o=h.object;while(o&&!o.userData.zone)o=o.parent;if(o){const zz=o.userData.zone;zz=='office'?openOffice():zz.startsWith('ship:')?openShip(zz.slice(5)):zz.startsWith('isle:')?openIsle(zz.slice(5)):openZone(zz)}});
+ R.domElement.addEventListener('pointerup',e=>{if((usedGesture&&e.pointerType==='touch')||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const ch=consHit();if(ch){W.chov=ch;setTimeout(()=>{if(W.chov==ch)W.chov=null},3000);openCons(ch);return}const h=ray.intersectObjects(W.groups,true)[0];if(!h){const wh=W.wkMeshes&&ray.intersectObjects(W.wkMeshes,false)[0];if(wh)walkerSay(wh.object.userData.wk);return}let o=h.object;while(o&&!o.userData.zone)o=o.parent;if(o){const zz=o.userData.zone;zz=='office'?openOffice():zz.startsWith('ship:')?openShip(zz.slice(5)):zz.startsWith('isle:')?openIsle(zz.slice(5)):openZone(zz)}});
  /* 滑鼠移到建築上：整區浮起來、名牌變橘色 */
  R.domElement.addEventListener('pointermove',e=>{W.lastIn=performance.now();if(e.pointerType!='mouse'||e.buttons)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);W.chov=consHit();if(W.chov){W.hov=null;R.domElement.style.cursor='pointer';return}const h=ray.intersectObjects(W.groups,true)[0];let o=h&&h.object;while(o&&!o.userData.zone)o=o.parent;const id=o?o.userData.zone:null;W.hov=id&&W.zg[id]?id:null;R.domElement.style.cursor=id?'pointer':''});
  R.domElement.addEventListener('pointerleave',()=>{W.hov=null;W.chov=null;R.domElement.style.cursor=''});
