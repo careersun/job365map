@@ -2016,24 +2016,41 @@ function bakeFig(o){const T=W.T,K=W.bk||(W.bk={}),key=JSON.stringify(o);if(K[key
 function buildArrivalCrowd(scene,compact){
  const T=W.T,still=RDM();
  const looks=[
-  {hair:'short',hc:'#30251f',sk:'#e3ad80',shirt:'#447b9d',pants:'#435369'},
-  {hair:'bob',hc:'#493023',sk:'#e6b692',shirt:'#cd7857',pants:'#49505b'},
-  {hair:'cap',hc:'#394751',sk:'#be8663',shirt:'#5e8c77',pants:'#51495a'}
+  {hair:'short',hc:'#30251f',sk:'#e3ad80',tc:'#407da3',pc:'#435369',top:'jacket'},
+  {hair:'bob',hc:'#493023',sk:'#e6b692',tc:'#d47956',pc:'#49505b',top:'cardigan'},
+  {hair:'cap',hc:'#5c856d',sk:'#be8663',tc:'#f0d6a1',pc:'#51495a',back:1,bc:'#4b7269'},
+  {hair:'long',hc:'#382e27',sk:'#ad7358',tc:'#9a6489',pc:'#d4bac7',top:'cardigan'},
+  {hair:'curly',hc:'#483326',sk:'#dba47a',tc:'#d5a349',pc:'#596365',back:1,bc:'#8b593f'},
+  {hair:'side',hc:'#211f27',sk:'#e5bd99',tc:'#51728a',pc:'#c6ac8d',top:'blazer'},
+  {hair:'bun',hc:'#6c4836',sk:'#e9b899',tc:'#689484',pc:'#364d61',top:'jacket'},
+  {hair:'buzz',hc:'#332a25',sk:'#af7759',tc:'#a9554c',pc:'#526891',back:1,bc:'#a08f58'},
+  {hair:'pony',hc:'#4a322a',sk:'#f0c5a7',tc:'#8290bb',pc:'#64544c',top:'cardigan'},
+  {hair:'cap',hc:'#b47148',sk:'#d2a182',tc:'#428582',pc:'#3a4b56',top:'tee'}
  ];
- // Incoming boats stay in open water, outside the island and the pier.
+ // Uneven groups arrive from separate directions and stay offshore.
  const positions=[
-  [-27,18],[-18,27],[-9,33],[-1,36],[9,32],[18,28],[27,20],
-  [31,9],[33,-3],[26,-17],[-26,-15],[-32,-3],[-18,-26],[12,-31]
+  [-28,16],[20,29],[-12,-30],[30,-7],[-31,-11],[8,31],
+  [28,13],[-36,8],[7,-36],[-17,31],[37,-2],[14,-27],[-23,-21],[23,39]
  ];
- const boats=positions.filter((_,i)=>!compact||i%2===0).map(([x,z],i)=>({
-  x,z,heading:Math.atan2(-x,-z),phase:i*.43
+ const boats=positions.filter((_,i)=>!compact||i<7).map(([x,z],i)=>({
+  x,z,heading:Math.atan2(-x,-z)+[-.24,.16,.31,-.14,.27,-.33,.1][i%7],
+  phase:i*1.17,size:[1,.91,1.1,.96][i%4]
  }));
- const groups=boats.flatMap((_,boat)=>[{boat,seat:-.37},{boat,seat:.37}]);
+ const groups=boats.flatMap((_,boat)=>[{boat,seat:-.48,look:(boat*3)%looks.length},{boat,seat:.62,look:(boat*3+4)%looks.length}]);
  const hulls=new T.InstancedMesh(new T.CylinderGeometry(.67,.45,.36,8),
   new T.MeshStandardMaterial({color:new T.Color('#a96542').convertSRGBToLinear(),roughness:.82}),boats.length);
  const decks=new T.InstancedMesh(new T.CylinderGeometry(.61,.61,.08,8),
   new T.MeshStandardMaterial({color:new T.Color('#e4af74').convertSRGBToLinear(),roughness:.9}),boats.length);
- hulls.frustumCulled=decks.frustumCulled=false;scene.add(hulls,decks);
+ const masts=new T.InstancedMesh(new T.CylinderGeometry(.034,.049,1.88,6),
+  new T.MeshStandardMaterial({color:new T.Color('#72513a').convertSRGBToLinear(),roughness:.8}),boats.length);
+ const sailGeometry=new T.BufferGeometry();
+ sailGeometry.setAttribute('position',new T.Float32BufferAttribute([0,.31,.06, 0,1.87,0, .09,.43,-1.06, .12,.91,-.49],3));
+ sailGeometry.setIndex([0,1,3,0,3,2,1,2,3]);sailGeometry.computeVertexNormals();
+ const sails=new T.InstancedMesh(sailGeometry,new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.92}),boats.length);
+ const canvasColors=['#fff0d6','#e8ecdf','#df976d','#fbf2db','#afc7d4','#edce9a'];
+ boats.forEach((_,i)=>sails.setColorAt(i,new T.Color(canvasColors[i%canvasColors.length]).convertSRGBToLinear()));
+ hulls.frustumCulled=decks.frustumCulled=masts.frustumCulled=sails.frustumCulled=false;
+ scene.add(hulls,decks,masts,sails);
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});
  const pose=new T.Object3D(),limbPose=new T.Object3D();
  const batches=looks.map((look,style)=>{
@@ -2055,7 +2072,7 @@ function buildArrivalCrowd(scene,compact){
   geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
   geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   geometry.setIndex(indices);
-  const people=groups.filter((_,i)=>i%looks.length===style);
+  const people=groups.filter(person=>person.look===style);
   const mesh=new T.InstancedMesh(geometry,material,people.length);
   mesh.frustumCulled=false;scene.add(mesh);
   return {mesh,people};
@@ -2070,11 +2087,18 @@ function buildArrivalCrowd(scene,compact){
    boat.drawY=-.43+(still?0:.065*Math.sin(time*1.5+boat.phase));
    const roll=still?0:.035*Math.sin(time*1.3+boat.phase);
    pose.position.set(boat.drawX,boat.drawY,boat.drawZ);
-   pose.rotation.set(0,bearing,roll);pose.scale.set(1.22,1,2.08);pose.updateMatrix();
+   pose.rotation.set(0,bearing,roll);pose.scale.set(1.22*boat.size,1,2.08*boat.size);pose.updateMatrix();
    hulls.setMatrixAt(i,pose.matrix);
    pose.position.y+=.19;pose.updateMatrix();decks.setMatrixAt(i,pose.matrix);
+   const mastX=boat.drawX+sin*.11,mastZ=boat.drawZ+cos*.11;
+   pose.scale.setScalar(boat.size);
+   pose.position.set(mastX,boat.drawY+.24+boat.size*.94,mastZ);
+   pose.updateMatrix();masts.setMatrixAt(i,pose.matrix);
+   pose.position.y=boat.drawY+.24;
+   pose.rotation.y=bearing+(i%2?.38:-.28)+(still?0:.12*Math.sin(time*.9+boat.phase));
+   pose.updateMatrix();sails.setMatrixAt(i,pose.matrix);
   });
-  hulls.instanceMatrix.needsUpdate=decks.instanceMatrix.needsUpdate=true;
+  hulls.instanceMatrix.needsUpdate=decks.instanceMatrix.needsUpdate=masts.instanceMatrix.needsUpdate=sails.instanceMatrix.needsUpdate=true;
   batches.forEach(({mesh,people})=>{
    people.forEach((person,i)=>{
     const boat=boats[person.boat],sin=Math.sin(boat.heading),cos=Math.cos(boat.heading);
