@@ -476,11 +476,15 @@ dialog.intro .row{justify-content:center}
  .region-results .job .jt,.zone-results .job .jt{flex-wrap:wrap}
 }
 
-.map-controls:not([hidden]){position:absolute;z-index:5;left:14px;bottom:14px;display:flex;gap:2px;padding:3px;max-width:calc(100% - 28px);border:1px solid #dae5f0;border-radius:13px;background:#f9fcff;color:#20446a;box-shadow:0 4px 14px #243c5c26}
-.map-controls button{min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-weight:700}
-.map-controls button:hover,.map-controls button:focus-visible{background:#e6effa}
-.map-controls button:focus-visible{outline:2px solid #4778b8}
-.stage:has(.map-controls:not([hidden])) .hint{bottom:72px}
+.map-controls:not([hidden]){position:absolute;z-index:5;left:14px;bottom:14px;display:flex;align-items:center;gap:1px;padding:2px;max-width:calc(100% - 28px);border:1px solid rgb(255 255 255 / 60%);border-radius:11px;background:rgb(247 252 255 / 52%);color:#183e63;-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);box-shadow:0 3px 12px rgb(21 49 78 / 15%)}
+.map-controls button{min-height:32px;min-width:32px;padding:0 7px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.map-controls button:nth-child(-n+2){font-size:17px}
+.map-controls button:hover,.map-controls button:focus-visible{background:rgb(255 255 255 / 55%)}
+.map-controls button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.stage.night .map-controls:not([hidden]){border-color:rgb(210 225 248 / 27%);background:rgb(18 34 63 / 64%);color:#ecf5ff}
+.stage.night .map-controls button:hover,.stage.night .map-controls button:focus-visible{background:rgb(234 244 255 / 18%)}
+@media(pointer:coarse){.map-controls button{min-width:44px;min-height:44px}}
+.stage:has(.map-controls:not([hidden])) .hint{bottom:60px}
 @media(max-width:900px){
  .stage,.stage canvas{touch-action:pan-y!important}
  .map-controls:not([hidden]){bottom:22px;left:10px}
