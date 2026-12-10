@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-10",
-  "open": 196,
-  "total": 199,
-  "new30": 9,
+  "open": 200,
+  "total": 203,
+  "new30": 13,
   "monthly": [
     {
       "month": "2026-07",
@@ -26,31 +26,31 @@
     },
     {
       "month": "2026-12",
-      "n": 199
+      "n": 203
     }
   ],
   "industries": [],
   "regions": [
     {
       "name": "桃園市",
-      "n": 39,
+      "n": 42,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taoyuan.html",
       "industries": [],
       "latest": [
         {
-          "title": "便服 機電工程人員",
-          "area": "桃園區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0199.html"
+          "title": "接駁司機 周休二日",
+          "area": "大園區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0202.html"
         },
         {
-          "title": "進出口行政專員",
-          "area": "桃園區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0191.html"
+          "title": "中班 品管助理工程師",
+          "area": "大園區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0201.html"
         },
         {
-          "title": "觀音 工地主任",
-          "area": "觀音區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0188.html"
+          "title": "採購助理(約聘)",
+          "area": "大園區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0200.html"
         }
       ]
     },
@@ -125,10 +125,15 @@
     },
     {
       "name": "新北市",
-      "n": 16,
+      "n": 17,
       "url": "https://job365hire.com.tw/job365map/jobs/area/new-taipei.html",
       "industries": [],
       "latest": [
+        {
+          "title": "中和 外商 駐廠設備工程師",
+          "area": "中和區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0203.html"
+        },
         {
           "title": "送貨司機 (3.5噸)",
           "area": "板橋區",
@@ -138,11 +143,6 @@
           "title": "貨車司機 (五噸)",
           "area": "五股區",
           "url": "https://job365hire.com.tw/job365map/jobs/J0164.html"
-        },
-        {
-          "title": "三重 一般會計 周休六日見紅休",
-          "area": "三重區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0152.html"
         }
       ]
     },
@@ -298,16 +298,16 @@
       "n": 26
     },
     {
+      "name": "工程師",
+      "n": 22
+    },
+    {
       "name": "銷售人員",
       "n": 22
     },
     {
-      "name": "工程師",
-      "n": 20
-    },
-    {
       "name": "內勤",
-      "n": 18
+      "n": 19
     },
     {
       "name": "管理職",
@@ -342,6 +342,10 @@
       "n": 3
     },
     {
+      "name": "司機",
+      "n": 3
+    },
+    {
       "name": "專業職",
       "n": 3
     },
@@ -363,10 +367,6 @@
     },
     {
       "name": "門市管理",
-      "n": 2
-    },
-    {
-      "name": "司機",
       "n": 2
     },
     {
@@ -395,6 +395,42 @@
     }
   ],
   "latest": [
+    {
+      "id": "J0203",
+      "title": "中和 外商 駐廠設備工程師",
+      "region": "新北市",
+      "area": "中和區",
+      "salary": "月薪45,000-65,000",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0203.html"
+    },
+    {
+      "id": "J0202",
+      "title": "接駁司機 周休二日",
+      "region": "桃園市",
+      "area": "大園區",
+      "salary": "月薪38,000~42,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0202.html"
+    },
+    {
+      "id": "J0201",
+      "title": "中班 品管助理工程師",
+      "region": "桃園市",
+      "area": "大園區",
+      "salary": "月薪46,000~53,500起",
+      "shift": "中班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0201.html"
+    },
+    {
+      "id": "J0200",
+      "title": "採購助理(約聘)",
+      "region": "桃園市",
+      "area": "大園區",
+      "salary": "月薪36,000~42,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0200.html"
+    },
     {
       "id": "J0199",
       "title": "便服 機電工程人員",
@@ -466,42 +502,6 @@
       "salary": "月薪29,500~34,000起",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0192.html"
-    },
-    {
-      "id": "J0191",
-      "title": "進出口行政專員",
-      "region": "桃園市",
-      "area": "桃園區",
-      "salary": "月薪35,000~40,000起",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0191.html"
-    },
-    {
-      "id": "J0190",
-      "title": "客服維修工程師 周休二日",
-      "region": "新竹縣",
-      "area": "竹北市",
-      "salary": "月薪42,000~55,000",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0190.html"
-    },
-    {
-      "id": "J0189",
-      "title": "生管工程師 周休二日",
-      "region": "新竹縣",
-      "area": "竹北市",
-      "salary": "月薪40,000~55,000",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0189.html"
-    },
-    {
-      "id": "J0188",
-      "title": "觀音 工地主任",
-      "region": "桃園市",
-      "area": "觀音區",
-      "salary": "月薪80,000起",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0188.html"
     }
   ]
 }
