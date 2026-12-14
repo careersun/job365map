@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-14",
-  "open": 205,
-  "total": 208,
-  "new30": 18,
+  "open": 208,
+  "total": 211,
+  "new30": 21,
   "monthly": [
     {
       "month": "2026-07",
@@ -26,16 +26,16 @@
     },
     {
       "month": "2026-12",
-      "n": 208
+      "n": 211
     }
   ],
   "industries": [
     {
-      "name": "製造業",
-      "n": 36
+      "name": "半導體",
+      "n": 39
     },
     {
-      "name": "半導體",
+      "name": "製造業",
       "n": 36
     },
     {
@@ -129,6 +129,50 @@
   ],
   "regions": [
     {
+      "name": "新竹縣",
+      "n": 45,
+      "url": "https://job365hire.com.tw/job365map/jobs/area/hsinchu-county.html",
+      "industries": [
+        {
+          "name": "半導體",
+          "n": 20
+        },
+        {
+          "name": "製造業",
+          "n": 7
+        },
+        {
+          "name": "餐飲業",
+          "n": 6
+        },
+        {
+          "name": "科技業",
+          "n": 4
+        },
+        {
+          "name": "建物裝修及裝潢業",
+          "n": 3
+        }
+      ],
+      "latest": [
+        {
+          "title": "五華工業區 廠務",
+          "area": "芎林鄉",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0211.html"
+        },
+        {
+          "title": "生產工程師 可培訓",
+          "area": "芎林鄉",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0210.html"
+        },
+        {
+          "title": "近竹東 產線技術員",
+          "area": "芎林鄉",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0209.html"
+        }
+      ]
+    },
+    {
       "name": "桃園市",
       "n": 42,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taoyuan.html",
@@ -169,50 +213,6 @@
           "title": "採購助理(約聘)",
           "area": "大園區",
           "url": "https://job365hire.com.tw/job365map/jobs/J0200.html"
-        }
-      ]
-    },
-    {
-      "name": "新竹縣",
-      "n": 42,
-      "url": "https://job365hire.com.tw/job365map/jobs/area/hsinchu-county.html",
-      "industries": [
-        {
-          "name": "半導體",
-          "n": 17
-        },
-        {
-          "name": "製造業",
-          "n": 7
-        },
-        {
-          "name": "餐飲業",
-          "n": 6
-        },
-        {
-          "name": "科技業",
-          "n": 4
-        },
-        {
-          "name": "建物裝修及裝潢業",
-          "n": 3
-        }
-      ],
-      "latest": [
-        {
-          "title": "消防安檢工程師 湖口",
-          "area": "湖口鄉",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0208.html"
-        },
-        {
-          "title": "(高考) 消防設備士 湖口",
-          "area": "湖口鄉",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0207.html"
-        },
-        {
-          "title": "湖口 消防安全設備 業務工程師",
-          "area": "湖口鄉",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0206.html"
         }
       ]
     },
@@ -580,7 +580,7 @@
   "categories": [
     {
       "name": "技術員",
-      "n": 37
+      "n": 38
     },
     {
       "name": "餐飲人員",
@@ -588,7 +588,7 @@
     },
     {
       "name": "工程師",
-      "n": 22
+      "n": 23
     },
     {
       "name": "銷售人員",
@@ -616,7 +616,7 @@
     },
     {
       "name": "專業職",
-      "n": 5
+      "n": 6
     },
     {
       "name": "倉管",
@@ -684,6 +684,33 @@
     }
   ],
   "latest": [
+    {
+      "id": "J0211",
+      "title": "五華工業區 廠務",
+      "region": "新竹縣",
+      "area": "芎林鄉",
+      "salary": "月薪45,000~50,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0211.html"
+    },
+    {
+      "id": "J0210",
+      "title": "生產工程師 可培訓",
+      "region": "新竹縣",
+      "area": "芎林鄉",
+      "salary": "月薪40.000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0210.html"
+    },
+    {
+      "id": "J0209",
+      "title": "近竹東 產線技術員",
+      "region": "新竹縣",
+      "area": "芎林鄉",
+      "salary": "月薪32,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0209.html"
+    },
     {
       "id": "J0208",
       "title": "消防安檢工程師 湖口",
@@ -764,33 +791,6 @@
       "salary": "月薪36,000~42,000起",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0200.html"
-    },
-    {
-      "id": "J0199",
-      "title": "便服 機電工程人員",
-      "region": "桃園市",
-      "area": "桃園區",
-      "salary": "月薪40,000~45,000起",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0199.html"
-    },
-    {
-      "id": "J0198",
-      "title": "事故處理文書助理",
-      "region": "台北市",
-      "area": "松山區",
-      "salary": "月薪36,000~40,000",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0198.html"
-    },
-    {
-      "id": "J0197",
-      "title": "日式洋食 西餐廚師",
-      "region": "台北市",
-      "area": "信義區",
-      "salary": "月薪41,000~43,000",
-      "shift": "排班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0197.html"
     }
   ]
 }
