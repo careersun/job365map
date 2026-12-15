@@ -1042,6 +1042,11 @@ body:not(.seen) #fl-line,body:not(.seen) #tm{display:none!important}
 /* v42：選單下拉和右上按鈕的右緣，對齊頁首「選單」按鈕 */
 .site-menu{right:14px}
 @media(max-width:900px){.site-menu{right:10px}.stage{--hud-edge:10px}.stage .hud.tr{right:10px}}
+/* v45：職缺卡「用 LINE 詢問這個職缺」撐滿一行，字和「看完整職缺」同一條左緣 */
+.job details .job-contact{grid-template-columns:1fr}
+.job details .job-action-line{justify-content:space-between;gap:8px;padding-inline:12px;text-align:start;white-space:nowrap}
+/* v45：職缺卡按鈕框往左外掛，讓按鈕字對齊卡片內文左緣 */
+.job details .job-actions .job-action{margin-left:-13px;width:calc(100% + 13px)}
 </style>
 </head>
 <body>
