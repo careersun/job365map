@@ -906,6 +906,10 @@ body>header .brand-copy small{display:block;font-size:.75rem;font-weight:400;lin
 .lucky-job{display:grid;gap:2px}
 .lucky-job span{color:#5d6573;font-size:.9375rem}
 
+/* v40：認識我們只留三個數字，排成一列 */
+.facts.big.three{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px}
+@media(max-width:420px){.facts.big.three b{font-size:26px}}
+
 /* v21：手機版抽屜 */
 .sheet-grip{display:none}
 @media(max-width:900px){
@@ -1352,7 +1356,7 @@ function liveRedraw(fn){const y=scrollY,panelY=P.scrollTop,ls=[...P.querySelecto
  W.live=1;try{fn()}finally{W.live=0}
  const d=P.querySelector('.allj');if(aj&&d&&!d.open){d.open=true;if(d.ontoggle)d.ontoggle()}
  if(op.length)P.querySelectorAll('.job').forEach(j=>{const b=j.querySelector('.sv'),dt=j.querySelector('details');if(b&&dt&&op.includes(b.dataset.id))dt.open=true});
- P.querySelectorAll('.list').forEach((l,i)=>{if(ls[i])l.scrollTop=ls[i]});if(!MOB.matches)P.scrollTop=panelY;if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
+ P.querySelectorAll('.list').forEach((l,i)=>{if(ls[i])l.scrollTop=ls[i]});P.scrollTop=panelY;if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
 function liveSub(k){const t=k.slice(2);
  if(k.startsWith('z:')&&P.querySelector('#say'))liveRedraw(()=>openZone(t));
  else if(k.startsWith('c:')&&P.querySelector('.cc'))liveRedraw(()=>openCons(t));
@@ -2214,8 +2218,8 @@ function buildArrivalCrowd(scene,compact){
  ];
  // Uneven groups arrive from separate directions and stay offshore.
  const positions=[
-  [-28,16],[20,29],[-12,-30],[30,-7],[-31,-11],[8,31],
-  [28,13],[-36,8],[7,-36],[-17,31],[37,-2],[14,-27],[-23,-21],[23,39]
+  [-24,20],[20,29],[-12,-30],[30,-7],[-25,-5],[8,31],
+  [28,13],[-36,8],[7,-36],[-17,31],[37,-2],[14,-27],[-18,-19],[23,39]
  ];
  const boats=positions.filter((_,i)=>!compact||i<7).map(([x,z],i)=>({
   x,z,heading:Math.atan2(-x,-z)+[-.24,.16,.31,-.14,.27,-.33,.1][i%7],
@@ -2380,7 +2384,7 @@ function animIsland(t,dt,calm){
  const e=W.env;if(!e||calm)return;
  e.sh.forEach((m,i)=>{m.position.x+=dt*(.8+i*.25);if(m.position.x>34)m.position.x=-34});
  e.gull.forEach((g,i)=>{const a=t*(.16+i*.035)+i*1.7,r=15+i*3;g.position.set(Math.cos(a)*r,10+i*.9+Math.sin(t+i)*.6,Math.sin(a)*r);g.rotation.y=-a;g.userData.w.forEach((w,k)=>w.rotation.z=(k?-1:1)*(.15+Math.sin(t*7+i)*.45))});
- e.boats.forEach((b,i)=>{const a=-t*.045*(i?1.3:1)+i*3,r=44+i*5;b.position.set(Math.cos(a)*r,-.4+Math.sin(t*1.4+i)*.07,Math.sin(a)*r);b.rotation.y=-a;b.rotation.z=Math.sin(t*1.1+i)*.05});
+ e.boats.forEach((b,i)=>{const A=i?[8,118]:[248,295],r=i?49:46,ph=t*(i?.05:.065)+i*2,u=(1-Math.cos(ph))/2,a=(A[0]+(A[1]-A[0])*u)*Math.PI/180,ry=-a+(Math.sin(ph)>=0?Math.PI:0);b.position.set(Math.cos(a)*r,-.4+Math.sin(t*1.4+i)*.07,Math.sin(a)*r);if(b.userData.ry==null)b.userData.ry=ry;let d=ry-b.userData.ry;d=Math.atan2(Math.sin(d),Math.cos(d));b.userData.ry+=d*Math.min(1,(dt||.016)*2.5);b.rotation.y=b.userData.ry;b.rotation.z=Math.sin(t*1.1+i)*.05});
  e.shim.offset.set(t*.012,t*.007);W.clouds.forEach(c=>{c.position.x+=dt*.5;if(c.position.x>60)c.position.x=-60})}
 function consBubble(w,h,tmp){let el=W.cb;if(!el){el=W.cb=document.createElement('div');el.className='say cb';document.getElementById('lbls').appendChild(el)}const id=W.chov;if(!id){el.classList.remove('show');return}const c=CONS.find(x=>x.id==id),g=W.cons.find(x=>x.userData.cons==id);if(!c||!g)return;if(el.dataset.id!=id){el.dataset.id=id;el.innerHTML=`<small>${c.n}・JOB365 專業顧問</small>${c.say}`}el.classList.add('show');g.getWorldPosition(tmp);tmp.y+=3.1;tmp.project(W.cam);bxy(el,(tmp.x*.5+.5)*w,(-tmp.y*.5+.5)*h-8,w)}
 
@@ -2536,7 +2540,7 @@ function openRegion(region, filters = {}) {
  }else toPanel();
 }
 function openIntro(){const d=document.getElementById('intro');if(!d)return;
- d.innerHTML=`<button class="ix" type="button" aria-label="關閉">×</button><span class="kick"><i></i><span class="kb">JOB365中基層獵才・</span>日玖國際旗下團隊</span><h2 id="introH"><span class="nw">依你的需求，</span><span class="nw">推薦合適的正職</span></h2><p class="lead">日玖國際1991年成立。專業顧問會先問你的通勤、班別和期望薪資，再從合作企業的職缺裡挑出適合你的。</p><div class="facts big"><div><b>30<i>+</i></b><span>年人資經驗</span></div><div><b>3000<i>+</i></b><span>次求職諮詢</span></div><div><b>300<i>+</i></b><span>家合作企業</span></div><div><b>${JOBS.length}</b><span>個招募中職缺</span></div></div><div class="row"><button class="btn" id="igo" type="button">開始選地區</button></div>`;
+ d.innerHTML=`<button class="ix" type="button" aria-label="關閉">×</button><span class="kick"><i></i><span class="kb">JOB365中基層獵才・</span>日玖國際旗下團隊</span><h2 id="introH"><span class="nw">依你的需求，</span><span class="nw">推薦合適的正職</span></h2><p class="lead">日玖國際1991年成立。專業顧問會先問你的通勤、班別和期望薪資，再從合作企業的職缺裡挑出適合你的。</p><div class="facts big three"><div><b>30<i>+</i></b><span>年人資經驗</span></div><div><b>3000<i>+</i></b><span>次求職諮詢</span></div><div><b>300<i>+</i></b><span>家合作企業</span></div></div><div class="row"><button class="btn" id="igo" type="button">開始選地區</button></div>`;
  /* 關視窗會觸發 history.back()，瀏覽器可能把捲動位置還原；所以等 popstate 之後才捲動（W.ap），0.5秒沒等到就直接捲 */
  const shut=after=>{const p=!!(history.state&&history.state.intro);if(d.close)d.close();else{d.removeAttribute('open');introBack()}if(p){W.ap=after;setTimeout(()=>{if(W.ap===after){W.ap=null;after()}},500)}else after()},close=()=>shut(toPanel);d.onclose=introBack;
  d.querySelector('.ix').onclick=close;d.querySelector('#igo').onclick=()=>shut(toRegs);d.onclick=e=>{if(e.target===d)close()};
@@ -3024,12 +3028,12 @@ function fadePanel(){
  if(RDM()||!P.animate)return;
  panelFade=P.animate([{opacity:.84},{opacity:1}],{duration:150,easing:'ease-out'});
 }
-function NW(f,kf,rf){const g=function(...a){if(NAVD)return f.apply(this,a);const top=NAV[NAV.length-1],panelY=P.scrollTop;NAVD++;let out;try{out=f.apply(this,a)}finally{NAVD--}const key=kf(...a),s=step,r=rf?rf(...a):()=>g(...a);if(top&&top.k!==key&&!NAVR&&!W.live&&!MOB.matches){top.panelY=panelY;P.scrollTop=0}navRec(key,()=>{step=s;r()});if(top&&top.k!==key&&!NAVR&&!W.live)fadePanel();return out};return g}
+function NW(f,kf,rf){const g=function(...a){if(NAVD)return f.apply(this,a);const top=NAV[NAV.length-1],panelY=P.scrollTop;NAVD++;let out;try{out=f.apply(this,a)}finally{NAVD--}const key=kf(...a),s=step,r=rf?rf(...a):()=>g(...a);if(top&&top.k!==key&&!NAVR&&!W.live){top.panelY=panelY;P.scrollTop=0}navRec(key,()=>{step=s;r()});if(top&&top.k!==key&&!NAVR&&!W.live)fadePanel();return out};return g}
 function navBack(){if(NAV.length<2)return false;const cur=NAV.pop();cur.panelY=P.scrollTop;cur.cam=camNow();cur.a=snapA();FWD.push(cur);const e=NAV[NAV.length-1];navGo(e,()=>e.r());navUI();return true}
 /* 下一步：把剛剛退掉的那一頁接回來，鏡頭、地區、護照一起還原 */
 function navFwd(pop){const e=FWD.pop();if(!e)return false;const top=NAV[NAV.length-1];if(top){top.panelY=P.scrollTop;top.cam=camNow();top.a=snapA()}NAV.push(e);navGo(e,()=>e.r());if(!pop){try{history.pushState({j365:NAV.length},'')}catch(x){}}HN++;navUI();return true}
 /* 退回某一筆紀錄：先把地區篩選還原成那一頁當時的樣子（渡輪跟著直接停好），再重畫；W.snap 期間人物、渡輪、Amy、貨箱都直接放到定位 */
-function navGo(e,run){const f0=W.flt,a0=JSON.stringify(ans),g0=JSON.stringify(W.glow||null);NAVR=1;W.snap=1;try{ansTo(e.a);visTo(e.v);fltTo(e.f);run();if(W.flt!==f0||JSON.stringify(ans)!==a0||JSON.stringify(W.glow||null)!==g0)markZones(step>=Q.length||narrowed()?results():null,1);if(e.k!='hand')handReset();if(e.cam)camSet(e.cam);if(!MOB.matches)P.scrollTop=e.panelY||0;fadePanel()}finally{NAVR=0;W.snap=0;W.camMark=null}}
+function navGo(e,run){const f0=W.flt,a0=JSON.stringify(ans),g0=JSON.stringify(W.glow||null);NAVR=1;W.snap=1;try{ansTo(e.a);visTo(e.v);fltTo(e.f);run();if(W.flt!==f0||JSON.stringify(ans)!==a0||JSON.stringify(W.glow||null)!==g0)markZones(step>=Q.length||narrowed()?results():null,1);if(e.k!='hand')handReset();if(e.cam)camSet(e.cam);P.scrollTop=e.panelY||0;fadePanel()}finally{NAVR=0;W.snap=0;W.camMark=null}}
 /* v16：每筆紀錄的 a＝離開那一頁時的答案（ans）、性格快測的答案（QA）、翻牌看過沒有（W.rv）。退回、下一步都先倒回這份，再重畫，畫面就跟當時一樣 */
 /* v17：快照多記 me（小人穿搭 ME）、g（性格快測亮起的區 W.glow）、role（結果名稱 W.role）、jv（當時的職缺表版本）。背包 SAVED 不倒回。
    職缺表在逛的途中更新過（jv 對不上），就把翻牌當成看過了，回到配對結果直接顯示列表，不用新資料重播舊的翻牌 */
@@ -3257,23 +3261,42 @@ addEventListener('scroll',flPos,{passive:true});addEventListener('resize',flPos)
 /* v21：手機版抽屜。小島固定在上面，職缺面板是可以上拉的抽屜：peek 看島、half 一般、full 看清單 */
 const SN={peek:.36,half:.58,full:.92},GRIP=30;
 function sheetSet(px,anim){const m=document.querySelector('main'),H=m.clientHeight||innerHeight,lo=Math.round(H*.2)-GRIP,hi=Math.round(H*SN.full)-GRIP;px=Math.max(lo,Math.min(hi,px));m.classList.toggle('sh-anim',!!anim&&!RDM());m.style.setProperty('--sh',Math.round(px)+'px');const fl=document.getElementById('fl-line');if(fl)fl.classList.toggle('mini',px<H*.4)}
+function sheetHi(){const H=document.querySelector('main').clientHeight||innerHeight;return Math.round(H*SN.full)-GRIP}
+const VS=[];function vsAdd(y,t){t=t||performance.now();VS.push([t,y]);while(VS.length>2&&t-VS[0][0]>100)VS.shift()}
+function vsGet(te){if(VS.length<2)return 0;const a=VS[0],b=VS[VS.length-1];if((te||performance.now())-b[0]>120)return 0;return (a[1]-b[1])/Math.max(16,b[0]-a[0])}
+let sdRaf=0,sdPx=0;function sheetDrag(px){sdPx=px;if(!sdRaf)sdRaf=requestAnimationFrame(()=>{sdRaf=0;sheetSet(sdPx,false)})}
+function sheetSnap(v){if(sdRaf){cancelAnimationFrame(sdRaf);sdRaf=0;sheetSet(sdPx,false)}const H=document.querySelector('main').clientHeight||innerHeight,cur=(P.offsetHeight+GRIP)/H,ks=['peek','half','full'];let k=ks.reduce((a,b)=>Math.abs(SN[b]-cur)<Math.abs(SN[a]-cur)?b:a);if(Math.abs(v)>.3){const c=v>0?ks.filter(x=>SN[x]>cur+.02):ks.filter(x=>SN[x]<cur-.02).reverse();if(c[0])k=c[0]}sheetTo(k)}
 function sheetTo(k){W.sheet=k;const m=document.querySelector('main');sheetSet((m.clientHeight||innerHeight)*SN[k]-GRIP,true);requestAnimationFrame(()=>{flPos();nbPos()})}
 function wireSheet(){const m=document.querySelector('main'),g=document.getElementById('sheet-grip'),st=document.getElementById('stage');sheetTo(W.sheet||'half');
  let y0=0,h0=0,t0=0,drag=false,moved=0;
- g.addEventListener('pointerdown',e=>{if(!MOB.matches)return;drag=true;moved=0;y0=e.clientY;h0=P.offsetHeight;t0=performance.now();try{g.setPointerCapture(e.pointerId)}catch(x){}m.classList.remove('sh-anim')});
- g.addEventListener('pointermove',e=>{if(!drag)return;const d=y0-e.clientY;moved=Math.max(moved,Math.abs(d));sheetSet(h0+d,false)});
- const end=e=>{if(!drag)return;drag=false;const H=m.clientHeight;if(moved<6){sheetTo(W.sheet==='full'?'half':'full');return}const cur=(P.offsetHeight+GRIP)/H,v=(y0-e.clientY)/Math.max(1,performance.now()-t0);let k=Object.keys(SN).reduce((a,b)=>Math.abs(SN[b]-cur)<Math.abs(SN[a]-cur)?b:a);if(v>.5)k=cur<SN.half?'half':'full';else if(v<-.5)k=cur>SN.half?'half':'peek';sheetTo(k)};
+ g.addEventListener('pointerdown',e=>{if(!MOB.matches)return;drag=true;moved=0;y0=e.clientY;h0=P.offsetHeight;t0=performance.now();VS.length=0;vsAdd(e.clientY,e.timeStamp);try{g.setPointerCapture(e.pointerId)}catch(x){}m.classList.remove('sh-anim')});
+ g.addEventListener('pointermove',e=>{if(!drag)return;const d=y0-e.clientY;moved=Math.max(moved,Math.abs(d));vsAdd(e.clientY,e.timeStamp);sheetDrag(h0+d)});
+ const end=e=>{if(!drag)return;drag=false;if(moved<6){sheetTo(W.sheet==='full'?'half':'full');return}vsAdd(e.clientY,e.timeStamp);sheetSnap(vsGet(e.timeStamp))};
  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sheetTo(W.sheet==='full'?'half':'full')}else if(e.key==='ArrowUp'){e.preventDefault();sheetTo(W.sheet==='peek'?'half':'full')}else if(e.key==='ArrowDown'){e.preventDefault();sheetTo(W.sheet==='full'?'half':'peek')}});
  /* 拖小島時把抽屜收低，看得到整座島 */
  let sp=null;st.addEventListener('pointerdown',e=>{sp=e.target.closest('#scene')?[e.clientX,e.clientY]:null},{passive:true});
  st.addEventListener('pointermove',e=>{if(sp&&MOB.matches&&W.sheet!=='peek'&&Math.hypot(e.clientX-sp[0],e.clientY-sp[1])>12){sp=null;sheetTo('peek')}},{passive:true});
  st.addEventListener('pointerup',()=>{sp=null});
- /* 抽屜捲到最上面時：往上滑拉開，往下滑收起 */
- let ty=null;P.addEventListener('touchstart',e=>{ty=MOB.matches&&P.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
- P.addEventListener('touchmove',e=>{if(ty==null)return;const d=e.touches[0].clientY-ty;if(d>48){ty=null;sheetTo(W.sheet==='full'?'half':'peek')}else if(d<-28&&W.sheet!=='full'){ty=null;sheetTo('full')}},{passive:true});
- P.addEventListener('scroll',()=>{flPos();nbPos()},{passive:true});
- addEventListener('resize',()=>sheetTo(W.sheet||'half'));MOB.addEventListener?MOB.addEventListener('change',()=>sheetTo(W.sheet||'half')):MOB.addListener(()=>sheetTo(W.sheet||'half'))}
+ /* v39：在面板上滑：抽屜還沒全開就先跟著手指拉開；捲到最上面再往下滑就跟著手指收起；放開後停在最近或甩動方向的位置 */
+ let tY=null,tX=0,tH=0,tS=0,tm=null;
+ const nested=(el,dy)=>{for(;el&&el!==P;el=el.parentElement){if(el.scrollHeight>el.clientHeight+1){const o=getComputedStyle(el).overflowY;if(o==='auto'||o==='scroll'){if(dy<0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0)return true}}}return false};
+ P.addEventListener('touchstart',e=>{tm=null;if(!MOB.matches||e.touches.length>1||e.target.closest('input,select,textarea,[contenteditable]')){tY=null;return}const t=e.touches[0];tY=t.clientY;tX=t.clientX;tH=P.offsetHeight;tS=P.scrollTop;VS.length=0;vsAdd(tY,e.timeStamp)},{passive:true});
+ P.addEventListener('touchmove',e=>{if(tY==null)return;if(e.touches.length>1){if(tm==='sheet')sheetSnap(0);tY=null;return}const t=e.touches[0],dy=t.clientY-tY,dx=t.clientX-tX;
+  if(tm==null){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;const H=m.clientHeight,full=P.offsetHeight+GRIP>=H*SN.full-2;
+   if(Math.abs(dx)>Math.abs(dy)||nested(e.target,dy))tm='skip';
+   else if(dy<0&&!full)tm='sheet';
+   else if(dy>0&&P.scrollTop<=0)tm='sheet';
+   else tm='skip';
+   if(tm==='sheet'){m.classList.remove('sh-anim');tS=P.scrollTop;tY=t.clientY;tH=P.offsetHeight;VS.length=0;vsAdd(tY,e.timeStamp)}}
+  if(tm!=='sheet')return;if(e.cancelable)e.preventDefault();vsAdd(t.clientY,e.timeStamp);
+  const want=tH-(t.clientY-tY),hi=sheetHi();if(want>hi){sheetDrag(hi);P.scrollTop=tS+(want-hi)}else{if(P.scrollTop!==tS)P.scrollTop=tS;sheetDrag(want)}},{passive:false});
+ const tEnd=e=>{if(tm==='sheet')sheetSnap(vsGet(e.timeStamp));tY=null;tm=null};
+ P.addEventListener('touchend',tEnd,{passive:true});P.addEventListener('touchcancel',tEnd,{passive:true});
+ let fr=0;P.addEventListener('scroll',()=>{nbPos();if(!fr)fr=requestAnimationFrame(()=>{fr=0;flPos()})},{passive:true});
+ let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>sheetTo(W.sheet||'half'),120)});MOB.addEventListener?MOB.addEventListener('change',()=>sheetTo(W.sheet||'half')):MOB.addListener(()=>sheetTo(W.sheet||'half'))}
+/* v39：手機上展開的內容被下方按鈕擋住時，往上捲到看得完整 */
+P.addEventListener('toggle',e=>{const d=e.target;if(!MOB.matches||!d.open||d.tagName!=='DETAILS')return;const fit=()=>{const pr=P.getBoundingClientRect(),c=d.closest('.job')||d,r=c.getBoundingClientRect(),bot=pr.bottom-96;if(r.bottom>bot){const by=Math.min(r.bottom-bot,Math.max(0,r.top-pr.top-12));if(by>4)P.scrollBy({top:by,behavior:RDM()?'auto':'smooth'})}};requestAnimationFrame(()=>{const c=d.closest('.job')||d;if(W.sheet!=='full'&&c.getBoundingClientRect().bottom>P.getBoundingClientRect().bottom-96){sheetTo('full');setTimeout(fit,RDM()?30:360)}else fit()})},true);
 /* 手機上「跳到面板」改成把抽屜拉到一半以上 */
 const toPanelPage=toPanel;toPanel=function(){if(MOB.matches){if(W.live)return;if(W.sheet==='peek'||!W.sheet)sheetTo('half');return}return toPanelPage()};
 initScene();renderStart();refreshJobCounts();loadLive();wireHud();gdWire();wireMenu();wireSheet();
