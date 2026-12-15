@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-15",
-  "open": 208,
-  "total": 211,
-  "new30": 21,
+  "open": 209,
+  "total": 212,
+  "new30": 22,
   "monthly": [
     {
       "month": "2026-07",
@@ -26,7 +26,7 @@
     },
     {
       "month": "2026-12",
-      "n": 211
+      "n": 212
     }
   ],
   "industries": [
@@ -125,6 +125,10 @@
     {
       "name": "食品製造與加工業",
       "n": 1
+    },
+    {
+      "name": "化學原料製造業",
+      "n": 1
     }
   ],
   "regions": [
@@ -174,7 +178,7 @@
     },
     {
       "name": "桃園市",
-      "n": 42,
+      "n": 43,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taoyuan.html",
       "industries": [
         {
@@ -200,6 +204,11 @@
       ],
       "latest": [
         {
+          "title": "日商 化學品 產品合規專員",
+          "area": "觀音鄉",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0212.html"
+        },
+        {
           "title": "接駁司機 周休二日",
           "area": "大園區",
           "url": "https://job365hire.com.tw/job365map/jobs/J0202.html"
@@ -208,11 +217,6 @@
           "title": "中班 品管助理工程師",
           "area": "大園區",
           "url": "https://job365hire.com.tw/job365map/jobs/J0201.html"
-        },
-        {
-          "title": "採購助理(約聘)",
-          "area": "大園區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0200.html"
         }
       ]
     },
@@ -616,7 +620,7 @@
     },
     {
       "name": "專業職",
-      "n": 6
+      "n": 7
     },
     {
       "name": "倉管",
@@ -684,6 +688,15 @@
     }
   ],
   "latest": [
+    {
+      "id": "J0212",
+      "title": "日商 化學品 產品合規專員",
+      "region": "桃園市",
+      "area": "觀音鄉",
+      "salary": "月薪45,000~55,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0212.html"
+    },
     {
       "id": "J0211",
       "title": "五華工業區 廠務",
@@ -782,15 +795,6 @@
       "salary": "月薪46,000~53,500起",
       "shift": "中班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0201.html"
-    },
-    {
-      "id": "J0200",
-      "title": "採購助理(約聘)",
-      "region": "桃園市",
-      "area": "大園區",
-      "salary": "月薪36,000~42,000起",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0200.html"
     }
   ]
 }
