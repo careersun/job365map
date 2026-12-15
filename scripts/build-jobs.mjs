@@ -62,8 +62,9 @@ const CONFIG = {
     shift:        ["shift", "班別"],
     restDay:      ["restDay", "休假"],
     benefits:     ["benefits", "福利"],
-    description:  ["info", "description", "工作內容", "職缺描述", "職缺資訊", "說明"],
-    requirements: ["requirements", "應徵條件", "條件"],
+    // 試算表的 info 欄放的是應徵條件（例如「堆高機證照」），改放到「應徵條件」；沒填的顯示 REQUIREMENTS_TEXT
+    description:  ["description", "工作內容", "職缺描述", "職缺資訊", "說明"],
+    requirements: ["requirements", "應徵條件", "條件", "info"],
     posted:       ["updated", "刊登日期", "上架日期"],
     validThrough: ["截止日期", "到期日"],
     status:       ["狀態", "招募狀態", "status"],
@@ -72,6 +73,9 @@ const CONFIG = {
   // 狀態欄位含有以下任一字詞，就視為停止招募
   CLOSED_WORDS: ["停招", "停止", "關閉", "已滿", "結束", "下架", "暫停", "close", "closed"],
 };
+
+// 應徵條件沒填時顯示這句，請求職者問顧問
+const REQUIREMENTS_TEXT = "目前未註明，詳細可詢問顧問";
 
 // ---------------- 2. 工具函式 ----------------
 const ROOT = process.cwd();
@@ -627,7 +631,7 @@ async function main() {
       category: pick(row, "category"),
       salaryText: pick(row, "salary"),
       description: pick(row, "description"),
-      requirements: pick(row, "requirements"),
+      requirements: pick(row, "requirements") || REQUIREMENTS_TEXT,
       hours: pick(row, "hours"),
       shift: pick(row, "shift"),
       restDay: pick(row, "restDay"),
