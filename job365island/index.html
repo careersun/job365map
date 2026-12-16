@@ -1055,6 +1055,8 @@ body:not(.seen) #fl-line,body:not(.seen) #tm{display:none!important}
 .job details .job-action-line{justify-content:space-between;gap:8px;padding-inline:12px;text-align:start;white-space:nowrap}
 /* v45：職缺卡按鈕框往左外掛，讓按鈕字對齊卡片內文左緣 */
 .job details .job-actions .job-action{margin-left:-13px;width:calc(100% + 13px)}
+/* v47：面板是直向 flex，職缺清單 overflow:auto 會被壓成 0 高（手機結果頁只剩標題）；清單不縮，整個面板一起捲 */
+.panel .list{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -3266,7 +3268,7 @@ function renderHelp(){clearOn();mapMoved();
  P.innerHTML=`${backBtn()}<div class="pg"><p class="region-kicker">顧問幫幫我</p><h2>有問題，直接 LINE 專業顧問</h2><p class="lead">職缺內容、薪水、班別、面試要準備什麼，都可以問。</p><div class="help-line"><img src="${LINE_QR}" alt="LINE @365job 加好友 QR Code" width="148" height="148"><div><p class="help-id">LINE ID：<b>@365job</b></p><p class="help-note">用電腦看的話，拿手機掃這個 QR Code 就能加好友。</p><a class="btn" href="${LINE}" target="_blank" rel="noopener">加 LINE 好友</a></div></div><div class="pg-sec"><h3>傳訊息時可以附上</h3><ul class="help-list"><li>想上班的地區</li><li>想做的工作，或職缺編號（例如 J0004）</li><li>方便聯絡的時間</li></ul></div><p class="help-time">服務時間 09:00–17:45（紅字休）。急事可以打 <a href="tel:035643252">03-5643252</a>。</p></div>`;
  wireBack();toPanel()}
 const GAMES=[['ferry','⛴️','下班渡輪','開船接三位島民，再靠岸'],['messages','💬','下班前五分鐘','把訊息分成現在處理和明天再說'],['bento','🍱','便當平衡挑戰','接三張訂單，最後一盒要端穩'],['boss','📦','老闆又來了','看準紙箱，敲一下']];
-const LOTS=[['大吉','今天適合找日班工作，作息比較好安排。',j=>j.sh==='day'],['大吉','今天適合找週休二日的工作，假日留給自己。',j=>restKind(j)==='two'],['中吉','今天適合看看薪水高一點的職缺。',j=>j.pay&&!j.pay.h&&j.pay.v>=45000],['中吉','今天適合試試沒做過的職類。',()=>true],['小吉','今天適合找有供餐或宿舍的工作。',j=>/供餐|午餐|伙食|餐費|宿舍/.test(j.ben)],['吉','今天適合問問專業顧問，聊聊下一步。',()=>true]];
+const LOTS=[['大吉','今天適合找日班工作，作息比較好安排。',j=>j.sh==='day'],['大吉','今天適合找週休二日的工作，假日留給自己。',j=>restKind(j)==='two'],['中吉','今天適合看看薪水高一點的職缺。',j=>j.pay&&!j.pay.h&&j.pay.v>=45000],['中吉','今天適合試試沒做過的職類。',()=>true],['小吉','今天適合找有供餐或宿舍的工作。',j=>/供餐|午餐|伙食|餐費|宿舍/.test(j.ben)],['吉','今天適合問問專業顧問，聊聊下一步。',()=>true],['大吉','今天宜準時下班，找個日班工作最對味。',j=>j.sh==='day'],['大吉','週末不想被打擾？今天的籤說，找週休二日。',j=>restKind(j)==='two'],['中吉','錢包最近有點瘦，看看月薪高一點的。',j=>j.pay&&!j.pay.h&&j.pay.v>=45000],['中吉','今天的貴人可能是一位專業顧問，LINE 問問看。',()=>true],['小吉','今天腸胃運不錯，找個有供餐的工作吧。',j=>/供餐|午餐|伙食|餐費/.test(j.ben)],['小吉','宿舍運旺，想搬出來住的可以看看。',j=>/宿舍/.test(j.ben)],['吉','履歷放太久會長灰塵，今天適合拿出來更新。',()=>true],['吉','今天宜嘗鮮，點開一個從沒想過的職類。',()=>true]];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 function renderRelax(){clearOn();mapMoved();
  P.innerHTML=`${backBtn()}<div class="pg"><p class="region-kicker">島上紓壓站</p><h2>找工作累了，先玩一下</h2><p class="lead">每個小遊戲玩完，都會依成績抽一個職缺給你。</p><div class="relax-games">${GAMES.map(([g,i,t,d])=>`<button type="button" data-game="${g}"><span aria-hidden="true">${i}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><div class="pg-sec lot"><h3>今天適合找什麼工作？</h3><p class="lead">抽一支籤，順便看一個符合的職缺。</p><button class="btn" id="lot-go" type="button">抽一支籤</button><div id="lot-out" aria-live="polite"></div></div><div class="pg-sec"><h3>30秒職場性格快測</h3><p class="lead">3題就好，看看你適合哪一類工作。</p><button class="btn ghost" id="lot-quiz" type="button">開始快測</button></div></div>`;
