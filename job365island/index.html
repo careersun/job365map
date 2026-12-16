@@ -1069,6 +1069,13 @@ body:not(.seen) #fl-line,body:not(.seen) #tm{display:none!important}
 .job details .job-action-cv{justify-content:space-between;gap:8px;padding-inline:12px;text-align:start;background:#de7542;border-color:#de7542;color:#fff;font-weight:700}
 .job details .job-action-cv::after{content:"↗";font-weight:400}
 .job details .job-action-cv:hover,.job details .job-action-cv:active{background:#cf6636;border-color:#cf6636}
+/* v50：頁首填履歷發光 */
+.cv-btn{position:relative;overflow:hidden;isolation:isolate;animation:cvGlow 2.4s ease-in-out infinite}
+.cv-btn>*{position:relative;z-index:1}
+.cv-btn::after{content:"";position:absolute;inset:-2px auto -2px -60%;width:45%;z-index:0;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:cvShine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes cvGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,214,186,.7),0 0 6px 1px rgba(255,170,110,.45)}50%{box-shadow:0 0 0 4px rgba(255,214,186,.32),0 0 16px 5px rgba(255,170,110,.85)}}
+@keyframes cvShine{0%,55%{left:-60%}85%,100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.cv-btn{animation:none;box-shadow:0 0 0 3px rgba(255,214,186,.4),0 0 12px 3px rgba(255,170,110,.7)}.cv-btn::after{display:none}}
 </style>
 </head>
 <body>
@@ -3046,10 +3053,10 @@ function openShip(key){
  wireBack();P.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>openZone(b.dataset.z));if(!W.live&&innerWidth<900)P.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function openOffice(force){
- if(!W.seen&&force!==true){clearOn();mapMoved();P.innerHTML=`<div class="pg"><p class="region-kicker">日玖國際・關心你的生計</p><h2>先去島上看看職缺</h2><p class="lead">專業顧問都在日玖國際。先挑一座島看看有哪些職缺，看完有想問的，再回來找顧問就好。</p><div class="home-isles">${ISLES.map(s=>`<button class="hi-b" type="button" data-i="${s.id}"><span class="hi-dot" aria-hidden="true"></span><span class="hi-t"><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></span><span class="hi-c">看職缺<i aria-hidden="true">›</i></span></button>`).join('')}</div><p class="home-all"><button class="lnk" id="ofgo" type="button">已經知道要問什麼，直接找顧問</button></p></div>`;P.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openIsle(b.dataset.i));P.querySelector('#ofgo').onclick=()=>{markSeen();openOffice(true)};toPanel();return}
+ if(!W.seen&&force!==true){clearOn();mapMoved();P.innerHTML=`<div class="pg"><p class="region-kicker">日玖國際・我們更在意你的職涯需求</p><h2>先去島上看看職缺</h2><p class="lead">專業顧問都在日玖國際。先挑一座島看看有哪些職缺，看完有想問的，再回來找顧問就好。</p><div class="home-isles">${ISLES.map(s=>`<button class="hi-b" type="button" data-i="${s.id}"><span class="hi-dot" aria-hidden="true"></span><span class="hi-t"><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></span><span class="hi-c">看職缺<i aria-hidden="true">›</i></span></button>`).join('')}</div><p class="home-all"><button class="lnk" id="ofgo" type="button">已經知道要問什麼，直接找顧問</button></p></div>`;P.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openIsle(b.dataset.i));P.querySelector('#ofgo').onclick=()=>{markSeen();openOffice(true)};toPanel();return}
  walk(null);setOn('office');focusOn(OFFICE.x,2,OFFICE.z,24);mapMoved();
  const gs=[...ZONES.map(z=>[z.id,`${z.name}・${z.desc}`]),['office','還不確定，先聊聊職涯方向']];
- P.innerHTML=`${backBtn()}<div class="pg"><p class="region-kicker">日玖國際・關心你的生計</p><h2>JOB365 專業顧問都在這座島上</h2><p class="lead">島上有10位專業顧問，各自熟悉不同類型的工作。選你想諮詢的類型，就會看到負責的顧問；也可以直接加 LINE @365job 問。</p><label class="ab-pick"><span>想諮詢什麼類型</span><select id="of-z" required><option value="">選一個工作類型</option>${gs.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}</select></label><div class="list" id="of-c"></div><div class="row"><a class="btn" href="https://lin.ee/oX4esly" target="_blank" rel="noopener">加 LINE @365job 問專業顧問</a></div><p class="lead" style="margin-top:10px">服務時間 09:00–17:45，紅字日休息。</p></div>`;
+ P.innerHTML=`${backBtn()}<div class="pg"><p class="region-kicker">日玖國際・我們更在意你的職涯需求</p><h2>JOB365 專業顧問都在這座島上</h2><p class="lead">島上有10位專業顧問，各自熟悉不同類型的工作。選你想諮詢的類型，就會看到負責的顧問；也可以直接加 LINE @365job 問。</p><label class="ab-pick"><span>想諮詢什麼類型</span><select id="of-z" required><option value="">選一個工作類型</option>${gs.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}</select></label><div class="list" id="of-c"></div><div class="row"><a class="btn" href="https://lin.ee/oX4esly" target="_blank" rel="noopener">加 LINE @365job 問專業顧問</a></div><p class="lead" style="margin-top:10px">服務時間 09:00–17:45，紅字日休息。</p></div>`;
  const sel=P.querySelector('#of-z');sel.onchange=()=>{const v=sel.value;P.querySelector('#of-c').innerHTML=v?CONS.filter(c=>c.z===v).map(consCard).join(''):''};
  wireBack();toPanel()}
 
