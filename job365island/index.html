@@ -378,6 +378,21 @@ dialog.intro .row{justify-content:center}
 .nf{padding:0 12px 0 18px}
 @media(min-width:901px){.nf{justify-self:end;margin:calc(clamp(24px,3vw,36px) - 6px) calc(var(--edge) - 12px) 0 0}}
 @media(max-width:900px){.nf{left:auto;right:calc(var(--edge) - 12px)}.panel .row.qp{display:none}}
+/* v51：手機答題頁、配對結果頁：「上一步」和「下一題」一起放在內容最下面，跟著頁面捲動，不再浮在畫面上。這些頁面不顯示浮動的上一步／下一步 */
+@media(max-width:900px){
+ main.nbin .panel .row.nvr{position:static;display:flex;flex-wrap:nowrap;align-items:stretch;gap:8px;margin:28px 0 0;padding:0 0 calc(12px + env(safe-area-inset-bottom));background:none;border:0;box-shadow:none;z-index:auto}
+ main.nbin.nbon .panel .row.nvr{margin-top:28px}
+ main.nbin .panel .row.nvr>#prev{display:inline-flex}
+ main.nbin .panel .row.nvr>.btn{flex:1 1 auto;min-width:0;padding:0 14px;font-size:16px;line-height:1.25;text-align:center;white-space:normal}
+ main.nbin .panel .row.nvr>.btn.ghost{flex:0 0 auto}
+ main.nbin .panel .row.nvr.n3{flex-wrap:wrap}
+ main.nbin .panel .row.nvr.n3>.btn.ghost{flex:1 1 0}
+ main.nbin .panel .row.nvr.n3>.btn:not(.ghost){flex:1 1 100%}
+ main.nbin .panel .reveal-primary.nvr{flex-wrap:nowrap;gap:8px}
+ main.nbin .panel .reveal-primary.nvr>.btn{flex:1 1 auto;width:auto}
+ main.nbin .panel .reveal-primary.nvr>.nbx{flex:0 0 auto}
+ main.nbin .nb{display:none!important}
+}
 /* v19：開始頁一個畫面講完；三步小進度條；手機「往下滑」引導膠囊（跟 .hb 同一套毛玻璃） */
 .tl{margin:-12px 0 14px;font-size:13px;line-height:1.5;color:var(--mute)}
 .st3{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;margin:0 0 14px;padding:0;font-size:13.5px;color:var(--mute)}
@@ -3125,7 +3140,9 @@ function navPrev(k,fn){if(NAV.length>1&&NAV[NAV.length-2].k==k)return navBackUse
 function introBack(){if(history.state&&history.state.intro){NAVSKIP++;history.back()}}
 function navUI(){const on=NAV.length>1,fw=FWD.length>0;if(on&&NAV[NAV.length-1]?.k!=='start')mapMoved();[[NB,on],[NF,fw]].forEach(([b,v])=>{if(b.hidden===v){b.hidden=!v;if(!v&&document.activeElement===b)P.focus({preventScroll:true})}});document.querySelector('main').classList.toggle('nbon',on||fw);nbPos();gdUpd()}
 /* 手機：按鈕放在黏底按鈕列上方；面板捲出畫面時先藏起來 */
-function nbPos(){if(nbRaf)return;nbRaf=requestAnimationFrame(()=>{nbRaf=0;if(NB.hidden&&NF.hidden)return;const row=P.querySelector('.row.stk'),B=[NB,NF];document.querySelector('main').classList.toggle('nbrow',!!row);if(!MOB.matches){B.forEach(b=>b.classList.remove('away'));return}const vh=innerHeight,pr=P.getBoundingClientRect();let off=0;if(row){const r=row.getBoundingClientRect();if(r.top<vh&&r.bottom>0)off=Math.round(vh-r.top+10)}const aw=pr.bottom<vh*.4||pr.top>vh-70;B.forEach(b=>{b.style.setProperty('--nbb',off+'px');b.classList.toggle('away',aw)})})}
+function nbPos(){if(nbRaf)return;nbRaf=requestAnimationFrame(()=>{nbRaf=0;nvRow();if(NB.hidden&&NF.hidden)return;const row=P.querySelector('.row.stk,.row.nvr'),B=[NB,NF];document.querySelector('main').classList.toggle('nbrow',!!row);if(!MOB.matches){B.forEach(b=>b.classList.remove('away'));return}const vh=innerHeight,pr=P.getBoundingClientRect();let off=0;if(row){const r=row.getBoundingClientRect();if(r.top<vh&&r.bottom>0)off=Math.round(vh-r.top+10)}const aw=pr.bottom<vh*.4||pr.top>vh-70;B.forEach(b=>{b.style.setProperty('--nbb',off+'px');b.classList.toggle('away',aw)})})}
+/* v51：手機有按鈕列的頁面（答題、配對結果、意向卡、做小人），上一步放進按鈕列最前面；沒有題目裡的上一步就補一顆，按了跟浮動按鈕走同一條路 */
+function nvRow(){const m=document.querySelector('main'),mob=MOB.matches,r=P.querySelector('.row.stk,.row.qp')||P.querySelector('#again')?.closest('.row')||P.querySelector('.reveal-primary');P.querySelectorAll('.nbx').forEach(b=>{if(!mob||b.parentNode!==r||NB.hidden)b.remove()});if(r)r.classList.add('nvr');const on=mob&&!!r;m.classList.toggle('nbin',on);if(on&&!NB.hidden&&!r.querySelector('#prev,.nbx')){const b=document.createElement('button');b.type='button';b.className='btn ghost nbx';b.textContent='上一步';b.onclick=()=>navBackUser();r.prepend(b)}if(r)r.classList.toggle('n3',r.querySelectorAll(':scope>.btn:not([hidden])').length>2)}
 /* v19：手機開始頁的「往下滑」引導膠囊。只在 NAV 最上面那筆是 start 時出現；看到地區按鈕、或離開開始頁就藏起來。開始頁時 .hint 先藏，離開後再出現一次 */
 function gdUpd(){
  const g=document.getElementById('gd'),st=document.getElementById('stage');if(!g||!st)return;
