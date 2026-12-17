@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-17",
-  "open": 209,
-  "total": 212,
-  "new30": 21,
+  "open": 211,
+  "total": 214,
+  "new30": 23,
   "monthly": [
     {
       "month": "2026-07",
@@ -26,7 +26,7 @@
     },
     {
       "month": "2026-12",
-      "n": 212
+      "n": 214
     }
   ],
   "industries": [
@@ -36,7 +36,7 @@
     },
     {
       "name": "製造業",
-      "n": 36
+      "n": 38
     },
     {
       "name": "餐飲業",
@@ -178,12 +178,12 @@
     },
     {
       "name": "桃園市",
-      "n": 43,
+      "n": 44,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taoyuan.html",
       "industries": [
         {
           "name": "製造業",
-          "n": 18
+          "n": 19
         },
         {
           "name": "餐飲業",
@@ -204,6 +204,11 @@
       ],
       "latest": [
         {
+          "title": "中壢 MIS資訊工程師 (外務性質)",
+          "area": "中壢區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0213.html"
+        },
+        {
           "title": "日商 化學品 產品合規專員",
           "area": "觀音鄉",
           "url": "https://job365hire.com.tw/job365map/jobs/J0212.html"
@@ -212,11 +217,6 @@
           "title": "接駁司機 周休二日",
           "area": "大園區",
           "url": "https://job365hire.com.tw/job365map/jobs/J0202.html"
-        },
-        {
-          "title": "中班 品管助理工程師",
-          "area": "大園區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0201.html"
         }
       ]
     },
@@ -434,7 +434,7 @@
     },
     {
       "name": "高雄市",
-      "n": 7,
+      "n": 8,
       "url": "https://job365hire.com.tw/job365map/jobs/area/kaohsiung.html",
       "industries": [
         {
@@ -452,9 +452,18 @@
         {
           "name": "軟體與網路相關",
           "n": 1
+        },
+        {
+          "name": "製造業",
+          "n": 1
         }
       ],
       "latest": [
+        {
+          "title": "高雄 MIS資訊工程師 (外務性質)",
+          "area": "小港區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0214.html"
+        },
         {
           "title": "高雄區 營運中控儲備幹部",
           "area": "三民區",
@@ -464,11 +473,6 @@
           "title": "日式鐵板燒 廚師",
           "area": "鳳山區",
           "url": "https://job365hire.com.tw/job365map/jobs/J0119.html"
-        },
-        {
-          "title": "日式鐵板燒 廚師",
-          "area": "楠梓區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0118.html"
         }
       ]
     },
@@ -592,7 +596,7 @@
     },
     {
       "name": "工程師",
-      "n": 23
+      "n": 25
     },
     {
       "name": "銷售人員",
@@ -689,6 +693,24 @@
   ],
   "latest": [
     {
+      "id": "J0214",
+      "title": "高雄 MIS資訊工程師 (外務性質)",
+      "region": "高雄市",
+      "area": "小港區",
+      "salary": "月薪35,000~42,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0214.html"
+    },
+    {
+      "id": "J0213",
+      "title": "中壢 MIS資訊工程師 (外務性質)",
+      "region": "桃園市",
+      "area": "中壢區",
+      "salary": "月薪35,000~42,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0213.html"
+    },
+    {
       "id": "J0212",
       "title": "日商 化學品 產品合規專員",
       "region": "桃園市",
@@ -756,7 +778,7 @@
       "title": "高雄區 營運中控儲備幹部",
       "region": "高雄市",
       "area": "三民區",
-      "salary": "月薪38,000起",
+      "salary": "月薪39,500~51,500",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0205.html"
     },
@@ -765,7 +787,7 @@
       "title": "營運中控專員",
       "region": "台北市",
       "area": "松山區",
-      "salary": "月薪35,000起",
+      "salary": "月薪36,500~46,500",
       "shift": "中班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0204.html"
     },
@@ -777,24 +799,6 @@
       "salary": "月薪45,000-65,000",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0203.html"
-    },
-    {
-      "id": "J0202",
-      "title": "接駁司機 周休二日",
-      "region": "桃園市",
-      "area": "大園區",
-      "salary": "月薪38,000~42,000起",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0202.html"
-    },
-    {
-      "id": "J0201",
-      "title": "中班 品管助理工程師",
-      "region": "桃園市",
-      "area": "大園區",
-      "salary": "月薪46,000~53,500起",
-      "shift": "中班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0201.html"
     }
   ]
 }
