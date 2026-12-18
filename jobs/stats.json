@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-18",
-  "open": 211,
-  "total": 214,
-  "new30": 22,
+  "open": 213,
+  "total": 216,
+  "new30": 24,
   "monthly": [
     {
       "month": "2026-07",
@@ -26,7 +26,7 @@
     },
     {
       "month": "2026-12",
-      "n": 214
+      "n": 216
     }
   ],
   "industries": [
@@ -40,7 +40,7 @@
     },
     {
       "name": "餐飲業",
-      "n": 35
+      "n": 37
     },
     {
       "name": "銷售業",
@@ -222,12 +222,12 @@
     },
     {
       "name": "台北市",
-      "n": 33,
+      "n": 35,
       "url": "https://job365hire.com.tw/job365map/jobs/area/taipei.html",
       "industries": [
         {
           "name": "餐飲業",
-          "n": 14
+          "n": 16
         },
         {
           "name": "軟體與網路相關",
@@ -248,19 +248,19 @@
       ],
       "latest": [
         {
+          "title": "微風南山 連鎖餐飲正職人員",
+          "area": "信義區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0216.html"
+        },
+        {
+          "title": "松江 連鎖餐飲正職人員",
+          "area": "松江區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0215.html"
+        },
+        {
           "title": "營運中控專員",
           "area": "松山區",
           "url": "https://job365hire.com.tw/job365map/jobs/J0204.html"
-        },
-        {
-          "title": "事故處理文書助理",
-          "area": "松山區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0198.html"
-        },
-        {
-          "title": "日式洋食 西餐廚師",
-          "area": "信義區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0197.html"
         }
       ]
     },
@@ -592,7 +592,7 @@
     },
     {
       "name": "餐飲人員",
-      "n": 26
+      "n": 28
     },
     {
       "name": "工程師",
@@ -693,6 +693,24 @@
   ],
   "latest": [
     {
+      "id": "J0216",
+      "title": "微風南山 連鎖餐飲正職人員",
+      "region": "台北市",
+      "area": "信義區",
+      "salary": "月薪43,000起",
+      "shift": "排班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0216.html"
+    },
+    {
+      "id": "J0215",
+      "title": "松江 連鎖餐飲正職人員",
+      "region": "台北市",
+      "area": "松江區",
+      "salary": "月薪41,000起",
+      "shift": "排班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0215.html"
+    },
+    {
       "id": "J0214",
       "title": "高雄 MIS資訊工程師 (外務性質)",
       "region": "高雄市",
@@ -781,24 +799,6 @@
       "salary": "月薪39,500~51,500",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0205.html"
-    },
-    {
-      "id": "J0204",
-      "title": "營運中控專員",
-      "region": "台北市",
-      "area": "松山區",
-      "salary": "月薪36,500~46,500",
-      "shift": "中班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0204.html"
-    },
-    {
-      "id": "J0203",
-      "title": "中和 外商 駐廠設備工程師",
-      "region": "新北市",
-      "area": "中和區",
-      "salary": "月薪45,000-65,000",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0203.html"
     }
   ]
 }
