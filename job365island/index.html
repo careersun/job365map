@@ -3503,7 +3503,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT
 renderStart();refreshJobCounts();wireHud();gdWire();wireMenu();wireSheet();
 /* v54：先把面板畫出來；3D 程式一開始就一起下載（不擋畫面），等第一個畫面出現後才蓋島 */
 {const ld=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.async=false;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
- const go=()=>{initScene();if(W.ok){if(P.querySelector('.island-home'))renderStart();else{syncFlt();const f=W.flt;W.flt=null;setFlt(f);paint();if(f){const s=ISLES.find(x=>x.id==f.isle);if(s)focusOn(s.x,1.5,s.z,ISLE_D(s))}}updIsles()}loadLive()};
+ const go=()=>{initScene();if(W.ok){if(P.querySelector('.island-home')){setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}mapMoved(false)}else{syncFlt();const f=W.flt;W.flt=null;setFlt(f);paint();if(f){const s=ISLES.find(x=>x.id==f.isle);if(s)focusOn(s.x,1.5,s.z,ISLE_D(s))}}updIsles()}loadLive()};
  const painted=new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
  Promise.all([ld('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'),ld('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')]).then(()=>painted.then(go),()=>painted.then(go))}
 }
