@@ -1150,6 +1150,9 @@ body:not(.seen) #fl-line,body:not(.seen) #tm{display:none!important}
 .lbl.isle.go:not(.hit):not(.on) .lg{animation:isgo2 1.8s ease-out infinite}
 @keyframes isgo2{0%{opacity:.9;transform:scale(.94)}60%,100%{opacity:0;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.cv-btn::before,.panel .region-tools .region-match::before{animation:none;opacity:.6}.shn{display:none}.lbl.isle .lg{display:none}}
+
+/* v55：島名牌選中或滑過時，舊規則會在名牌上畫一條穿過名牌的橘線和點，看起來像指錯島；島名牌不畫線 */
+.stage .lbl.isle::after,.stage .lbl.isle:hover::after{background:none}
 </style>
 </head>
 <body>
@@ -2213,12 +2216,12 @@ function initScene(){
  /* 省電：小遊戲視窗開著、或島完全捲出畫面時先停畫；手機沒在拖曳、鏡頭沒在移動時降到每秒30格 */
  W.inView=true;try{new IntersectionObserver(e=>{W.inView=e[e.length-1].isIntersecting}).observe(st)}catch(e){}
  W.touching=0;{let tt;const on=()=>{W.touching=1;clearTimeout(tt)},off=()=>{clearTimeout(tt);tt=setTimeout(()=>W.touching=0,800)};R.domElement.addEventListener('pointerdown',on);addEventListener('pointerup',off);addEventListener('pointercancel',off);R.domElement.addEventListener('wheel',()=>{on();off()},{passive:true})}
- W.lastDraw=0;
+ W.lastDraw=0;W.kick=performance.now();{const k=()=>{W.kick=performance.now()},o={passive:true,capture:true};['pointerdown','pointermove','wheel','keydown','scroll','resize'].forEach(e=>addEventListener(e,k,o))}
  /* 很小的零件（手、鞋、招牌細節）不投影子：畫面幾乎看不出來，每格少畫好幾百次 */
  {const ws=new T.Vector3();const trim=()=>sc.traverse(o=>{if(!o.isMesh||o.userData.stc||o.isInstancedMesh)return;o.userData.stc=1;if(!o.castShadow)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.getWorldScale(ws);if(g.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.3)o.castShadow=false});trim();setInterval(()=>{if(!document.hidden)trim()},3000)}
  (function loop(){requestAnimationFrame(loop);
   if(!W.inView||document.querySelector('dialog.island-break[open]')){clock.getDelta();return}
-  {const nw=performance.now();if(lo&&!W.touching&&!W.goal&&!W.to&&!W.arr&&nw-W.lastDraw<30)return;W.lastDraw=nw}
+  /* v55：有人在動（摸、拖、捲、滑鼠、鏡頭飛、走路、船進港、日夜切換、渡輪）才全速畫；沒人動時小島上的海浪、路人照樣動，但每秒只畫15格 */{const nw=performance.now(),busy=W.touching||nw-W.kick<1200||W.goal||W.to||W.arr||W.mv.length||W.nk!==(W.night?1:0)||(W.fer&&W.fer.some(f=>f.an));if(nw-W.lastDraw<(busy?0:calm?250:66))return;W.lastDraw=nw}
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime,kk=1-Math.pow(.02,dt);
   if(!calm){W.isleLife?.(t);W.waves.forEach((r,i)=>{const k=(t*.25+i/3)%1;r.scale.setScalar(1+k*.12);r.material.opacity=.55*(1-k)*(1-.65*W.nk)});W.npcs.forEach(n=>n.position.y=G+Math.abs(Math.sin(t*2.2+n.userData.ph))*.08);W.clouds.forEach((c,i)=>c.position.x+=Math.sin(t*.1+i)*.004);if(W.smoke)W.smoke.forEach((s,i)=>{const k=(t*.3+i/3)%1;s.position.y=G+4.6+k*3;s.scale.setScalar(.6+k*.9);s.material.opacity=.85*(1-k)});if(W.flag)W.flag.rotation.y=Math.sin(t*3)*.25;W.boat.position.y=-.35+Math.sin(t*1.3)*.08;W.boat.rotation.z=Math.sin(t*1.1)*.04;W.ships.forEach(s=>s.g.position.y=-.45+Math.sin(t*1.1+s.g.userData.ph*3)*.06)}
   for(const id in W.rings){const r=W.rings[id],ud=r.userData,hit=ud.hit,rg=ud.reg,lit=hit||ud.beamReg,bm=ud.beam,zg=W.zg[id],col=hit?1:rg?2:0;if(ud.col!==col){ud.col=col;r.material.color.set(col==2?RINGB:0xffa62b);if(col)bm.material.map=col==2?beamB:beamTex}r.material.opacity=lit?(calm?.48:hit?.52+.14*Math.sin(t*3):.48):rg?.4:W.hov==id?.32:0;bm.material.opacity+=((lit?(hit?.72:(!calm?.32:.25)):0)-bm.material.opacity)*Math.min(1,dt*4);bm.visible=bm.material.opacity>.01;
@@ -2241,7 +2244,7 @@ function initScene(){
   const par=parProgress(),sceneEl=document.getElementById('scene');const shift=par.y?`translate3d(0,${(par.y*.5).toFixed(1)}px,0)`:'';if(shift!==sceneShift){sceneEl.style.transform=shift;sceneShift=shift;}
   const zm=1-.22*par.p,vo=Math.round(34*par.p);if(Math.abs(cam.zoom-zm)>.001||W.vo!==vo){cam.zoom=zm;W.vo=vo;const sw=st.clientWidth,sh=st.clientHeight;if(vo)cam.setViewOffset(sw,sh,0,-vo,sw,sh);else cam.clearViewOffset();cam.updateProjectionMatrix()}
   ctl.autoRotate=!calm&&!W.manualView&&!P.firstElementChild?.matches('.region-results,.zone-results')&&step==-1&&!W.goal&&!W.arr&&!W.hov&&performance.now()-W.lastIn>6000;
-  animIsland(t,dt,calm);W.arrivalCrowd?.(t);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);if(!W.shown){W.shown=1;hideLoad()}
+  ctl.autoRotateSpeed=.4*Math.min(6,dt*60);animIsland(t,dt,calm);W.arrivalCrowd?.(t);if(W.ferUpd)W.ferUpd(dt,t,calm);if(W.walkUpd)W.walkUpd(dt,t);ctl.update();R.render(sc,cam);if(!W.shown){W.shown=1;hideLoad()}
   const w=st.clientWidth,h=st.clientHeight,L=[];for(const id in W.lbl){const dd=W.anchor[id].distanceTo(cam.position);tmp.copy(W.anchor[id]).project(cam);const el=W.lbl[id],X=(tmp.x*.5+.5)*w;const zs=lblSize(el);L.push({el,x:X,px:X,y:(-tmp.y*.5+.5)*h,z:tmp.z,dd,bw:zs[0],bh:zs[1]})}
   /* v20：離鏡頭越遠的名牌縮得越小（最多小20%），拉出前後距離感 */{const V=L.filter(o=>o.z<=1).map(o=>o.dd),a=Math.min(...V),b=Math.max(...V);L.forEach(o=>o.sc=V.length?1.04-.2*Math.min(1,Math.max(0,(o.dd-a)/Math.max(8,b-a))):1)}
   const MN=W.mn||(W.mn=document.querySelector('main')),layoutKey=[w,h,scrollY,st.className,P.firstElementChild?.className,W.sheet,MN.style.getPropertyValue('--sh')].join('|');
