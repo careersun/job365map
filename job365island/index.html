@@ -1445,6 +1445,9 @@ const FESTS=[
  {id:'xmas',from:'12-22',to:'12-26',deco:'xmas',
   hi:{'12-22':'聖誕節快到了，先替明年挑一份好工作','12-23':'聖誕節快到了，先替明年挑一份好工作','12-24':'平安夜快樂，先替明年挑一份好工作','*':'聖誕快樂，先替明年挑一份好工作'},
   lots:[['大吉','今晚宜早點回家，找個日班工作剛剛好。',j=>j.sh==='day'],['中吉','年終獎金也算一份禮物，看看有寫年終的職缺。',j=>/年終/.test(j.ben)],['吉','新年願望清單上，可以先寫一份新工作。',()=>true],['小吉','聖誕大餐吃完，看看有供餐的工作，明年天天有飯吃。',j=>/供餐|午餐|伙食|餐費/.test(j.ben)]]}
+ ,{id:'ny',from:'12-31',to:'01-01',deco:'ny',night:1,
+  hi:{'12-31':'跨年快樂，新的一年一起找份好工作','*':'新年快樂，新的一年從一份好工作開始'},
+  lots:[['大吉','新年第一個願望：找個週休二日的工作。',j=>restKind(j)==='two'],['中吉','新的一年，薪水也想往上跳一格。',j=>j.pay&&!j.pay.h&&j.pay.v>=45000],['吉','新年新氣象，點開一個沒做過的職類看看。',()=>true],['小吉','跨年夜宜早點回家，日班工作作息最好排。',j=>j.sh==='day']]}
  /* 之後加節慶照這個格式，例如農曆新年：{id:'cny',from:'2027-02-05',to:'2027-02-10',deco:'cny',hi:{'*':'新年快樂'},lots:[...]}，deco 對應 initScene 裡的 3D 佈置 */
 ];
 const FEST=(()=>{const q=new URLSearchParams(location.search),f=q.get('fest')||window.FEST_FORCE,d=new Date(Date.now()+288e5).toISOString().slice(0,10),md=d.slice(5);
@@ -1457,6 +1460,8 @@ const XT=FEST&&FEST.deco==='xmas'?[5.8,4.4]:null;
 const OFFICE={x:2,z:16.5};
 /* 地區小島：照台灣南北排在本島同一側（預設視角的左邊，北部在上、中南部在下），點了之後渡輪把那個地區的職缺運到本島 */
 const ISLES=[{id:'n',name:'北部島',sub:'台北、新北、桃園',regs:['north','ty'],x:-55.6,z:-27.44,r:32,k:1.5},{id:'c',name:'竹苗島',sub:'新竹、苗栗',regs:['hc','ml'],x:-39.42,z:23.71,r:12,k:1.4},{id:'s',name:'中南部島',sub:'台中、彰化、嘉義以南',regs:['tc','south'],x:-8.54,z:39.08,r:4.05}];
+/* 跨年：煙火圍著北部島的101放 */
+const NY=FEST&&FEST.deco==='ny'?ISLES.find(s=>s.id==='n'):null;
 /* 島民對話：每區的工作日常 */
 const DAY={
  fab:['我們多半在無塵室或產線，照標準流程顧機台、檢查產品。','輪班很常見，夜班或做二休二的起薪通常比較高。','沒經驗的職缺也不少，前幾週會有人帶你上手。'],
@@ -1992,6 +1997,40 @@ function initScene(){
    star.rotation.y=t*.8;
    if(t-tw>.4){tw=t;for(let i=0;i<NB;i++){const c=BC[(i+Math.floor(t/.4))%4];bulbs.setColorAt(i,Math.random()<.25?c.clone().multiplyScalar(.3):c)}bulbs.instanceColor.needsUpdate=true}};
  }
+ /* v57 跨年：101周圍輪流放煙火（只在跨年和元旦建）。煙火在畫面上而且離鏡頭不遠時才全速畫，手機每秒30格 */
+ if(NY){const sp=document.createElement('canvas');sp.width=sp.height=32;{const g=sp.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32)}
+  const ftex=new T.CanvasTexture(sp),FC=['#ffb347','#de7542','#7fb2ff','#ffffff','#ffd84a','#ff86b0','#7ee0c3'].map(c=>new T.Color(c)),NP=lo?56:170,NF=lo?5:11,C0=new T.Vector3(NY.x,15.5,NY.z),rv=new T.Vector3(),fw=[];
+  for(let k=0;k<NF;k++){const a=new Float32Array(NP*3),v=new Float32Array(NP*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));
+   const m=new T.PointsMaterial({size:1.5,sizeAttenuation:true,map:ftex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,fog:false});
+   const p=new T.Points(g,m);p.frustumCulled=false;p.visible=false;p.renderOrder=4;sc.add(p);fw.push({p,a,v,g,m,st:-1,age:0,from:new T.Vector3(),to:new T.Vector3()})}
+  let next=.3;
+  /* 101本體的花火：每4.5秒一波，從頂樓一層層往下噴（下一波從底層往上），每層四面往外噴，像真的101跨年煙火 */
+  const TP=lo?320:1200,PER=lo?4:12,ta=new Float32Array(TP*3),tc=new Float32Array(TP*3),tv=new Float32Array(TP*3),tl=new Float32Array(TP),tb=new Float32Array(TP*3),tg=new T.BufferGeometry();
+  for(let i=0;i<TP;i++)ta[i*3+1]=-999;
+  tg.setAttribute('position',new T.BufferAttribute(ta,3));tg.setAttribute('color',new T.BufferAttribute(tc,3));
+  const tp=new T.Points(tg,new T.PointsMaterial({size:.8,sizeAttenuation:true,map:ftex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));tp.frustumCulled=false;tp.renderOrder=4;sc.add(tp);
+  const TC=[['#ffd27a','#ffffff'],['#de7542','#ffd27a'],['#7fb2ff','#ffffff'],['#ff86b0','#ffd84a']].map(q=>q.map(c=>new T.Color(c)));
+  let ti=0,tnext=1,wave=0,tlive=0;const tq=[];
+  const emit=(lv,cols)=>{const y=2.75+lv*1.27;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dz])=>{const lx=-dz,lz=dx;for(let k=0;k<PER;k++){const i=ti;ti=(ti+1)%TP;const o=(Math.random()*2-1)*.75,sp=4+Math.random()*2.5,c=cols[Math.random()<.5?0:1];
+   ta[i*3]=NY.x+dx*1.25+lx*o;ta[i*3+1]=y;ta[i*3+2]=NY.z+dz*1.25+lz*o;
+   tv[i*3]=dx*sp+lx*(Math.random()-.5)*2;tv[i*3+1]=1+Math.random()*1.6;tv[i*3+2]=dz*sp+lz*(Math.random()-.5)*2;
+   tl[i]=1.3+Math.random()*.5;tb[i*3]=c.r;tb[i*3+1]=c.g;tb[i*3+2]=c.b}})};
+  const launch=f=>{f.st=0;f.age=0;f.from.set(C0.x+(Math.random()*2-1)*9,6,C0.z+(Math.random()*2-1)*9);f.to.set(f.from.x+(Math.random()*2-1)*2,22+Math.random()*10,f.from.z+(Math.random()*2-1)*2);f.m.color.copy(FC[Math.floor(Math.random()*FC.length)]);f.m.opacity=1;f.m.size=.9;f.p.visible=true};
+  const burst=f=>{f.st=1;f.age=0;f.m.size=1.5;const sp=5+Math.random()*3;for(let i=0;i<NP;i++){const u=Math.random()*2-1,th=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u),q=sp*(.8+Math.random()*.25);f.v[i*3]=r*Math.cos(th)*q;f.v[i*3+1]=u*q;f.v[i*3+2]=r*Math.sin(th)*q;f.a[i*3]=f.to.x;f.a[i*3+1]=f.to.y;f.a[i*3+2]=f.to.z}};
+  W.festUpd=(dt,t,calm)=>{if(calm)return;const d=Math.min(dt,.1);
+   next-=d;if(next<=0){const f=fw.find(x=>x.st<0);if(f)launch(f);next=lo?.45+Math.random()*.7:.28+Math.random()*.45}
+   let live=0;fw.forEach(f=>{if(f.st<0)return;live++;f.age+=d;
+    if(f.st===0){const u=Math.min(1,f.age/.8),e=1-(1-u)*(1-u);for(let i=0;i<NP;i++){f.a[i*3]=f.from.x+(f.to.x-f.from.x)*e;f.a[i*3+1]=f.from.y+(f.to.y-f.from.y)*e;f.a[i*3+2]=f.from.z+(f.to.z-f.from.z)*e}if(u>=1)burst(f)}
+    else{const dr=Math.max(0,1-1.3*d);for(let i=0;i<NP;i++){f.v[i*3]*=dr;f.v[i*3+1]=f.v[i*3+1]*dr-4*d;f.v[i*3+2]*=dr;f.a[i*3]+=f.v[i*3]*d;f.a[i*3+1]+=f.v[i*3+1]*d;f.a[i*3+2]+=f.v[i*3+2]*d}
+     const L=1.9,k=f.age/L;f.m.opacity=Math.max(0,1-k*k);if(k>=1){f.st=-1;f.p.visible=false}}
+    f.g.attributes.position.needsUpdate=true});
+   tnext-=d;if(tnext<=0){wave++;const up=wave%2===0,cols=TC[wave%TC.length];for(let k=0;k<8;k++)tq.push({at:t+k*.11,lv:up?k:7-k,cols});tnext=4.5}
+   for(let q=tq.length-1;q>=0;q--)if(tq[q].at<=t){emit(tq[q].lv,tq[q].cols);tq.splice(q,1)}
+   tlive=0;const dr2=Math.max(0,1-1.6*d);for(let i=0;i<TP;i++){if(tl[i]<=0)continue;tl[i]-=d;if(tl[i]<=0){ta[i*3+1]=-999;tc[i*3]=tc[i*3+1]=tc[i*3+2]=0;continue}tlive++;
+    tv[i*3]*=dr2;tv[i*3+1]=tv[i*3+1]*dr2-5*d;tv[i*3+2]*=dr2;ta[i*3]+=tv[i*3]*d;ta[i*3+1]+=tv[i*3+1]*d;ta[i*3+2]+=tv[i*3+2]*d;const f=Math.min(1,tl[i]/.9);tc[i*3]=tb[i*3]*f;tc[i*3+1]=tb[i*3+1]*f;tc[i*3+2]=tb[i*3+2]*f}
+   tg.attributes.position.needsUpdate=true;tg.attributes.color.needsUpdate=true;
+   rv.set(C0.x,26,C0.z).project(cam);W.fb=(live||tlive)&&Math.abs(rv.x)<1.3&&Math.abs(rv.y)<1.3&&rv.z<1&&cam.position.distanceTo(C0)<170?1:0};
+ }
  W.groups=[];W.rings={};W.anchor={};W.zg={};const bc=document.createElement('canvas');bc.width=4;bc.height=128;{const g=bc.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,170,80,0)');gr.addColorStop(.5,'rgba(245,150,70,.35)');gr.addColorStop(1,'rgba(222,117,66,.85)');g.fillStyle=gr;g.fillRect(0,0,4,128)}const beamTex=new T.CanvasTexture(bc);const bc2=document.createElement('canvas');bc2.width=4;bc2.height=128;{const g=bc2.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(120,170,235,0)');gr.addColorStop(.5,'rgba(60,120,205,.35)');gr.addColorStop(1,'rgba(27,81,150,.85)');g.fillStyle=gr;g.fillRect(0,0,4,128)}const beamB=new T.CanvasTexture(bc2),RINGB=new T.Color('#2563b8').convertSRGBToLinear();
  ZONES.forEach((z,zi)=>{const grp=new T.Group();grp.userData.zone='office';let top=0;
   z.b.forEach((b,i)=>{grp.add(building(z,b,i));top=Math.max(top,b[3])});
@@ -2289,7 +2328,7 @@ function initScene(){
  /* 日夜切換：晚上只有「有夜班職缺」的區會亮燈 */
  const dn=document.getElementById('dn');dn.hidden=false;
  const setDn=()=>{dn.innerHTML=W.night?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>切回白天</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span>切到晚上</span>';dn.setAttribute('aria-label',W.night?'切回白天':'切到晚上');dn.setAttribute('aria-pressed',String(!!W.night))};
- dn.onclick=()=>{W.night=W.night?0:1;st.classList.toggle('night',!!W.night);setDn();applyNight();setHint()};setDn();applyNight();
+ dn.onclick=()=>{W.night=W.night?0:1;st.classList.toggle('night',!!W.night);setDn();applyNight();setHint()};setDn();applyNight();/* v57 節慶要夜景時（跨年）開頁自動切成晚上 */if(FEST&&FEST.night&&!W.night)dn.onclick();
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,clock=new T.Clock(),tmp=new T.Vector3();
  let hudBounds=[],hudReadAt=-Infinity,hudKey='',sceneShift;
  /* 省電：小遊戲視窗開著、或島完全捲出畫面時先停畫；手機沒在拖曳、鏡頭沒在移動時降到每秒30格 */
