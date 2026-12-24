@@ -3678,36 +3678,123 @@ function wireIslandAudio(){
  const dialogs=['arcade-menu','arcade-play','island-break'].map(id=>document.getElementById(id));
  const notes=[[48,52,55,59],[45,48,52,55],[50,53,57,60],[43,47,50,53]];
  const melody=[[76,79,74],[72,76,79],[77,76,72],[74,71,67]];
- const beat=.63,stepLength=beat/2;
- let audio,master,waves,flipBuffer,timer=0,next=0,step=0,enabled=false;
+ /* v62：節慶換曲。FEST.id 決定用哪一首：xmas／ny／cny，其他日子用原本的島嶼曲。全部用程式即時合成，不用音檔 */
+ const SONG=FEST&&{xmas:'xmas',ny:'ny',cny:'cny'}[FEST.id]||'base';
+ const seq=list=>{const out=[];list.forEach(([p,d])=>{out.push(p);for(let k=1;k<d;k++)out.push(-1)});return out};
+ /* 聖誕：Jingle Bells 副歌（James Lord Pierpont 1857，公有領域），一格＝八分音符 */
+ const JB_A=[[76,2],[76,2],[76,4],[76,2],[76,2],[76,4],[76,2],[79,2],[72,3],[74,1],[76,8]];
+ const JB_B=[[77,2],[77,2],[77,3],[77,1],[77,2],[76,2],[76,2],[76,1],[76,1],[76,2],[74,2],[74,2],[76,2],[74,4],[79,4]];
+ const JB_C=[[77,2],[77,2],[77,3],[77,1],[77,2],[76,2],[76,2],[76,1],[76,1],[79,2],[79,2],[77,2],[74,2],[72,8]];
+ const XM=seq([...JB_A,...JB_B,...JB_A,...JB_C]);
+ const XC=[[48,52,55],[48,52,55],[48,52,55],[48,52,55],[41,45,48],[48,52,55],[50,54,57],[43,47,50],[48,52,55],[48,52,55],[48,52,55],[48,52,55],[41,45,48],[48,52,55],[43,47,53],[48,52,55]];
+ /* 跨年：島嶼曲的和弦走向，改成輕快的原創旋律＋拍手＋細碎的鈴鼓 */
+ const NM=seq([[79,1],[76,1],[79,1],[84,2],[83,1],[79,2],[81,1],[76,1],[72,1],[76,2],[79,1],[76,2],[77,1],[81,1],[84,1],[81,2],[79,1],[77,2],[79,1],[74,1],[77,1],[83,2],[81,1],[79,2],
+  [84,1],[83,1],[81,1],[79,2],[76,1],[79,2],[81,1],[84,1],[88,1],[86,2],[84,1],[81,2],[86,1],[84,1],[81,1],[77,2],[81,1],[84,2],[83,1],[79,1],[77,1],[74,1],[79,4]]);
+ const NC=[[48,52,55,59],[45,48,52,55],[50,53,57,60],[43,47,50,53],[48,52,55,59],[45,48,52,55],[50,53,57,60],[43,47,50,53]];
+ /* 過年：原創的五聲音階旋律（宮調 C D E G A），配鑼、鼓、鈸 */
+ const CM=seq([[76,1],[79,1],[81,2],[79,1],[76,1],[74,2],[72,2],[74,1],[76,1],[79,3],[-2,1],[81,1],[84,1],[81,1],[79,1],[76,2],[79,2],[76,1],[74,1],[72,1],[74,1],[74,4],
+  [79,1],[81,1],[84,2],[86,1],[84,1],[81,2],[84,2],[81,1],[79,1],[76,3],[-2,1],[79,1],[76,1],[74,1],[76,1],[79,2],[81,2],[76,1],[74,1],[72,2],[72,4]]);
+ const CB=[48,48,45,43,48,45,43,48];
+ const S={base:{len:32,step:.315},xmas:{len:XM.length,step:.205},ny:{len:NM.length,step:.225},cny:{len:CM.length,step:.21}}[SONG];
+ const beat=S.step*2,stepLength=S.step;
+ let audio,master,bus,waves,flipBuffer,hiss,timer=0,next=0,step=0,enabled=false,loop=0;const rung={};
  const syncVolume=()=>{
   if(!master)return;
   const quiet=dialogs.some(dialog=>dialog?.open);
   const level=!enabled||document.hidden?0:quiet?.24:.64;
   master.gain.setTargetAtTime(level,audio.currentTime,.11);
  };
- const tone=(pitch,time,length,volume,wave='sine')=>{
+ const toneF=(freq,time,length,volume,wave='sine',out=bus,attack=.025)=>{
   const osc=audio.createOscillator(),gain=audio.createGain();
-  osc.type=wave;osc.frequency.value=440*2**((pitch-69)/12);
+  osc.type=wave;osc.frequency.value=freq;
   gain.gain.setValueAtTime(.0001,time);
-  gain.gain.exponentialRampToValueAtTime(volume,time+.025);
+  gain.gain.exponentialRampToValueAtTime(volume,time+attack);
   gain.gain.exponentialRampToValueAtTime(.0001,time+length);
-  osc.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+length+.02);
+  osc.connect(gain);gain.connect(out||master);osc.start(time);osc.stop(time+length+.02);
+  return osc;
+ };
+ const tone=(pitch,time,length,volume,wave='sine')=>toneF(440*2**((pitch-69)/12),time,length,volume,wave);
+ /* 噪音打擊：鈴鐺、鈸、拍手、鞭炮都用同一段白噪音，只換濾波和長短 */
+ const hit=(time,length,volume,type,freq,q=1,out=bus)=>{
+  const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+  src.buffer=hiss;f.type=type;f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.004);g.gain.exponentialRampToValueAtTime(.0001,time+length);
+  src.connect(f);f.connect(g);g.connect(out||master);src.start(time,Math.random()*.5,length+.05);
+ };
+ const sleigh=(time,v)=>{for(let k=0;k<3;k++)hit(time+k*.022,.07,v*(1-k*.25),'highpass',6500,.7);toneF(5200+Math.random()*500,time,.06,v*.25,'sine')};
+ const drum=(time,v)=>{const o=toneF(130,time,.34,v,'sine',bus,.005);o.frequency.setValueAtTime(140,time);o.frequency.exponentialRampToValueAtTime(52,time+.2);hit(time,.05,v*.25,'lowpass',900,.7)};
+ const gong=(time,v,out)=>{[[82,1],[117,.55],[166,.4],[233,.22],[311,.12]].forEach(([f,a])=>{const o=toneF(f,time,2.6,v*a,'sine',out,.01);o.frequency.setValueAtTime(f*1.02,time);o.frequency.exponentialRampToValueAtTime(f,time+.6)});hit(time,1.4,v*.18,'bandpass',1400,.6,out)};
+ const bell=(pitch,time,v,len=1.8,out=master)=>{const f=440*2**((pitch-69)/12);[[1,1],[2,.5],[2.76,.32],[5.4,.12]].forEach(([r,a])=>toneF(f*r,time,len/(r>2?2:1),v*a,'sine',out,.004))};
+ const playBase=(t)=>{
+  const chord=notes[Math.floor(step/8)%4],offset=step%8;
+  if(offset===0||offset===4)tone(chord[0]-(offset===0?12:5),t,.65,.038,'triangle');
+  if(offset===1||offset===5)chord.slice(1).forEach((pitch,i)=>tone(pitch+12,t+i*.018,.56,.014,'sine'));
+  if(offset===2||offset===4||offset===7)tone(melody[Math.floor(step/8)%4][[2,4,7].indexOf(offset)],t,.44,.025,'sine');
+ };
+ const lead=(arr,t,v,wave,oct=0)=>{const p=arr[step];if(p<0)return;let d=1;while(arr[(step+d)%arr.length]===-1)d++;const L=Math.min(1.4,d*stepLength*.95+.12);tone(p+oct,t,L,v,wave);tone(p+oct+12,t,L*.6,v*.18,'sine')};
+ const playXmas=(t)=>{
+  const bar=Math.floor(step/8),o=step%8,ch=XC[bar];
+  lead(XM,t,.03,loop%2?'triangle':'sine',loop%2?-12:0);
+  if(o===0||o===4)tone(ch[0]-12+(o===4?7:0),t,.4,.036,'triangle');
+  if(o===2||o===6)ch.forEach((p,i)=>tone(p+12,t+i*.012,.3,.011,'sine'));
+  sleigh(t,o%2?.016:.03);
+  if(bar%4===3&&o===4)for(let k=0;k<6;k++)sleigh(t+k*.05,.022);
+ };
+ const playNy=(t)=>{
+  const bar=Math.floor(step/8),o=step%8,ch=NC[bar%8];
+  lead(NM,t,.027,'sine');
+  if(o%2===0)tone(ch[0]-12+(o===4?12:0),t,.22,.034,'triangle');
+  if(o%2===1)ch.slice(1).forEach((p,i)=>tone(p+12,t+i*.01,.2,.009,'sine'));
+  hit(t,.035,o%2?.012:.02,'highpass',8000,.8);
+  if(o===2||o===6){hit(t,.09,.035,'bandpass',1500,1.1);hit(t+.012,.08,.02,'bandpass',1100,1)}
+  if(bar%4===3&&o===4)[84,88,91,96].forEach((p,i)=>tone(p,t+i*.06,.3,.012,'sine'));
+ };
+ const playCny=(t)=>{
+  const bar=Math.floor(step/8),o=step%8,r=CB[bar%8];
+  lead(CM,t,.03,loop%2?'sawtooth':'triangle',0);
+  if(o===0||o===4)tone(r-12,t,.5,.034,'triangle');
+  if(o===2||o===6){tone(r,t,.3,.012,'triangle');tone(r+7,t,.3,.01,'triangle')}
+  if(o===0||o===1||o===4)drum(t,o===1?.028:.045);
+  if(o===2||o===6)hit(t,.32,.02,'bandpass',4800,.9);
+  if(o===7)hit(t,.06,.012,'highpass',6000,.7);
+  if(step===0||(bar===3&&o===6))gong(t,.04);
+ };
+ const PLAY={base:playBase,xmas:playXmas,ny:playNy,cny:playCny}[SONG];
+ /* 跨年 12/31 最後10秒每秒敲一聲鐘、0點整一串鐘聲；過年除夕0點敲鑼＋鞭炮聲。用 TPV 台灣時間（預覽可用 ?day=12-31&tp=23:59） */
+ const midnight=()=>{
+  if(SONG!=='ny'&&SONG!=='cny')return 0;
+  const now=TPV(),d=new Date(now);
+  if(SONG==='ny')return d.getUTCMonth()===11&&d.getUTCDate()===31?Date.UTC(d.getUTCFullYear()+1,0,1):d.getUTCMonth()===0&&d.getUTCDate()===1?Date.UTC(d.getUTCFullYear(),0,1):0;
+  return Date.UTC(2027,1,6);
+ };
+ const countdown=()=>{
+  const tgt=midnight();if(!tgt)return;
+  const left=tgt-TPV(),t0=audio.currentTime;
+  if(left<-15e3||left>11e3)return;
+  bus.gain.setTargetAtTime(left>12e3||left<-5e3?1:.35,t0,.4);
+  for(let k=SONG==='ny'?10:0;k>=0;k--){
+   const off=left-k*1e3,key=tgt+':'+k;
+   if(off<-60||off>260||rung[key])continue;rung[key]=1;
+   const at=t0+Math.max(0,off)/1e3;
+   if(k>0)bell(k<=3?84:79,at,.05,1.1);
+   else if(SONG==='ny'){[72,76,79,84,88,91].forEach((p,i)=>bell(p,at+i*.12,.045,2.4));[60,60,60].forEach((p,i)=>bell(p,at+.9+i*1.1,.06,3))}
+   else{gong(at,.09,master);for(let n=0;n<70;n++)hit(at+.3+Math.random()*4.5,.05+Math.random()*.05,.03+Math.random()*.05,'bandpass',1500+Math.random()*2500,.8,master)}
+  }
  };
  const schedule=()=>{
   if(!enabled||audio.state!=='running')return;
+  countdown();
   if(next<audio.currentTime)next=audio.currentTime+.03;
   while(next<audio.currentTime+.18){
-   const chord=notes[Math.floor(step/8)%4],offset=step%8;
-   if(offset===0||offset===4)tone(chord[0]-(offset===0?12:5),next,.65,.038,'triangle');
-   if(offset===1||offset===5)chord.slice(1).forEach((pitch,i)=>tone(pitch+12,next+i*.018,.56,.014,'sine'));
-   if(offset===2||offset===4||offset===7)tone(melody[Math.floor(step/8)%4][[2,4,7].indexOf(offset)],next,.44,.025,'sine');
-   next+=stepLength;step=(step+1)%32;
+   PLAY(next);
+   next+=stepLength;step=(step+1)%S.len;if(!step)loop++;
   }
  };
  const setup=()=>{
   audio=new Audio();
   master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
+  bus=audio.createGain();bus.gain.value=1;bus.connect(master);
+  hiss=audio.createBuffer(1,audio.sampleRate*2.5|0,audio.sampleRate);{const h=hiss.getChannelData(0);for(let k=0;k<h.length;k++)h[k]=Math.random()*2-1}
   const waveLength=audio.sampleRate*3,buffer=audio.createBuffer(1,waveLength,audio.sampleRate),samples=buffer.getChannelData(0);
   let noise=0;
   for(let i=0;i<samples.length;i++){
