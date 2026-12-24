@@ -577,7 +577,7 @@ function indexHtml(jobs, areaLinks = []) {
 ${gaHead()}
 <style>body{margin:0;background:#f6f7f9;color:#1d2330;font:16px/1.8 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:720px;margin:0 auto;padding:24px 16px}a{color:#c2410c}small{color:#5b6475}
 @media (prefers-color-scheme:dark){body{background:#14171c;color:#e9ecf1}a{color:#fb923c}small{color:#a3abb9}}</style>
-</head><body><main><a href="../" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit"><img src="../favicon-192.png" alt="JOB365 Logo" width="36" height="36" style="border-radius:9px"><b style="letter-spacing:.08em">JOB365 CONSULTANT</b></a><h1>全部職缺（${jobs.length}）</h1><p><a href="../">← 回職缺地圖</a></p>${areaLinks.length ? `<p>依地區瀏覽：${areaLinks.map((a) => `<a href="area/${a.slug}.html">${esc(a.name)}（${a.n}）</a>`).join("・")}</p>` : ""}<ul>
+</head><body><main><a href="../" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit"><img src="../favicon-192.png" alt="JOB365 Logo" width="36" height="36" style="border-radius:9px"><b style="letter-spacing:.08em">JOB365 CONSULTANT</b></a><h1>全部職缺（${jobs.length}）</h1><p><a href="../">← 回職缺地圖</a>・<a href="../job365island/">逛職缺島</a></p>${areaLinks.length ? `<p>依地區瀏覽：${areaLinks.map((a) => `<a href="area/${a.slug}.html">${esc(a.name)}（${a.n}）</a>`).join("・")}</p>` : ""}<ul>
 ${items}
 </ul>
 <div style="color:#5b6475;font-size:.85rem;margin-top:32px">${siteFooter().replace('class="site-foot"', 'class="site-foot" style="text-align:left"')}</div>
@@ -588,6 +588,7 @@ ${items}
 function sitemapXml(jobs, areaLinks = []) {
   const urls = [
     { loc: `${CONFIG.SITE_URL}/`, lastmod: today() },
+    { loc: `${CONFIG.SITE_URL}/job365island/`, lastmod: today() },
     { loc: `${CONFIG.SITE_URL}/${CONFIG.OUT_DIR}/`, lastmod: today() },
     ...areaLinks.map((a) => ({ loc: `${CONFIG.SITE_URL}/${CONFIG.OUT_DIR}/area/${a.slug}.html`, lastmod: today() })),
     ...jobs.map((j) => ({ loc: `${CONFIG.SITE_URL}/${CONFIG.OUT_DIR}/${j.id}.html`, lastmod: j.datePosted })),
