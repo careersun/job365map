@@ -1720,7 +1720,7 @@ function initScene(){
  const st=document.getElementById('stage');
  let R;try{if(!window.THREE||!THREE.OrbitControls)throw 0;R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){fallback();return}
  const T=THREE,G=1;W.ok=true;W.T=T;
- const lo=MOB.matches||matchMedia('(pointer:coarse)').matches;W.lo=lo;const old=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2;R.setPixelRatio(Math.min(devicePixelRatio,lo?(old?1:1.25):1.5));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.NoToneMapping;
+ const lo=MOB.matches||matchMedia('(pointer:coarse)').matches;W.lo=lo;const old=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2;W.prLo=Math.min(devicePixelRatio,lo?(old?1:1.25):1.5);W.prHi=Math.min(devicePixelRatio,lo?(old?1.5:2):2);R.setPixelRatio(W.prLo);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.NoToneMapping;
  document.getElementById('scene').prepend(R.domElement);
  const sc=new T.Scene();sc.fog=new T.Fog(0xd4e4f0,210,420);
  const cam=new T.PerspectiveCamera(30,1,.1,400);cam.position.set(36,34,44);
@@ -2328,7 +2328,7 @@ function initScene(){
  /* 日夜切換：晚上只有「有夜班職缺」的區會亮燈 */
  const dn=document.getElementById('dn');dn.hidden=false;
  const setDn=()=>{dn.innerHTML=W.night?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>切回白天</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span>切到晚上</span>';dn.setAttribute('aria-label',W.night?'切回白天':'切到晚上');dn.setAttribute('aria-pressed',String(!!W.night))};
- dn.onclick=()=>{W.night=W.night?0:1;st.classList.toggle('night',!!W.night);setDn();applyNight();setHint()};setDn();applyNight();/* v57 節慶要夜景時（跨年）開頁自動切成晚上 */if(FEST&&FEST.night&&!W.night)dn.onclick();
+ dn.onclick=()=>{W.night=W.night?0:1;st.classList.toggle('night',!!W.night);setDn();applyNight();setHint()};setDn();applyNight();/* v58 白天晚上跟著台灣時間：日落到日出是晚上（每月的台北日出日落，分鐘）；訪客自己按過就照他選的；跨年節慶（FEST.night）整天夜景。預覽：?tp=19:00 */{const tog=dn.onclick;dn.onclick=()=>{W.dnMan=1;tog()};const SR=[400,390,365,335,315,305,315,330,345,355,375,395],SS=[1045,1065,1080,1095,1110,1125,1130,1115,1085,1055,1030,1030];const tpNight=()=>{const d=new Date(Date.now()+288e5),q=(new URLSearchParams(location.search).get('tp')||'').match(/^(\d{1,2}):(\d{2})$/),m=d.getUTCMonth(),h=q?+q[1]*60+ +q[2]:d.getUTCHours()*60+d.getUTCMinutes();return h<SR[m]||h>=SS[m]};const want=()=>!!(FEST&&FEST.night)||tpNight();if(want()){tog();W.nk=1}setInterval(()=>{if(!W.dnMan&&want()!==!!W.night)tog()},60000)}
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,clock=new T.Clock(),tmp=new T.Vector3();
  let hudBounds=[],hudReadAt=-Infinity,hudKey='',sceneShift;
  /* 省電：小遊戲視窗開著、或島完全捲出畫面時先停畫；手機沒在拖曳、鏡頭沒在移動時降到每秒30格 */
@@ -2339,7 +2339,7 @@ function initScene(){
  {const ws=new T.Vector3();const trim=()=>sc.traverse(o=>{if(!o.isMesh||o.userData.stc||o.isInstancedMesh)return;o.userData.stc=1;if(!o.castShadow)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.getWorldScale(ws);if(g.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.3)o.castShadow=false});trim();setInterval(()=>{if(!document.hidden)trim()},3000)}
  (function loop(){requestAnimationFrame(loop);
   if(!W.inView||document.querySelector('dialog.island-break[open]')){clock.getDelta();return}
-  /* v55：有人在動（摸、拖、捲、滑鼠、鏡頭飛、走路、船進港、日夜切換、渡輪）才全速畫；沒人動時小島上的海浪、路人照樣動，但每秒只畫15格 */{const nw=performance.now(),busy=W.touching||nw-W.kick<1200||W.goal||W.to||W.arr||W.mv.length||W.nk!==(W.night?1:0)||(W.fer&&W.fer.some(f=>f.an));/* v56：聖誕老公公飛過時電腦全速畫、手機每秒30格，飛走後回到原本的速度 */if(nw-W.lastDraw<(busy?0:W.fb?(W.lo?33:0):calm?250:66))return;W.lastDraw=nw}
+  /* v55：有人在動（摸、拖、捲、滑鼠、鏡頭飛、走路、船進港、日夜切換、渡輪）才全速畫；沒人動時小島上的海浪、路人照樣動，但每秒只畫15格 */{const nw=performance.now(),busy=W.touching||nw-W.kick<1200||W.goal||W.to||W.arr||W.mv.length||W.nk!==(W.night?1:0)||(W.fer&&W.fer.some(f=>f.an));/* v56：聖誕老公公飛過時電腦全速畫、手機每秒30格，飛走後回到原本的速度 */if(nw-W.lastDraw<(busy?0:W.fb?(W.lo?33:0):calm?250:66))return;W.lastDraw=nw;/* v58：動的時候低解析度保持順，停下來換清楚的 */{const pt=busy?W.prLo:W.prHi;if(W.R.getPixelRatio()!==pt)W.R.setPixelRatio(pt)}}
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime,kk=1-Math.pow(.02,dt);
   if(!calm){W.isleLife?.(t);W.waves.forEach((r,i)=>{const k=(t*.25+i/3)%1;r.scale.setScalar(1+k*.12);r.material.opacity=.55*(1-k)*(1-.65*W.nk)});W.npcs.forEach(n=>n.position.y=G+Math.abs(Math.sin(t*2.2+n.userData.ph))*.08);W.clouds.forEach((c,i)=>c.position.x+=Math.sin(t*.1+i)*.004);if(W.smoke)W.smoke.forEach((s,i)=>{const k=(t*.3+i/3)%1;s.position.y=G+4.6+k*3;s.scale.setScalar(.6+k*.9);s.material.opacity=.85*(1-k)});if(W.flag)W.flag.rotation.y=Math.sin(t*3)*.25;W.boat.position.y=-.35+Math.sin(t*1.3)*.08;W.boat.rotation.z=Math.sin(t*1.1)*.04;W.ships.forEach(s=>s.g.position.y=-.45+Math.sin(t*1.1+s.g.userData.ph*3)*.06)}
   for(const id in W.rings){const r=W.rings[id],ud=r.userData,hit=ud.hit,rg=ud.reg,lit=hit||ud.beamReg,bm=ud.beam,zg=W.zg[id],col=hit?1:rg?2:0;if(ud.col!==col){ud.col=col;r.material.color.set(col==2?RINGB:0xffa62b);if(col)bm.material.map=col==2?beamB:beamTex}r.material.opacity=lit?(calm?.48:hit?.52+.14*Math.sin(t*3):.48):rg?.4:W.hov==id?.32:0;bm.material.opacity+=((lit?(hit?.72:(!calm?.32:.25)):0)-bm.material.opacity)*Math.min(1,dt*4);bm.visible=bm.material.opacity>.01;
@@ -3203,7 +3203,7 @@ function openZone(id,soft,fromMap=false){
  let di=0;P.querySelector('#more').onclick=e=>{di=(di+1)%DAY[id].length;P.querySelector('#say').textContent=DAY[id][di];e.target.textContent=di==DAY[id].length-1?'從頭再聽一次':'再聊一句'};
  if(!fromMap&&!soft&&!W.live&&innerWidth<900)P.scrollIntoView({behavior:RDM()?'auto':'smooth',block:'start'});
 }
-function setHint(){if(W.fb)return;const hn=document.getElementById('hint'),h0=hn.innerHTML;if(W.night)hn.innerHTML='<b>晚上的職缺島</b>想找夜班，加 LINE 告訴顧問你能配合的時段就可以。';else hn.textContent=W.hasList?'點小島，看符合條件的職缺':!W.seen?'第一步：點一座島，看那一區的職缺':W.flt?`目前看的是${W.flt.name}的職缺，點別的小島可以換地區`:HINT();
+function setHint(){if(W.fb)return;const hn=document.getElementById('hint'),h0=hn.innerHTML;if(W.night&&W.dnMan)hn.innerHTML='<b>晚上的職缺島</b>想找夜班，加 LINE 告訴顧問你能配合的時段就可以。';else hn.textContent=W.hasList?'點小島，看符合條件的職缺':!W.seen?'第一步：點一座島，看那一區的職缺':W.flt?`目前看的是${W.flt.name}的職缺，點別的小島可以換地區`:HINT();
  /* 手機：提示換了內容才重新出現，幾秒後淡出，讓出島的下半部 */
  if(hn.innerHTML!==h0||!W.hS){W.hS=1;hn.classList.remove('fade');clearTimeout(W.hT);if(MOB.matches)W.hT=setTimeout(()=>hn.classList.add('fade'),W.night?7000:5000)}}
 function applyNight(){if(!W.ok)return;const lit=new Set(JOBS.filter(nightJob).map(j=>j.zone));ZONES.forEach(z=>{(W.win[z.id]||[]).forEach(m=>m.userData.lit=lit.has(z.id));W.lbl[z.id].classList.toggle('nd',!!W.night&&!lit.has(z.id))});W.nk0=-1}
