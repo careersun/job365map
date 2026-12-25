@@ -3695,13 +3695,13 @@ function wireIslandAudio(){
  const CM=seq([[76,1],[79,1],[81,2],[79,1],[76,1],[74,2],[72,2],[74,1],[76,1],[79,3],[-2,1],[81,1],[84,1],[81,1],[79,1],[76,2],[79,2],[76,1],[74,1],[72,1],[74,1],[74,4],
   [79,1],[81,1],[84,2],[86,1],[84,1],[81,2],[84,2],[81,1],[79,1],[76,3],[-2,1],[79,1],[76,1],[74,1],[76,1],[79,2],[81,2],[76,1],[74,1],[72,2],[72,4]]);
  const CB=[48,48,45,43,48,45,43,48];
- const S={base:{len:32,step:.315},xmas:{len:XM.length,step:.205},ny:{len:NM.length,step:.225},cny:{len:CM.length,step:.21}}[SONG];
+ const S={base:{len:32,step:.34},xmas:{len:XM.length,step:.25},ny:{len:NM.length,step:.26},cny:{len:CM.length,step:.25}}[SONG];
  const beat=S.step*2,stepLength=S.step;
- let audio,master,bus,waves,flipBuffer,hiss,timer=0,next=0,step=0,enabled=false,loop=0;const rung={};
+ let unlockEl,audio,master,bus,waves,flipBuffer,hiss,timer=0,next=0,step=0,enabled=false,loop=0;const rung={};
  const syncVolume=()=>{
   if(!master)return;
   const quiet=dialogs.some(dialog=>dialog?.open);
-  const level=!enabled||document.hidden?0:quiet?.24:.64;
+  const level=!enabled||document.hidden?0:quiet?.3:.8;
   master.gain.setTargetAtTime(level,audio.currentTime,.11);
  };
  const toneF=(freq,time,length,volume,wave='sine',out=bus,attack=.025)=>{
@@ -3713,7 +3713,7 @@ function wireIslandAudio(){
   osc.connect(gain);gain.connect(out||master);osc.start(time);osc.stop(time+length+.02);
   return osc;
  };
- const tone=(pitch,time,length,volume,wave='sine')=>toneF(440*2**((pitch-69)/12),time,length,volume,wave);
+ const tone=(pitch,time,length,volume)=>{const f=440*2**((pitch-69)/12);toneF(f,time,length*1.25,volume,'sine',bus,.006);if(f<1800)toneF(f*2,time,length*.45,volume*.16,'sine',bus,.004)};
  /* 噪音打擊：鈴鐺、鈸、拍手、鞭炮都用同一段白噪音，只換濾波和長短 */
  const hit=(time,length,volume,type,freq,q=1,out=bus)=>{
   const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
@@ -3721,43 +3721,43 @@ function wireIslandAudio(){
   g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.004);g.gain.exponentialRampToValueAtTime(.0001,time+length);
   src.connect(f);f.connect(g);g.connect(out||master);src.start(time,Math.random()*.5,length+.05);
  };
- const sleigh=(time,v)=>{for(let k=0;k<3;k++)hit(time+k*.022,.07,v*(1-k*.25),'highpass',6500,.7);toneF(5200+Math.random()*500,time,.06,v*.25,'sine')};
- const drum=(time,v)=>{const o=toneF(130,time,.34,v,'sine',bus,.005);o.frequency.setValueAtTime(140,time);o.frequency.exponentialRampToValueAtTime(52,time+.2);hit(time,.05,v*.25,'lowpass',900,.7)};
- const gong=(time,v,out)=>{[[82,1],[117,.55],[166,.4],[233,.22],[311,.12]].forEach(([f,a])=>{const o=toneF(f,time,2.6,v*a,'sine',out,.01);o.frequency.setValueAtTime(f*1.02,time);o.frequency.exponentialRampToValueAtTime(f,time+.6)});hit(time,1.4,v*.18,'bandpass',1400,.6,out)};
- const bell=(pitch,time,v,len=1.8,out=master)=>{const f=440*2**((pitch-69)/12);[[1,1],[2,.5],[2.76,.32],[5.4,.12]].forEach(([r,a])=>toneF(f*r,time,len/(r>2?2:1),v*a,'sine',out,.004))};
+ const sleigh=(time,v)=>{const f=2093*(1+Math.random()*.26);toneF(f,time,.16,v,'sine',bus,.003);toneF(f*1.5,time+.012,.1,v*.4,'sine',bus,.003)};
+ const ting=(time,v)=>{toneF(2637,time,.45,v,'sine',bus,.003);toneF(3951,time,.25,v*.35,'sine',bus,.003)};
+ const tick=(time,v)=>{const o=toneF(1250,time,.06,v,'sine',bus,.002);o.frequency.exponentialRampToValueAtTime(900,time+.05)};
+ const drum=(time,v)=>{const o=toneF(130,time,.34,v,'sine',bus,.005);o.frequency.setValueAtTime(140,time);o.frequency.exponentialRampToValueAtTime(52,time+.2);};
+ const gong=(time,v,out)=>{[[82,1],[117,.55],[166,.4],[233,.22],[311,.12]].forEach(([f,a])=>{const o=toneF(f,time,2.6,v*a,'sine',out,.01);o.frequency.setValueAtTime(f*1.02,time);o.frequency.exponentialRampToValueAtTime(f,time+.6)});hit(time,1.2,v*.05,'lowpass',900,.6,out)};
+ const bell=(pitch,time,v,len=1.8,out=master)=>{const f=440*2**((pitch-69)/12);[[1,1],[2,.35],[2.76,.15]].forEach(([r,a])=>toneF(f*r,time,len/(r>2?2:1),v*a,'sine',out,.004))};
  const playBase=(t)=>{
   const chord=notes[Math.floor(step/8)%4],offset=step%8;
-  if(offset===0||offset===4)tone(chord[0]-(offset===0?12:5),t,.65,.038,'triangle');
+  if(offset===0||offset===4)tone(chord[0]-(offset===0?12:5),t,.65,.026);
   if(offset===1||offset===5)chord.slice(1).forEach((pitch,i)=>tone(pitch+12,t+i*.018,.56,.014,'sine'));
   if(offset===2||offset===4||offset===7)tone(melody[Math.floor(step/8)%4][[2,4,7].indexOf(offset)],t,.44,.025,'sine');
  };
- const lead=(arr,t,v,wave,oct=0)=>{const p=arr[step];if(p<0)return;let d=1;while(arr[(step+d)%arr.length]===-1)d++;const L=Math.min(1.4,d*stepLength*.95+.12);tone(p+oct,t,L,v,wave);tone(p+oct+12,t,L*.6,v*.18,'sine')};
+ const lead=(arr,t,v,wave,oct=0)=>{const p=arr[step];if(p<0)return;let d=1;while(arr[(step+d)%arr.length]===-1)d++;const L=Math.min(1.4,d*stepLength*.95+.12);tone(p+oct,t,L,v)};
  const playXmas=(t)=>{
   const bar=Math.floor(step/8),o=step%8,ch=XC[bar];
-  lead(XM,t,.03,loop%2?'triangle':'sine',loop%2?-12:0);
-  if(o===0||o===4)tone(ch[0]-12+(o===4?7:0),t,.4,.036,'triangle');
+  lead(XM,t,.028,'',0);
+  if(o===0||o===4)tone(ch[0]-12+(o===4?7:0),t,.4,.022);
   if(o===2||o===6)ch.forEach((p,i)=>tone(p+12,t+i*.012,.3,.011,'sine'));
-  sleigh(t,o%2?.016:.03);
-  if(bar%4===3&&o===4)for(let k=0;k<6;k++)sleigh(t+k*.05,.022);
+  if(o%2===0)sleigh(t,.005);
+  if(bar%4===3&&o===4)for(let k=0;k<5;k++)sleigh(t+k*.07,.006);
  };
  const playNy=(t)=>{
   const bar=Math.floor(step/8),o=step%8,ch=NC[bar%8];
-  lead(NM,t,.027,'sine');
-  if(o%2===0)tone(ch[0]-12+(o===4?12:0),t,.22,.034,'triangle');
+  lead(NM,t,.026,'');
+  if(o%2===0)tone(ch[0]-12+(o===4?12:0),t,.22,.02);
   if(o%2===1)ch.slice(1).forEach((p,i)=>tone(p+12,t+i*.01,.2,.009,'sine'));
-  hit(t,.035,o%2?.012:.02,'highpass',8000,.8);
-  if(o===2||o===6){hit(t,.09,.035,'bandpass',1500,1.1);hit(t+.012,.08,.02,'bandpass',1100,1)}
+  if(o===2||o===6)tick(t,.012);
   if(bar%4===3&&o===4)[84,88,91,96].forEach((p,i)=>tone(p,t+i*.06,.3,.012,'sine'));
  };
  const playCny=(t)=>{
   const bar=Math.floor(step/8),o=step%8,r=CB[bar%8];
-  lead(CM,t,.03,loop%2?'sawtooth':'triangle',0);
-  if(o===0||o===4)tone(r-12,t,.5,.034,'triangle');
-  if(o===2||o===6){tone(r,t,.3,.012,'triangle');tone(r+7,t,.3,.01,'triangle')}
-  if(o===0||o===1||o===4)drum(t,o===1?.028:.045);
-  if(o===2||o===6)hit(t,.32,.02,'bandpass',4800,.9);
-  if(o===7)hit(t,.06,.012,'highpass',6000,.7);
-  if(step===0||(bar===3&&o===6))gong(t,.04);
+  lead(CM,t,.028,'',loop%2?12:0);
+  if(o===0||o===4)tone(r-12,t,.5,.022);
+  if(o===2||o===6){tone(r,t,.3,.008);tone(r+7,t,.3,.007)}
+  if(o===0||o===4)drum(t,.026);
+  if(o===6)ting(t,.007);
+  if(step===0)gong(t,.022);
  };
  const PLAY={base:playBase,xmas:playXmas,ny:playNy,cny:playCny}[SONG];
  /* 跨年 12/31 最後10秒每秒敲一聲鐘、0點整一串鐘聲；過年除夕0點敲鑼＋鞭炮聲。用 TPV 台灣時間（預覽可用 ?day=12-31&tp=23:59） */
@@ -3793,7 +3793,7 @@ function wireIslandAudio(){
  const setup=()=>{
   audio=new Audio();
   master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
-  bus=audio.createGain();bus.gain.value=1;bus.connect(master);
+  bus=audio.createGain();bus.gain.value=1;{const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;bus.connect(lp);lp.connect(master)}
   hiss=audio.createBuffer(1,audio.sampleRate*2.5|0,audio.sampleRate);{const h=hiss.getChannelData(0);for(let k=0;k<h.length;k++)h[k]=Math.random()*2-1}
   const waveLength=audio.sampleRate*3,buffer=audio.createBuffer(1,waveLength,audio.sampleRate),samples=buffer.getChannelData(0);
   let noise=0;
@@ -3802,11 +3802,11 @@ function wireIslandAudio(){
    samples[i]=noise*(.42+.28*Math.sin(i/samples.length*Math.PI*2))*Math.min(1,i/900,(samples.length-1-i)/900);
   }
   waves=audio.createBufferSource();waves.buffer=buffer;waves.loop=true;
-  const volume=audio.createGain();volume.gain.value=.009;
+  const volume=audio.createGain();volume.gain.value=.005;
   flipBuffer=audio.createBuffer(1,Math.round(audio.sampleRate*.095),audio.sampleRate);
   const paper=flipBuffer.getChannelData(0);
   for(let i=0;i<paper.length;i++)paper[i]=Math.random()*2-1;
-  waves.connect(volume);volume.connect(master);waves.start();
+  waves.connect(volume);volume.connect(bus);waves.start();
  };
  const update=()=>{
   button.setAttribute('aria-pressed',String(enabled));
@@ -3814,9 +3814,17 @@ function wireIslandAudio(){
   syncVolume();
  };
  button.onclick=async()=>{
-  if(enabled){enabled=false;clearInterval(timer);timer=0;update();return;}
+  if(enabled){enabled=false;clearInterval(timer);timer=0;if(unlockEl)unlockEl.pause();update();return;}
   enabled=true;update();
   try{
+   /* iPhone：靜音鍵開著時網頁音效預設會被關掉。新版 Safari 用 audioSession 改成「播放」；舊版在同一次點擊裡播一段無聲音檔，系統就會當成媒體播放 */
+   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+   if(!navigator.audioSession&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){
+    if(!unlockEl){const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+     w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+     unlockEl=new window.Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));unlockEl.loop=true;unlockEl.setAttribute('playsinline','')}
+    unlockEl.play().catch(()=>{});
+   }
    if(!audio)setup();
    await audio.resume();
    if(!enabled)return;
@@ -3827,6 +3835,9 @@ function wireIslandAudio(){
  const observer=new MutationObserver(syncVolume);
  dialogs.forEach(dialog=>{if(dialog)observer.observe(dialog,{attributes:true,attributeFilter:['open']})});
  document.addEventListener('visibilitychange',syncVolume);
+ /* 被系統打斷（切到別的 App、來電、鎖螢幕）後，音樂開著的話，下一次點畫面就接回來 */
+ const wake=()=>{if(enabled&&audio&&audio.state!=='running'&&!document.hidden)audio.resume().then(()=>{if(next<audio.currentTime)next=audio.currentTime+.04;syncVolume()}).catch(()=>{})};
+ document.addEventListener('pointerdown',wake,true);document.addEventListener('visibilitychange',wake);
  return (cardIndex,allRevealed,cue)=>{
   if(!enabled||audio?.state!=='running'||document.hidden)return;
   const time=audio.currentTime;
