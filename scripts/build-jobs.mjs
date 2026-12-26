@@ -44,6 +44,8 @@ const CONFIG = {
 
   // GA4 評估 ID（與地圖相同）；留空就不載入 GA
   GA4_ID: "G-21781Q6CNX",
+  // 從職缺島點進來的訪客，同時送一份到職缺島 GA4（舊地圖的 GA4 照常收全部）
+  ISLAND_GA4_ID: "G-0PF6RLDR49",
 
   // 沒有截止日期時，自動設定為首次上架日起幾天後到期
   DEFAULT_VALID_DAYS: 45,
@@ -275,7 +277,8 @@ const topCss = `.top{display:flex;align-items:center;justify-content:space-betwe
 
 // GA4 載入碼（與地圖 index.html 相同寫法）
 const gaHead = () => CONFIG.GA4_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${CONFIG.GA4_ID}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${CONFIG.GA4_ID}");</script>` : "";
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${CONFIG.GA4_ID}");${CONFIG.ISLAND_GA4_ID ? `
+(function(){var k="j365_from_island",on=/[?&]from=island(&|$)/.test(location.search)||document.referrer.indexOf("/job365island/")>-1;try{if(on)sessionStorage.setItem(k,"1");else on=sessionStorage.getItem(k)==="1";}catch(e){}if(on)gtag("config","${CONFIG.ISLAND_GA4_ID}");})();` : ""}</script>` : "";
 
 // 職缺頁事件：view_job（進入頁面）、contact_click（點立即應徵，與地圖同名）、job_page_to_map（點在地圖上查看）
 function gaJobEvents(job) {
