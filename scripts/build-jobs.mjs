@@ -265,7 +265,7 @@ const siteFooter = () => `<footer class="site-foot">
   <p>JOB365 中基層獵才為 <a href="${CONFIG.PARENT.url}" target="_blank" rel="noopener" data-ga="parent_site_click">${CONFIG.PARENT.name}</a> 旗下團隊</p>
   <p style="font-size:.72rem">日玖國際股份有限公司・勞動部私立就業服務機構許可證字號 2024・在地超過 30 年</p>
 </footer>`;
-const footerGa = () => CONFIG.GA4_ID ? `<script>document.querySelectorAll(".site-foot a[data-ga]").forEach(function(a){a.addEventListener("click",function(){gtag("event",a.dataset.ga,{source:location.pathname.indexOf("/jobs/")>-1?"job_page":"site"});});});</script>` : "";
+const footerGa = () => CONFIG.GA4_ID ? `<script>document.querySelectorAll(".site-foot a[data-ga]").forEach(function(a){a.addEventListener("click",function(){gtag("event",a.dataset.ga,{from_page:location.pathname.indexOf("/jobs/")>-1?"job_page":"site"});});});</script>` : "";
 
 // 頁首：左邊 Logo，右邊「職缺地圖」
 const topHeader = () => `<header class="top"><a class="brand" href="${CONFIG.SITE_URL}/"><img src="${CONFIG.SITE_URL}/favicon-192.png" alt="JOB365 Logo" width="36" height="36"><span><b>JOB365 CONSULTANT</b><small>${CONFIG.KEYWORD}</small></span></a><nav class="toplinks"><a href="${CONFIG.SITE_URL}/">職缺地圖</a></nav></header>`;
@@ -285,7 +285,7 @@ function gaJobEvents(job) {
   if (!CONFIG.GA4_ID) return "";
   const p = JSON.stringify({
     company: job.industry, job_title: job.title, category: job.category, city: job.address,
-    job_id: job.id, source: "job_page",
+    job_id: job.id, from_page: "job_page",
     items: [{ item_id: job.id, item_name: job.title, item_brand: job.industry, item_category: job.category, item_variant: job.address }],
   }).replace(/</g, "\\u003c");
   return `<script>(function(){var p=${p};gtag("event","view_job",p);
@@ -561,7 +561,7 @@ ${gaHead()}
   ${areaLinks.length > 1 ? `<p class="others">其他地區：${areaLinks.filter((a) => a.slug !== slug).map((a) => `<a href="${a.slug}.html">${esc(a.name)}職缺</a>`).join("・")}</p>` : ""}
   ${siteFooter()}
 </main>
-${CONFIG.GA4_ID ? `<script>document.querySelectorAll("a[data-ga]").forEach(function(a){a.addEventListener("click",function(){gtag("event",a.dataset.ga,{source:"area",region:${JSON.stringify(region)}});});});</script>` : ""}
+${CONFIG.GA4_ID ? `<script>document.querySelectorAll("a[data-ga]").forEach(function(a){a.addEventListener("click",function(){gtag("event",a.dataset.ga,{from_page:"area",region:${JSON.stringify(region)}});});});</script>` : ""}
 </body>
 </html>
 `;
