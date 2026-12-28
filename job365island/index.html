@@ -4024,6 +4024,8 @@ document.addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT
  const o=el.selectedOptions&&el.selectedOptions[0];TK('filter_use',{filter_name:name,filter_value:el.value?cut(o?o.textContent:el.value,40).replace(/\s*[·(（]\s*\d+.*$/,''):'不限'})},true);
 }
 renderStart();refreshJobCounts();wireHud();gdWire();wireMenu();wireSheet();
+/* 網址帶 ?open=about 時直接打開「關於我們」（LINE 圖文選單用） */
+if(new URLSearchParams(location.search).get('open')==='about')document.querySelector('#site-menu [data-go=about]').click();
 /* v54：先把面板畫出來；3D 程式一開始就一起下載（不擋畫面），等第一個畫面出現後才蓋島 */
 {const ld=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.async=false;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
  const go=()=>{initScene();if(W.ok){if(P.querySelector('.island-home')){setFlt(null);markZones(null);if(!W.live){overview();W.gdS=0}mapMoved(false)}else{syncFlt();const f=W.flt;W.flt=null;setFlt(f);paint();if(f){const s=ISLES.find(x=>x.id==f.isle);if(s)focusOn(s.x,1.5,s.z,ISLE_D(s))}}updIsles()}loadLive()};
