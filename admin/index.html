@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JOB365 後台管理</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,7 +176,10 @@
 const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2qVTRQP8euWW8spcFjz2zNdfPQvUTsOCGXVu4Qs90aT1OB0tmTQCEMmVk7E7b6V86/exec'; // <-- 例如 'https://script.google.com/macros/s/AKfycb.../exec'
 
 let SCRIPT_URL = DEFAULT_SCRIPT_URL || localStorage.getItem('job365_admin_url') || '';
-let PASSWORD = localStorage.getItem('job365_admin_pw') || '';
+// 安全修正 2026-12-28：密碼只存在這個分頁（關掉分頁就清掉），不再長期存在瀏覽器；順便清掉舊版存下的密碼
+try{ localStorage.removeItem('job365_admin_pw'); }catch(e){}
+let PASSWORD = sessionStorage.getItem('job365_admin_pw') || '';
+const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let HEADERS = [];
 let ROWS = [];
 let editingRow = null; // null = 新增模式;數字 = 正在編輯這個 _row
@@ -230,7 +234,7 @@ document.getElementById('loginBtn').addEventListener('click', async ()=>{
   try{
     await loadData();
     localStorage.setItem('job365_admin_url', url);
-    localStorage.setItem('job365_admin_pw', pw);
+    sessionStorage.setItem('job365_admin_pw', pw);
     document.getElementById('loginWrap').style.display='none';
     document.getElementById('mainWrap').style.display='block';
   }catch(err){
@@ -240,6 +244,8 @@ document.getElementById('loginBtn').addEventListener('click', async ()=>{
 });
 
 document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  PASSWORD = ''; try{ sessionStorage.removeItem('job365_admin_pw'); }catch(e){}
+  document.getElementById('passwordInput').value = '';
   document.getElementById('mainWrap').style.display='none';
   document.getElementById('loginWrap').style.display='flex';
 });
@@ -301,8 +307,8 @@ function renderStats(){
     return `<div class="rank-row">
       <div class="rank-row__num">${item.row.title ? '' : ''}</div>
       <div class="rank-row__info">
-        <div class="rank-row__title">${item.row.title || '(未命名)'}</div>
-        <div class="rank-row__company">${item.row.company || ''}</div>
+        <div class="rank-row__title">${escH(item.row.title || '(未命名)')}</div>
+        <div class="rank-row__company">${escH(item.row.company || '')}</div>
         <div class="rank-bar"><div class="rank-bar__fill" style="width:${pct}%;background:${color}"></div></div>
       </div>
       <div class="rank-row__value" style="color:${color}">${value}</div>
@@ -338,16 +344,16 @@ function renderTable(){
   const cols = displayCols.length ? displayCols : HEADERS.slice(0,5);
 
   let html = '<table><thead><tr>';
-  cols.forEach(c=> html += `<th>${c}</th>`);
-  if(appHeader) html += `<th>${appHeader}</th>`;
+  cols.forEach(c=> html += `<th>${escH(c)}</th>`);
+  if(appHeader) html += `<th>${escH(appHeader)}</th>`;
   html += '<th>操作</th></tr></thead><tbody>';
   ROWS.forEach(row=>{
     html += '<tr>';
     cols.forEach(c=>{
       const isTitle = c.toLowerCase()==='title' || c.toLowerCase()==='company';
-      html += `<td data-label="${c}"${isTitle?' class="cell-title"':''}>${row[c] ?? ''}</td>`;
+      html += `<td data-label="${escH(c)}"${isTitle?' class="cell-title"':''}>${escH(row[c] ?? '')}</td>`;
     });
-    if(appHeader) html += `<td data-label="${appHeader}">${row[appHeader] || 0}</td>`;
+    if(appHeader) html += `<td data-label="${escH(appHeader)}">${escH(row[appHeader] || 0)}</td>`;
     html += `<td data-label="操作"><div class="row-actions">
       ${appHeader ? `<button class="btn btn--sm" data-appinc="${row._row}">+1 應徵</button>` : ''}
       <button class="btn btn--sm" data-edit="${row._row}">編輯</button>
@@ -407,11 +413,11 @@ function openModal(rowNumber){
     if(type === 'checkbox'){
       const checked = String(value).trim().toLowerCase();
       const isChecked = ['true','1','是','yes'].includes(checked);
-      wrap.innerHTML = `<label>${h}</label><div class="checkbox-row"><input type="checkbox" data-field="${h}" ${isChecked?'checked':''}> <span class="field__hint">勾選 = TRUE</span></div>`;
+      wrap.innerHTML = `<label>${escH(h)}</label><div class="checkbox-row"><input type="checkbox" data-field="${escH(h)}" ${isChecked?'checked':''}> <span class="field__hint">勾選 = TRUE</span></div>`;
     } else if(type === 'textarea'){
-      wrap.innerHTML = `<label>${h}</label><textarea data-field="${h}">${value}</textarea>`;
+      wrap.innerHTML = `<label>${escH(h)}</label><textarea data-field="${escH(h)}">${escH(value)}</textarea>`;
     } else {
-      wrap.innerHTML = `<label>${h}</label><input type="${type}" data-field="${h}" value="${String(value).replace(/"/g,'&quot;')}">`;
+      wrap.innerHTML = `<label>${escH(h)}</label><input type="${type}" data-field="${escH(h)}" value="${escH(value)}">`;
     }
     fieldsEl.appendChild(wrap);
   });

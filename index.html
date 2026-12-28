@@ -428,6 +428,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* 安全修正 2026-12-28：試算表內容放進畫面前先跳脫，避免被塞進程式碼 */
+const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeHref = u => { try { const x = new URL(String(u||''), location.href); return /^https?:$/.test(x.protocol) ? escH(x.href) : '#'; } catch(e) { return '#'; } };
 /* ---------------- COLORS / PALETTE ---------------- */
 const COLORS = { teal:'#4FBFAE', coral:'#E8674A', gold:'#F2A93D', periwinkle:'#7C93F2', violet:'#C77DFF' };
 
@@ -554,7 +557,7 @@ function rebuildCityUI(){
     const rankDiff = cityRank(a) - cityRank(b);
     return rankDiff !== 0 ? rankDiff : a.localeCompare(b,'zh-Hant');
   });
-  cityFilter.innerHTML = '<option value="all">全部縣市</option>' + cities.map(c=> `<option value="${c}">${c}</option>`).join('');
+  cityFilter.innerHTML = '<option value="all">全部縣市</option>' + cities.map(c=> `<option value="${escH(c)}">${escH(c)}</option>`).join('');
   state.city = 'all';
   cityFilter.value = 'all';
 }
@@ -571,7 +574,7 @@ function buildDynamicChipRow(rowId, field, stateSet, uniformColor){
     const b = document.createElement('button');
     b.className = 'chip';
     b.style.setProperty('--chip-color', colorMap[v]);
-    b.innerHTML = `<span class="chip__dot" style="background:${colorMap[v]}"></span>${v}`;
+    b.innerHTML = `<span class="chip__dot" style="background:${colorMap[v]}"></span>${escH(v)}`;
     b.dataset.key = v;
     b.onclick = ()=>{ if(stateSet.has(v)) stateSet.delete(v); else stateSet.add(v); update(); };
     row.appendChild(b);
@@ -768,35 +771,35 @@ function companyAvatarHTML(company){
   for(let i=0;i<name.length;i++){ hash = (hash*31 + name.charCodeAt(i)) & 0xffffffff; }
   const color = PALETTE[Math.abs(hash) % PALETTE.length];
   const initial = name.charAt(0).toUpperCase();
-  return `<div class="company-avatar" style="background:color-mix(in srgb, ${color} 22%, transparent);color:${color};border:1px solid color-mix(in srgb, ${color} 40%, transparent);">${initial}</div>`;
+  return `<div class="company-avatar" style="background:color-mix(in srgb, ${color} 22%, transparent);color:${color};border:1px solid color-mix(in srgb, ${color} 40%, transparent);">${escH(initial)}</div>`;
 }
 
 function jobInnerHTML(job){
   return `
       <div class="card__top">
-        ${job.type ? `<span class="badge badge--type">${job.type}</span>` : ''}
-        <span class="badge badge--cat">${job.category}</span>
-        ${job.shift ? `<span class="badge" style="background:color-mix(in srgb, ${SHIFT_COLOR[job.shift]||'#8B93A1'} 18%, transparent);color:${SHIFT_COLOR[job.shift]||'#8B93A1'}">${job.shift}</span>` : ''}
-        ${job.restDay ? `<span class="badge" style="background:color-mix(in srgb, ${REST_COLOR[job.restDay]||'#8B93A1'} 18%, transparent);color:${REST_COLOR[job.restDay]||'#8B93A1'}">${job.restDay}</span>` : ''}
+        ${job.type ? `<span class="badge badge--type">${escH(job.type)}</span>` : ''}
+        <span class="badge badge--cat">${escH(job.category)}</span>
+        ${job.shift ? `<span class="badge" style="background:color-mix(in srgb, ${SHIFT_COLOR[job.shift]||'#8B93A1'} 18%, transparent);color:${SHIFT_COLOR[job.shift]||'#8B93A1'}">${escH(job.shift)}</span>` : ''}
+        ${job.restDay ? `<span class="badge" style="background:color-mix(in srgb, ${REST_COLOR[job.restDay]||'#8B93A1'} 18%, transparent);color:${REST_COLOR[job.restDay]||'#8B93A1'}">${escH(job.restDay)}</span>` : ''}
         ${job.remote?'<span class="badge badge--remote">可遠端</span>':''}
         ${job.overseas?'<span class="badge badge--overseas">海外</span>':''}
         ${isNew(job)?'<span class="badge badge--new">本週新增</span>':''}
       </div>
-      <h3 class="card__title">${job.title}</h3>
+      <h3 class="card__title">${escH(job.title)}</h3>
       <div class="card__company-row">
         ${companyAvatarHTML(job.company)}
-        <div class="card__company">${job.company}</div>
+        <div class="card__company">${escH(job.company)}</div>
       </div>
       <div class="card__meta-list">
-        <div class="meta-row"><span class="meta-row__icon" title="地區">${ICON_PIN}</span><span class="meta-row__value">${job.city}</span></div>
-        ${job.workHours ? `<div class="meta-row"><span class="meta-row__icon" title="上班時間">${ICON_CLOCK}</span><span class="meta-row__value">${job.workHours}</span></div>` : ''}
-        ${job.salary ? `<div class="meta-row"><span class="meta-row__icon" title="薪資">${ICON_MONEY}</span><span class="meta-row__value">${job.salary}</span></div>` : ''}
-        ${job.benefits ? `<div class="meta-row"><span class="meta-row__icon" title="福利">${ICON_GIFT}</span><span class="meta-row__value">${job.benefits}</span></div>` : ''}
-        ${job.info ? `<div class="meta-row"><span class="meta-row__icon" title="條件">${ICON_CHECK}</span><span class="meta-row__value">${job.info}</span></div>` : ''}
+        <div class="meta-row"><span class="meta-row__icon" title="地區">${ICON_PIN}</span><span class="meta-row__value">${escH(job.city)}</span></div>
+        ${job.workHours ? `<div class="meta-row"><span class="meta-row__icon" title="上班時間">${ICON_CLOCK}</span><span class="meta-row__value">${escH(job.workHours)}</span></div>` : ''}
+        ${job.salary ? `<div class="meta-row"><span class="meta-row__icon" title="薪資">${ICON_MONEY}</span><span class="meta-row__value">${escH(job.salary)}</span></div>` : ''}
+        ${job.benefits ? `<div class="meta-row"><span class="meta-row__icon" title="福利">${ICON_GIFT}</span><span class="meta-row__value">${escH(job.benefits)}</span></div>` : ''}
+        ${job.info ? `<div class="meta-row"><span class="meta-row__icon" title="條件">${ICON_CHECK}</span><span class="meta-row__value">${escH(job.info)}</span></div>` : ''}
       </div>
       <div class="card__footer">
         <span class="card__views mono" data-views-for="${job.id}">${job.views} 次點閱 · ${job.applications || 0} 次應徵</span>
-        ${(CONTACT_LINK || job.link) ? `<a class="card__go" href="${CONTACT_LINK || job.link}" target="_blank" rel="noopener">${CONTACT_LINK ? '✦ 加LINE詢問 »' : '前往官方頁 →'}</a>` : `<span class="card__go">地圖上查看</span>`}
+        ${(CONTACT_LINK || job.link) ? `<a class="card__go" href="${safeHref(CONTACT_LINK || job.link)}" target="_blank" rel="noopener">${CONTACT_LINK ? '✦ 加LINE詢問 »' : '前往官方頁 →'}</a>` : `<span class="card__go">地圖上查看</span>`}
       </div>
     `;
 }
@@ -865,9 +868,9 @@ function nearbyJobsHTML(job){
       <div class="job-modal__nearby-label">✦ 附近還有這些職缺,點一下切換看看</div>
       <div class="job-modal__nearby-list">
         ${nearby.map(({job:j, dist})=>`
-          <button class="nearby-chip" type="button" data-id="${j.id}" style="--chip-color:${CAT_COLOR[j.category]||COLORS.teal}">
+          <button class="nearby-chip" type="button" data-id="${escH(j.id)}" style="--chip-color:${CAT_COLOR[j.category]||COLORS.teal}">
             <span class="nearby-chip__dot"></span>
-            <span class="nearby-chip__text">${j.title}<small>${j.city}${dist<1?' · 同一區':' · 約 '+dist.toFixed(1)+' 公里'}</small></span>
+            <span class="nearby-chip__text">${escH(j.title)}<small>${escH(j.city)}${dist<1?' · 同一區':' · 約 '+dist.toFixed(1)+' 公里'}</small></span>
             <span class="nearby-chip__arrow">→</span>
           </button>`).join('')}
       </div>
@@ -1047,7 +1050,7 @@ function renderMap(items){
     if(job.lat==null || job.lng==null || isNaN(job.lat) || isNaN(job.lng)) return;
     const color = CAT_COLOR[job.category] || COLORS.teal;
     const el = makeMarkerEl(color, job.id===state.activeId);
-    const popup = new maplibregl.Popup({ offset: 14 }).setHTML(`<div style="--pop-color:${color}"><div class="popup__cat">${job.category}</div><div class="popup__title">${job.title}</div><div class="popup__meta">${job.company} · ${job.city}${job.remote?' · 可遠端':''}</div><div class="popup__hint" data-id="${job.id}">點一下查看完整詳情<span class="popup__hint-arrow">→</span></div></div>`);
+    const popup = new maplibregl.Popup({ offset: 14 }).setHTML(`<div style="--pop-color:${color}"><div class="popup__cat">${escH(job.category)}</div><div class="popup__title">${escH(job.title)}</div><div class="popup__meta">${escH(job.company)} · ${escH(job.city)}${job.remote?' · 可遠端':''}</div><div class="popup__hint" data-id="${job.id}">點一下查看完整詳情<span class="popup__hint-arrow">→</span></div></div>`);
     popup.on('open', ()=>{
       const hintEl = popup.getElement()?.querySelector('.popup__hint');
       if(hintEl) hintEl.addEventListener('click', ()=> switchToJob(job.id));
@@ -1295,17 +1298,13 @@ async function loadFromSheet(url){
    讀取失敗時會靜靜地維持目前畫面(不會讓顧客看到錯誤訊息),
    只會在瀏覽器主控台(console)留下記錄方便你自己除錯。
 
-   維運小技巧:上線後若想在不改程式碼的情況下臨時測試「別的」試算表,
-   可以在網址後面加上 ?sheet=你的試算表連結 來覆蓋,例如:
-   https://你的網域/?sheet=https://docs.google.com/spreadsheets/d/xxxx/edit
-   一般顧客不會知道也不會用到這個參數。
 ------------------------------------------- */
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1D9sqdzSZGe8Cpo-XqZKYndN5zW2WR9seazndqrw1cog/edit?usp=sharing'
 const CONTACT_LINK = 'https://lin.ee/oX4esly'
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbywsF3p4vSjL5pe_RP43T8Ma3amEjCighuxplwSV3AQaLFbNQ8deM8uPzXT6pKZbZvA/exec'; // 跟後台共用同一個 Apps Script,用來把真實點閱數寫回試算表
 
-const overrideUrl = new URLSearchParams(location.search).get('sheet');
-const activeSheetUrl = overrideUrl || SHEET_URL;
+// 安全修正 2026-12-28：拿掉 ?sheet= 覆蓋，只讀自己的試算表（別人無法用網址換成他的試算表）
+const activeSheetUrl = SHEET_URL;
 
 function renderLoadingSkeleton(){
   const wrap = document.getElementById('list');
