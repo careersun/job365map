@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-30",
-  "open": 213,
-  "total": 216,
-  "new30": 19,
+  "open": 215,
+  "total": 218,
+  "new30": 21,
   "monthly": [
     {
       "month": "2026-07",
@@ -26,7 +26,7 @@
     },
     {
       "month": "2026-12",
-      "n": 216
+      "n": 218
     }
   ],
   "industries": [
@@ -103,6 +103,10 @@
       "n": 3
     },
     {
+      "name": "化學原料製造業",
+      "n": 3
+    },
+    {
       "name": "建築工程",
       "n": 2
     },
@@ -125,13 +129,53 @@
     {
       "name": "食品製造與加工業",
       "n": 1
-    },
-    {
-      "name": "化學原料製造業",
-      "n": 1
     }
   ],
   "regions": [
+    {
+      "name": "桃園市",
+      "n": 46,
+      "url": "https://job365hire.com.tw/job365map/jobs/area/taoyuan.html",
+      "industries": [
+        {
+          "name": "製造業",
+          "n": 19
+        },
+        {
+          "name": "餐飲業",
+          "n": 3
+        },
+        {
+          "name": "銷售業",
+          "n": 3
+        },
+        {
+          "name": "進出口報關",
+          "n": 3
+        },
+        {
+          "name": "其他醫療與保健服務業",
+          "n": 3
+        }
+      ],
+      "latest": [
+        {
+          "title": "日商 採購專員",
+          "area": "觀音鄉",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0218.html"
+        },
+        {
+          "title": "日商 化學研發工程師",
+          "area": "觀音鄉",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0217.html"
+        },
+        {
+          "title": "中壢 MIS資訊工程師 (外務性質)",
+          "area": "中壢區",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0213.html"
+        }
+      ]
+    },
     {
       "name": "新竹縣",
       "n": 45,
@@ -173,50 +217,6 @@
           "title": "近竹東 產線技術員",
           "area": "芎林鄉",
           "url": "https://job365hire.com.tw/job365map/jobs/J0209.html"
-        }
-      ]
-    },
-    {
-      "name": "桃園市",
-      "n": 44,
-      "url": "https://job365hire.com.tw/job365map/jobs/area/taoyuan.html",
-      "industries": [
-        {
-          "name": "製造業",
-          "n": 19
-        },
-        {
-          "name": "餐飲業",
-          "n": 3
-        },
-        {
-          "name": "銷售業",
-          "n": 3
-        },
-        {
-          "name": "進出口報關",
-          "n": 3
-        },
-        {
-          "name": "其他醫療與保健服務業",
-          "n": 3
-        }
-      ],
-      "latest": [
-        {
-          "title": "中壢 MIS資訊工程師 (外務性質)",
-          "area": "中壢區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0213.html"
-        },
-        {
-          "title": "日商 化學品 產品合規專員",
-          "area": "觀音鄉",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0212.html"
-        },
-        {
-          "title": "接駁司機 周休二日",
-          "area": "大園區",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0202.html"
         }
       ]
     },
@@ -596,7 +596,7 @@
     },
     {
       "name": "工程師",
-      "n": 25
+      "n": 26
     },
     {
       "name": "銷售人員",
@@ -689,9 +689,31 @@
     {
       "name": "會計",
       "n": 1
+    },
+    {
+      "name": "內勤人員",
+      "n": 1
     }
   ],
   "latest": [
+    {
+      "id": "J0218",
+      "title": "日商 採購專員",
+      "region": "桃園市",
+      "area": "觀音鄉",
+      "salary": "月薪35,000~47,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0218.html"
+    },
+    {
+      "id": "J0217",
+      "title": "日商 化學研發工程師",
+      "region": "桃園市",
+      "area": "觀音鄉",
+      "salary": "月薪44,000~58,000起",
+      "shift": "日班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0217.html"
+    },
     {
       "id": "J0216",
       "title": "微風南山 連鎖餐飲正職人員",
@@ -733,7 +755,7 @@
       "title": "日商 化學品 產品合規專員",
       "region": "桃園市",
       "area": "觀音鄉",
-      "salary": "月薪45,000~55,000起",
+      "salary": "月薪38,500~52,700起",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0212.html"
     },
@@ -781,24 +803,6 @@
       "salary": "月薪40,000~60,000起",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0207.html"
-    },
-    {
-      "id": "J0206",
-      "title": "湖口 消防安全設備 業務工程師",
-      "region": "新竹縣",
-      "area": "湖口鄉",
-      "salary": "月薪36,000起",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0206.html"
-    },
-    {
-      "id": "J0205",
-      "title": "高雄區 營運中控儲備幹部",
-      "region": "高雄市",
-      "area": "三民區",
-      "salary": "月薪39,500~51,500",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0205.html"
     }
   ]
 }
