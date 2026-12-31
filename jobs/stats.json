@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-31",
-  "open": 215,
-  "total": 218,
-  "new30": 21,
+  "open": 216,
+  "total": 219,
+  "new30": 22,
   "monthly": [
     {
       "month": "2026-07",
@@ -26,13 +26,13 @@
     },
     {
       "month": "2026-12",
-      "n": 218
+      "n": 219
     }
   ],
   "industries": [
     {
       "name": "半導體",
-      "n": 39
+      "n": 40
     },
     {
       "name": "製造業",
@@ -178,12 +178,12 @@
     },
     {
       "name": "新竹縣",
-      "n": 45,
+      "n": 46,
       "url": "https://job365hire.com.tw/job365map/jobs/area/hsinchu-county.html",
       "industries": [
         {
           "name": "半導體",
-          "n": 20
+          "n": 21
         },
         {
           "name": "製造業",
@@ -204,6 +204,11 @@
       ],
       "latest": [
         {
+          "title": "外商 夜班 駐廠設備工程師",
+          "area": "竹北市",
+          "url": "https://job365hire.com.tw/job365map/jobs/J0219.html"
+        },
+        {
           "title": "五華工業區 廠務",
           "area": "芎林鄉",
           "url": "https://job365hire.com.tw/job365map/jobs/J0211.html"
@@ -212,11 +217,6 @@
           "title": "生產工程師 可培訓",
           "area": "芎林鄉",
           "url": "https://job365hire.com.tw/job365map/jobs/J0210.html"
-        },
-        {
-          "title": "近竹東 產線技術員",
-          "area": "芎林鄉",
-          "url": "https://job365hire.com.tw/job365map/jobs/J0209.html"
         }
       ]
     },
@@ -596,7 +596,7 @@
     },
     {
       "name": "工程師",
-      "n": 26
+      "n": 27
     },
     {
       "name": "銷售人員",
@@ -697,6 +697,15 @@
   ],
   "latest": [
     {
+      "id": "J0219",
+      "title": "外商 夜班 駐廠設備工程師",
+      "region": "新竹縣",
+      "area": "竹北市",
+      "salary": "月薪45000~75000",
+      "shift": "夜班",
+      "url": "https://job365hire.com.tw/job365map/jobs/J0219.html"
+    },
+    {
       "id": "J0218",
       "title": "日商 採購專員",
       "region": "桃園市",
@@ -794,15 +803,6 @@
       "salary": "月薪35,000~53,000起",
       "shift": "日班",
       "url": "https://job365hire.com.tw/job365map/jobs/J0208.html"
-    },
-    {
-      "id": "J0207",
-      "title": "(高考) 消防設備士 湖口",
-      "region": "新竹縣",
-      "area": "湖口鄉",
-      "salary": "月薪40,000~60,000起",
-      "shift": "日班",
-      "url": "https://job365hire.com.tw/job365map/jobs/J0207.html"
     }
   ]
 }
